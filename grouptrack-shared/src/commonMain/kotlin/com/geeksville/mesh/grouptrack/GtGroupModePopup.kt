@@ -1,6 +1,5 @@
 package com.geeksville.mesh.grouptrack
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -13,7 +12,7 @@ import com.grouptrack.shared.settings.GtGroupMode
  */
 @Composable
 fun GtGroupModeActivatePopup() {
-    if (GtGroupMode.askActivate.value) AlertDialog(
+    if (GtGroupMode.askActivate.value) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { GtGroupMode.askActivate.value = false },
         title = { Text("Group awareness is off") },
         text = { Text(GtGroupMode.ACTIVATE_MESSAGE) },

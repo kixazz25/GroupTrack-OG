@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -32,7 +31,7 @@ object GtSearchZoom {
 @Composable
 fun GtAreaRadiusScreen(onDone: () -> Unit) {
     val z = remember { mutableFloatStateOf(GtSearchZoom.get(GtMapHost.settings()).toFloat()) }
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = onDone,
         title = { GtDialogHead("Area Search Radius", "map.flyover", onDone) },
         text = {

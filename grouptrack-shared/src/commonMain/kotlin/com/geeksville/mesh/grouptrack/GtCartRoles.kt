@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -87,7 +86,7 @@ fun GtCartRoles(
             animationSpec = androidx.compose.animation.core.infiniteRepeatable(
                 androidx.compose.animation.core.tween(500), androidx.compose.animation.core.RepeatMode.Reverse),
             label = "roleconflict").value
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { },   // stays until OK
             title = { Text("ROLE CONFLICT — " + rcRole, color = Color(0xFFFF3B30).copy(alpha = rcAlpha), fontWeight = FontWeight.Bold, fontSize = 20.sp) },
             text = {
@@ -269,7 +268,7 @@ fun RoleChangeDialog(currentRole: String, heldBy: Map<String, String>, onApply: 
     val now = currentRole.ifBlank { "rider" }
     var role by remember { mutableStateOf(now) }
     var heldWarn by remember { mutableStateOf<String?>(null) }
-    androidx.compose.material3.AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = onDismiss,
         title = {   // GTRIDES-2026-10-22: HELP ✕ top right
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -298,7 +297,7 @@ fun RoleChangeDialog(currentRole: String, heldBy: Map<String, String>, onApply: 
     )
     heldWarn?.let { w ->
         val label = roles.firstOrNull { it.first == w }?.second ?: w
-        androidx.compose.material3.AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { heldWarn = null },
             containerColor = Color(0xFFB3261E),
             titleContentColor = Color.White,

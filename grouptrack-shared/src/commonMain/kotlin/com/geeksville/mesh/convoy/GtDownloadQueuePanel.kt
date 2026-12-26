@@ -10,7 +10,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -458,7 +457,7 @@ private fun QueueSummaryBar(
 /** QUEUE-PANEL-B-2026-07-24: gated confirm -- destructive actions are never a single tap. */
 @Composable
 private fun ConfirmDialog(message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = onDismiss,
         containerColor = panelBg,
         title = { Text("Confirm", color = brightText, fontSize = 12.sp, fontFamily = mono) },

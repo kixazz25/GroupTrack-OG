@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -253,7 +252,7 @@ fun ConvoyTrackImportScreen(
         doImport()
     }
 
-    if (laneNote.isNotEmpty()) AlertDialog(onDismissRequest = { laneNote = "" },   // IMPORTLANE-2026-12-23
+    if (laneNote.isNotEmpty()) com.geeksville.mesh.grouptrack.GtAlertDialog(onDismissRequest = { laneNote = "" },   // IMPORTLANE-2026-12-23
         confirmButton = { TextButton(onClick = { laneNote = "" }) { Text("OK", color = Gt.accent) } },
         text = { Text(laneNote) })
     if (showProgress) {
@@ -702,7 +701,7 @@ private fun ImportProgressDialog(
     feedLines: List<String> = emptyList(),
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState()
 ) {
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { /* non-dismissable */ },
         confirmButton = {},
         title = {
@@ -786,7 +785,7 @@ private fun ImportRecapDialog(
     onFilesDelete: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             Row {

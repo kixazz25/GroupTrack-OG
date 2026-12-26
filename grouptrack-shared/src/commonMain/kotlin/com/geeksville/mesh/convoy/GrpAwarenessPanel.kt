@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -197,7 +196,7 @@ fun GrpAwarenessPanel(
     }
     // FORGET, confirmed: from GroupTrack and from Android's Bluetooth pairings.
     forgetting?.let { r ->
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { forgetting = null },
             title = { Text("Forget " + r.name + "?") },
             text = { Text("It will be removed from GroupTrack OG and from this tablet's " + platformName + " Bluetooth pairings. To use it again it " +

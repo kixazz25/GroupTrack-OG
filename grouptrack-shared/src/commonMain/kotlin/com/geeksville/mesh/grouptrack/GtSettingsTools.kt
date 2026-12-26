@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -76,7 +75,7 @@ fun GtSettingsDialogs(ownershipPath: String, build: GtBuildInfo, sink: GtArtifac
     val scope = rememberCoroutineScope()
 
     // ── Remove all trail data (REMOVEALLTRAILS-2026-10-10) ──
-    if (t.clearAsk.value) AlertDialog(
+    if (t.clearAsk.value) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { t.clearAsk.value = false },
         title = { Text("Remove all trail data?") },
         text = {
@@ -109,7 +108,7 @@ fun GtSettingsDialogs(ownershipPath: String, build: GtBuildInfo, sink: GtArtifac
         dismissButton = { TextButton(onClick = { t.clearAsk.value = false }) { Text("CANCEL") } },
         containerColor = Gt.panel, titleContentColor = Gt.text, textContentColor = Gt.text,
     )
-    if (t.clearBusy.value) AlertDialog(
+    if (t.clearBusy.value) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { },
         confirmButton = { },
         title = { Text("Removing trail data…") },
@@ -117,7 +116,7 @@ fun GtSettingsDialogs(ownershipPath: String, build: GtBuildInfo, sink: GtArtifac
         containerColor = Gt.panel, titleContentColor = Gt.text, textContentColor = Gt.text,
     )
     t.clearDone.value?.let { msg ->
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { t.clearDone.value = null },
             confirmButton = { TextButton(onClick = { t.clearDone.value = null }) { Text("OK") } },
             title = { Text("Trail data") },
@@ -127,7 +126,7 @@ fun GtSettingsDialogs(ownershipPath: String, build: GtBuildInfo, sink: GtArtifac
     }
 
     // ── Check a trail (TRAILCHECK-2026-10-10) ──
-    if (t.tcOpen.value) AlertDialog(
+    if (t.tcOpen.value) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { if (!t.tcBusy.value) { t.tcOpen.value = false; t.tcResult.value = null } },
         title = { Text("Check a trail") },
         text = {
@@ -189,7 +188,7 @@ fun GtSettingsDialogs(ownershipPath: String, build: GtBuildInfo, sink: GtArtifac
     )
 
     // ── Ride statistics (STATSPANEL-2026-10-20) ──
-    if (t.statsOpen.value) AlertDialog(
+    if (t.statsOpen.value) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { t.statsOpen.value = false },
         title = { Text("Ride statistics") },
         text = {

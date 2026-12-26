@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -193,7 +192,7 @@ fun GtRouteDialogsLayer(onAiRoute: () -> Unit, backHandler: @Composable (Boolean
 
     // ── discard (the planner's): roll back to the last saved draft, or delete the in-progress route ──
     if (D.discardAsk.value) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { D.discardAsk.value = false },
             title = { GtDialogHead("Discard in-progress route", "route.discard", { D.discardAsk.value = false }) },
             // NOROLLBACK-2026-12-02 (Fred 09:03): Roll back removed -- the draft is autosaved after every point, so there is no
@@ -220,7 +219,7 @@ fun GtRouteDialogsLayer(onAiRoute: () -> Unit, backHandler: @Composable (Boolean
         val drafts = remember(D.draftTick.intValue) {
             GtRouteDraft.listDrafts().filter { !L.isInOpenBatch(it.name) }.sortedBy { it.createdAt }   // GTROUTE1C-2026-10-23
         }
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { D.pickerOpen.value = false },
             title = { GtDialogHead(if (L.recoveryDetected.value) "Route recovery — continue or start new" else "Continue editing or create a new route",
                 "route.inprogress", { D.pickerOpen.value = false }) },
@@ -412,7 +411,7 @@ fun GtRouteSaveLayer() {
     }
     // ── missing trailhead (the planner's ROUTETHB prompt) ──
     if (S.thPrompt.value) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { S.thPrompt.value = false },
             title = { GtDialogHead("This route needs a trailhead", "route.trailhead", { S.thPrompt.value = false }) },
             text = {

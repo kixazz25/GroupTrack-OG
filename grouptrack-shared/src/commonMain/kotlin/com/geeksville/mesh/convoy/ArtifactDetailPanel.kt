@@ -128,7 +128,7 @@ fun ArtifactDetailPanel(
     }
     fun reloadAliases() { aliasRows = onLoadAliases?.invoke(singular, id) ?: emptyList() }
 
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { onDismiss(null, null) },
         // ⛔ STD1-2026-10-24 (Fred 11-19 13:28 "colors are wrong white background white text. background
         // s/b blue", 13:30 "can we move to default please"): AlertDialog's container defaults to
@@ -201,7 +201,7 @@ fun ArtifactDetailPanel(
                     // right here and refreshes the map -- before the conversion, so the fit and the picture include it.
                     if (showThPopup && onCreateRideFromTrack != null) {
                         val first = remember(id) { trackStart?.invoke(id) }   // (lon, lat)
-                        androidx.compose.material3.AlertDialog(
+                        com.geeksville.mesh.grouptrack.GtAlertDialog(
                             containerColor = Gt.panel, titleContentColor = Gt.text, textContentColor = Gt.text,   // STD1-2026-10-24: the roles, not Material's default surface
                             onDismissRequest = { showThPopup = false },
                             title = { androidx.compose.material3.Text("This route needs a trailhead") },
@@ -229,7 +229,7 @@ fun ArtifactDetailPanel(
                     if (showRideNameDialog && onCreateRideFromTrack != null) {
                         val thReady = chosenTh != null   // FIRSTPOINT-2026-09-27: settled before this dialog
                         val taken = rideRouteName.isNotBlank() && (routeNameExists?.invoke(rideRouteName.trim()) ?: false)
-                        androidx.compose.material3.AlertDialog(
+                        com.geeksville.mesh.grouptrack.GtAlertDialog(
                             containerColor = Gt.panel, titleContentColor = Gt.text, textContentColor = Gt.text,   // STD1-2026-10-24: the roles, not Material's default surface
                             onDismissRequest = { showRideNameDialog = false },
                             title = { androidx.compose.material3.Text("Create a ride from this track" /* TRACKRIDE2-2026-09-26 */) },
@@ -412,7 +412,7 @@ fun ArtifactDetailPanel(
 
     // -- Rename Dialog --
     if (showRenameDialog) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             containerColor = Gt.panel, titleContentColor = Gt.text, textContentColor = Gt.text,   // STD1-2026-10-24: the roles, not Material's default surface
             onDismissRequest = { showRenameDialog = false },
             title = { Text("Rename $artifactType") },
@@ -432,7 +432,7 @@ fun ArtifactDetailPanel(
 
     // -- Delete Confirmation --
     if (showDeleteConfirm) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             containerColor = Gt.panel, titleContentColor = Gt.text, textContentColor = Gt.text,   // STD1-2026-10-24: the roles, not Material's default surface
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete $dName?") },
@@ -450,7 +450,7 @@ fun ArtifactDetailPanel(
 
     // -- Type Chooser (Waypoints only) --
     if (showTypeChooser) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             containerColor = Gt.panel, titleContentColor = Gt.text, textContentColor = Gt.text,   // STD1-2026-10-24: the roles, not Material's default surface
             onDismissRequest = { showTypeChooser = false },
             title = { Text("Change Waypoint Type") },

@@ -378,7 +378,7 @@ private fun GtExportFeaturesPanel(onDone: () -> Unit) {
             }
         }
     }
-    if (clash.isNotEmpty()) androidx.compose.material3.AlertDialog(
+    if (clash.isNotEmpty()) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { clash = emptyList() },
         title = { androidx.compose.material3.Text("Already in GroupTrack Map Features") },
         text = { androidx.compose.material3.Text(clash.joinToString("\n") +

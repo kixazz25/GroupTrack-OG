@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -220,7 +219,7 @@ fun GtAiCompareLayer(help: @Composable (String) -> Unit, modifier: Modifier = Mo
         val taken = typed.map { it.isNotEmpty() && GtRouteSave.routeNameExists(it) }
         val twice = typed.map { t -> t.isNotEmpty() && typed.count { it.equals(t, ignoreCase = true) } > 1 }
         val ready = picked.isNotEmpty() && typed.all { it.isNotEmpty() } && taken.none { it } && twice.none { it }
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { C.areaPrompt.value = false },
             title = { GtDialogHead("Name the routes", "route.compare", { C.areaPrompt.value = false }) },
             text = {
@@ -245,7 +244,7 @@ fun GtAiCompareLayer(help: @Composable (String) -> Unit, modifier: Modifier = Mo
         )
     }
     if (C.deleteAsk.value) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { C.deleteAsk.value = false },
             title = { GtDialogHead("Delete all routes?", "route.compare", { C.deleteAsk.value = false }) },
             text = { Text("No routes selected. All " + C.rows.value.size + " will be deleted. If you proceed you must start over.") },

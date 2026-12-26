@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +41,7 @@ fun SyncTracksDialog(
     onClose: () -> Unit,
 ) {
     val syncListState = rememberLazyListState()
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { if (!syncRunning) onClose() },
         containerColor = Gt.panel,
         title = {   // GTSYNC-2026-10-23: the standard HELP and X (X off while running)

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,7 +44,7 @@ object DocsLauncher {
 @Composable
 fun GtDocsChooser(onOpen: (String) -> Unit, onClose: () -> Unit) {
     val uri = LocalUriHandler.current   // HELPVIDEOS-2026-11-05
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = onClose,
         title = { Text("Help & Info", color = Gt.text) },
         text = {

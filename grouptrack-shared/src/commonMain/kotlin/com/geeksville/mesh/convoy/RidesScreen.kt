@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -214,7 +213,7 @@ fun RidesScreen(b: RidesBridge, onClose: () -> Unit) {
     }
 
     confirmDelete?.let { r ->
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text("Delete \u201c${r.name}\u201d?", color = Gt.text) },
             text = { Text("The ride file, its record and its radio config are removed. Radio backups made for this ride are kept.", color = Gt.text) },

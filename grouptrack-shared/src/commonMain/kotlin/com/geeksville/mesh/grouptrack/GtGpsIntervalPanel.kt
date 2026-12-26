@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,7 +78,7 @@ fun GtGpsIntervalPanel(
     val valid = secs != null && secs in 3..10
     val done = status?.startsWith("Done") == true
     val c = gtGpsChColor(channelUtil)
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = {   // GPSSTD-2026-10-23 (Fred 12:49): HELP and X (X off while applying, as CANCEL is)
             Row(verticalAlignment = Alignment.CenterVertically) {

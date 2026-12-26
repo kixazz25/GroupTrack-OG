@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll   // CHECKINORG-2026-09-28
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -107,7 +106,7 @@ fun CheckInSheet(onDone: (GtRideStore.CheckIn, Boolean) -> Unit, onCancel: () ->
     val noRideNeedsDefault = picked && chosen == null && radioOn && !radioOnDefault && !keepRadioAsIs
     val dim = Gt.dim
 
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = onCancel,
         // COSMETICS-2026-10-06 (Fred): narrower, and SOLID black -- the map must never show through text you have to read.
         // CHECKINWIDTH-2026-10-06 (Fred): original width -- 340 dp made the role buttons wrap (Tail gunner vertical).
@@ -185,7 +184,7 @@ fun CheckInSheet(onDone: (GtRideStore.CheckIn, Boolean) -> Unit, onCancel: () ->
                 }
                 heldWarn?.let { w ->
                     val label = roles.firstOrNull { it.first == w }?.second ?: w
-                    androidx.compose.material3.AlertDialog(
+                    com.geeksville.mesh.grouptrack.GtAlertDialog(
                         onDismissRequest = { heldWarn = null },
                         containerColor = Gt.badFill(0.22f),
                         titleContentColor = Gt.text,

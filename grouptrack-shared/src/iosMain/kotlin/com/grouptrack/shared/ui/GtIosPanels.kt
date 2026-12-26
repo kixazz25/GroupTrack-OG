@@ -89,7 +89,6 @@ import com.grouptrack.shared.platform.IosSettings
 import com.geeksville.mesh.grouptrack.docsAssetFor
 import com.grouptrack.shared.platform.iosBundleAssetPath
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog   // IOSGRP-2026-11-19: the activate popup
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.viewinterop.UIKitView
 import androidx.compose.ui.text.font.FontWeight
@@ -204,7 +203,7 @@ object GtPanelChromeIos : GtPanelChrome {
     @Composable
     override fun IssueHost() {
         if (IosIssue.open.value) {
-            AlertDialog(
+            com.geeksville.mesh.grouptrack.GtAlertDialog(
                 onDismissRequest = { IosIssue.cancel() },
                 title = { Text("Report an issue \u00b7 " + IosIssue.function) },
                 text = {
@@ -2664,7 +2663,7 @@ fun gtGroupTrackController(onMessage: (String, String) -> Unit): UIViewControlle
         // CHROMEROOT-2026-12-01: the chrome around the WHOLE screen, as Android's ConvoyNavigation.gtComposable -- anything the screen
         // composes above its own provider (:2078), such as a picker notice, reads it here
         CompositionLocalProvider(LocalGtPanelChrome provides GtPanelChromeIos) {
-            GtGroupTrackScreen(onMessage)
+            GtPhoneScale { GtGroupTrackScreen(onMessage) }   // IPHONE288-2026-12-26: iPhone draws at 80%
         }
     }
 

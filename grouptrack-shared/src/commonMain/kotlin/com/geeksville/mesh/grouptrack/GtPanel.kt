@@ -247,6 +247,7 @@ fun GtIconButton(label: String, icon: ImageVector, onClick: () -> Unit, modifier
  * @param stays       true = the panel stays on screen after its job (Queues, a route being built, a followed cart): MOVE and HIDE shown.
  * @param maxHeight   the room the panel may use; the body scrolls inside it.
  */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)   // IPHONE288-2026-12-26: LocalWindowInfo.containerSize
 @Composable
 fun GtPanel(
     title: String,
@@ -266,10 +267,16 @@ fun GtPanel(
     // CHROMEHOIST-2026-11-19: read the host chrome HERE. A Modifier.clickable lambda is an event
     // handler, not a composable scope, so LocalGtPanelChrome.current cannot be read inside one.
     val chrome = LocalGtPanelChrome.current
+    // IPHONE288-2026-12-26: never wider or taller than the screen (an iPhone is narrower than most panels). On a tablet every caller's
+    // width and maxHeight are already smaller than these caps, so nothing changes there.
+    val win = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val fitW = with(dens) { if (win.width > 0) minOf(width, win.width.toDp() - 16.dp) else width }
+    val fitH = with(dens) { if (win.height > 0) minOf(maxHeight, win.height.toDp() - 64.dp) else maxHeight }
     Column(
         modifier = modifier
             .offset { IntOffset(dx.roundToInt(), dy.roundToInt()) }
-            .width(width)
+            .width(fitW)
             .background(s.panel, RoundedCornerShape(14.dp))
             .border(BorderStroke(1.dp, s.edge), RoundedCornerShape(14.dp))
     ) {
@@ -297,7 +304,7 @@ fun GtPanel(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = maxHeight)
+                    .heightIn(max = fitH)   // IPHONE288-2026-12-26
                     .verticalScroll(rememberScrollState())
                     .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),

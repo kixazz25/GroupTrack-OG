@@ -1,6 +1,5 @@
 package com.geeksville.mesh.grouptrack
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,7 +18,7 @@ import com.grouptrack.shared.ride.GtRideCalendar
 fun GtRideCalendarOfferPopup() {
     val o = GtRideCalendar.offer.value ?: return
     var fail by remember(o) { mutableStateOf("") }
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { GtRideCalendar.offer.value = null },
         title = { Text("Add to your calendar?") },
         text = {

@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Text
@@ -156,7 +155,7 @@ fun GtRemoveFeaturesScreen(box: GtAreaBox, onDone: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }   // "" = not run yet
     LaunchedEffect(box) { c = withContext(GtMapHost.io()) { GtMapHost.cleanupDb()?.let { GtTrailCleanup.counts(it, box) } ?: GtTrailCleanup.Counts(0, 0, 0) } }
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { if (!busy) onDone() },
         title = { GtDialogHead("Remove tracks and trails?", "map.rm_feat", onDone, !busy) },
         text = {
@@ -220,7 +219,7 @@ fun GtTrailSourcesScreen(onDone: () -> Unit) {
         }
     }
     val p = pick
-    if (p != null && !busy) AlertDialog(
+    if (p != null && !busy) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { pick = null },
         title = { GtDialogHead("Delete " + GtFmt.d(p.trails) + " trails?", "map.trailsrc", { pick = null }) },
         text = { Text("Source: ${p.label}\n\nA trail another source also has is kept. This cannot be undone.", color = Gt.text, fontSize = 13.sp) },

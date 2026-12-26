@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,7 +41,7 @@ fun RiderTrailsDialog(
     onStart: () -> Unit,
     onClose: () -> Unit,
 ) {
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { if (!running) onClose() },
         containerColor = Gt.panel,
         title = {   // GTSTD-2026-10-23: the standard HELP and X (X off while the scan runs)

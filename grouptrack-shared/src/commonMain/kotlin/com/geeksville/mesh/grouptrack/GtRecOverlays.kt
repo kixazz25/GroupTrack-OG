@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -99,7 +98,7 @@ fun BoxScope.GtRecSleeping(recordingState: RecordingState, onSleep: () -> Unit, 
 /** The unnamed-track delete confirm. HARDENED: non-cancelable. YES deletes; NO goes back to naming (the track is NOT deleted). */
 @Composable
 fun GtTrackDeleteConfirm(onYes: () -> Unit, onNo: () -> Unit) {
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         // HARDENED: non-cancelable.
         onDismissRequest = { },
         title = { Text("No name given") },

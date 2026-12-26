@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -244,7 +243,7 @@ fun GtFilePickerBody(
     }
 
     renaming?.let { r ->
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { renaming = null },
             title = { Text("Rename") },
             text = { OutlinedTextField(value = newName, onValueChange = { newName = it }, singleLine = true) },
@@ -267,7 +266,7 @@ fun GtFilePickerBody(
 
     if (confirmDelete) {
         // ⛔ A delete here is PERMANENT and it removes a RECOVERY copy: the rider names the files and confirms, every time.
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete " + picked.size + " file(s)?") },
             text = {

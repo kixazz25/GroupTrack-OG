@@ -635,7 +635,7 @@ private fun two(v: Int): String = if (v < 10) "0" + v else v.toString()
 /** T5DATA-2026-12-18 (STEP 22 decision 4): the ride's time zone -- the zones riders use, plus this phone's own zone. */
 @Composable
 internal fun RideZonePickerDialog(current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {   // T5CONVERT-2026-12-18: the start-up uses it too
-    androidx.compose.material3.AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {},
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") } },

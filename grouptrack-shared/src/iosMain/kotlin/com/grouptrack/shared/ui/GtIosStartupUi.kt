@@ -87,7 +87,7 @@ internal object IosStartupPrims : GtStartupPrims {
 fun gtStartupController(onDone: () -> Unit): UIViewController =
     ComposeUIViewController(configure = { enforceStrictPlistSanityCheck = false }) {
         CompositionLocalProvider(LocalGtPanelChrome provides GtPanelChromeIos) {
-            GtTheme { StartupHost(onDone) }
+            GtPhoneScale { GtTheme { StartupHost(onDone) } }   // IPHONE288-2026-12-26: iPhone draws at 80%
         }
     }
 

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -152,7 +151,7 @@ object GtRecFlow {
 fun GtLeadDialog(h: GtRecFlowHost) {
     if (!GtRecFlow.showLeadDialog.value) return
     val dialogNodes = h.shownNodes()
-    AlertDialog(
+    com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { GtRecFlow.showLeadDialog.value = false },
         title = {
             Text(

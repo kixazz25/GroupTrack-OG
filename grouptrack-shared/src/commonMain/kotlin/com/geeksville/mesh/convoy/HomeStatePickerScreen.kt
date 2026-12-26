@@ -185,7 +185,7 @@ fun HomeStatePickerScreen(
                 com.grouptrack.shared.text.GtTime.local(HomeStateImportController.localAt(HomeStateImportController.stateData().downloadedMs(st.slug)), "MM-dd-yyyy") + ", ${HomeStateImportController.stateData().sizeMb(st.slug)} MB)"
         }
         fun go(refresh: Boolean) { HomeStateImportController.stateData().answer(ask.map { it.slug }, refresh); refreshAsk = emptyList(); val t = refreshThen; refreshThen = {}; t() }
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { refreshAsk = emptyList(); refreshThen = {} },
             containerColor = Gt.panel,
             title = { Text("Refresh saved state data?", color = Gt.text, fontWeight = FontWeight.Bold) },
@@ -401,56 +401,79 @@ private fun ConfirmPanel(
     onLoad: () -> Unit,
     onSelectDifferent: () -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text("\uD83D\uDCCD", fontSize = 48.sp) // 📍
-        Spacer(Modifier.height(8.dp))
-        Text("Based on your location, your Home state is",
-            color = txtDim, fontSize = 13.sp)
-        Spacer(Modifier.height(8.dp))
-        Text(state.name, color = green, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-        state.description?.let {
-            Spacer(Modifier.height(4.dp))
-            Text(it, color = txtDim, fontSize = 12.sp)
+    // CONFIRMFIT-2026-12-26 (Fred 12-26 13:31, iPhone 16 Pro: "home state suggested and cannot scroll or do anything else"):
+    //  the panel SCROLLS and still sits centred when it fits; under 600 dp wide the two buttons STACK, full width, LOAD first.
+    //  The simulators have no location, so they open on the list (IPHONE288) and never showed this panel.
+    val loadButton: @Composable (Modifier) -> Unit = { m ->
+        Button(
+            onClick = onLoad,
+            colors = ButtonDefaults.buttonColors(containerColor = green.copy(alpha = 0.18f)),
+            shape = RoundedCornerShape(8.dp),
+            // PICKERFIX-2026-08-21K: was height(52.dp) -- a FIXED box, so the second
+            // line ("Downloads all available sources") was sliced mid-glyph.
+            // heightIn keeps the minimum and lets the button grow to its content.
+            modifier = m.heightIn(min = 52.dp)
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("LOAD ${state.name.uppercase()} TRAIL DATA",
+                    color = Gt.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text("Downloads all available sources",
+                    color = Gt.text.copy(alpha = 0.7f), fontSize = 12.sp)
+            }
         }
-
-        Spacer(Modifier.height(24.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(
-                onClick = onLoad,
-                colors = ButtonDefaults.buttonColors(containerColor = green.copy(alpha = 0.18f)),
-                shape = RoundedCornerShape(8.dp),
-                // PICKERFIX-2026-08-21K: was height(52.dp) -- a FIXED box, so the second
-                // line ("Downloads all available sources") was sliced mid-glyph.
-                // heightIn keeps the minimum and lets the button grow to its content.
-                modifier = Modifier.heightIn(min = 52.dp)
+    }
+    val otherButton: @Composable (Modifier) -> Unit = { m ->
+        OutlinedButton(
+            onClick = onSelectDifferent,
+            shape = RoundedCornerShape(8.dp),
+            // PICKERFIX-2026-08-21K: same fixed-height crop as the button beside it.
+            modifier = m.heightIn(min = 52.dp)
+        ) {
+            Text("Select a different\nHome state",
+                color = blue, fontSize = 12.sp, textAlign = TextAlign.Center)
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val narrow = maxWidth < 600.dp
+        val boxH = maxHeight
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(min = boxH).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("LOAD ${state.name.uppercase()} TRAIL DATA",
-                        color = Gt.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("Downloads all available sources",
-                        color = Gt.text.copy(alpha = 0.7f), fontSize = 12.sp)
+                Text("\uD83D\uDCCD", fontSize = 48.sp) // 📍
+                Spacer(Modifier.height(8.dp))
+                Text("Based on your location, your Home state is",
+                    color = txtDim, fontSize = 13.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(state.name, color = green, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                state.description?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(it, color = txtDim, fontSize = 12.sp)
                 }
-            }
 
-            OutlinedButton(
-                onClick = onSelectDifferent,
-                shape = RoundedCornerShape(8.dp),
-                // PICKERFIX-2026-08-21K: same fixed-height crop as the button beside it.
-                modifier = Modifier.heightIn(min = 52.dp)
-            ) {
-                Text("Select a different\nHome state",
-                    color = blue, fontSize = 12.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(24.dp))
+
+                if (narrow) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        loadButton(Modifier.fillMaxWidth())
+                        otherButton(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        loadButton(Modifier)
+                        otherButton(Modifier)
+                    }
+                }
+
+                Spacer(Modifier.height(16.dp))
+                Text("Internet required · Est. 7 minutes per source",
+                    color = txtDim, fontSize = 12.sp)
             }
         }
-
-        Spacer(Modifier.height(16.dp))
-        Text("Internet required · Est. 7 minutes per source",
-            color = txtDim, fontSize = 12.sp)
     }
 }
 
@@ -470,44 +493,89 @@ private fun StateListPanel(
         else states.filter { it.displayName.contains(searchText, ignoreCase = true) }
 
     val cursorSearch = com.geeksville.mesh.grouptrack.gtCursorField(searchText, onSearchChange)   // CURSORFIELD-2026-12-06
-    Row(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        // Left: search + list
-        Column(modifier = Modifier.weight(1f)) {
-            OutlinedTextField(
-                value = cursorSearch.first,
-                onValueChange = cursorSearch.second,
-                placeholder = { Text("Search states...", color = txtDim) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = blue,
-                    unfocusedBorderColor = border,
-                    focusedTextColor = txtLight,
-                    unfocusedTextColor = txtLight,
-                    cursorColor = blue
-                )
+    // IPHONE288-2026-12-26: ONE search/list and ONE pair of buttons, arranged two ways. Under 600 dp (an iPhone) they stack in one
+    // column; the side-by-side layout put a FIXED 260 dp column beside the list and left it a sliver (Fred 12-26: could not load state data).
+    val searchAndList: @Composable ColumnScope.() -> Unit = {
+        OutlinedTextField(
+            value = cursorSearch.first,
+            onValueChange = cursorSearch.second,
+            placeholder = { Text("Search states...", color = txtDim) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = blue,
+                unfocusedBorderColor = border,
+                focusedTextColor = txtLight,
+                unfocusedTextColor = txtLight,
+                cursorColor = blue
             )
-            Spacer(Modifier.height(8.dp))
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                items(filtered) { item ->
-                    val isSelected = item.displayName == selectedItem?.displayName
-                    Surface(
-                        modifier = Modifier.fillMaxWidth().clickable { onSelect(item) },
-                        color = Color.Transparent,
-                        shape = RoundedCornerShape(4.dp)
+        )
+        Spacer(Modifier.height(8.dp))
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(filtered) { item ->
+                val isSelected = item.displayName == selectedItem?.displayName
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { onSelect(item) },
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text((if (isSelected) "\u2713 " else "") + item.displayName, color = txtLight, fontSize = 13.sp)
-                            Text("${item.entries.size} region${if (item.entries.size > 1) "s" else ""}",
-                                color = txtDim, fontSize = 12.sp)
-                        }
+                        Text((if (isSelected) "\u2713 " else "") + item.displayName, color = txtLight, fontSize = 13.sp)
+                        Text("${item.entries.size} region${if (item.entries.size > 1) "s" else ""}",
+                            color = txtDim, fontSize = 12.sp)
                     }
                 }
             }
+        }
+    }
+    val loadAndBack: @Composable () -> Unit = {
+        // Load button
+        Button(
+            onClick = onLoad,
+            enabled = selectedItem != null,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = green.copy(alpha = 0.18f),
+                disabledContainerColor = Gt.panel
+            ),
+            shape = RoundedCornerShape(8.dp),
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+        ) {
+            Text("LOAD TRAIL DATA", fontWeight = FontWeight.Bold,
+                color = if (selectedItem != null) Gt.text else Gt.dim)
+        }
+
+        // Back to detected
+        if (onBack != null) {
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(6.dp)
+            ) {
+                Text("← Back to detected state", color = txtDim, fontSize = 12.sp)
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    if (maxWidth < 600.dp) {
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            searchAndList()
+            if (selectedItem != null) {
+                Text("${selectedItem.displayName} \u00b7 ${selectedItem.entries.size} region${if (selectedItem.entries.size > 1) "s" else ""} to process",
+                    color = green, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            } else {
+                Text("Select a state", color = txtDim, fontSize = 13.sp)
+            }
+            loadAndBack()
+        }
+    } else {
+    Row(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        // Left: search + list
+        Column(modifier = Modifier.weight(1f)) {
+            searchAndList()
         }
 
         Spacer(Modifier.width(16.dp))
@@ -546,32 +614,10 @@ private fun StateListPanel(
                 }
             }
 
-            // Load button
-            Button(
-                onClick = onLoad,
-                enabled = selectedItem != null,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = green.copy(alpha = 0.18f),
-                    disabledContainerColor = Gt.panel
-                ),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.fillMaxWidth().height(48.dp)
-            ) {
-                Text("LOAD TRAIL DATA", fontWeight = FontWeight.Bold,
-                    color = if (selectedItem != null) Gt.text else Gt.dim)
-            }
-
-            // Back to detected
-            if (onBack != null) {
-                OutlinedButton(
-                    onClick = onBack,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(6.dp)
-                ) {
-                    Text("← Back to detected state", color = txtDim, fontSize = 12.sp)
-                }
-            }
+            loadAndBack()
         }
+    }
+    }
     }
 }
 

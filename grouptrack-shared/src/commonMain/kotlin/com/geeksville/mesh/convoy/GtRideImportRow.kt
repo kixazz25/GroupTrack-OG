@@ -1,6 +1,5 @@
 package com.geeksville.mesh.convoy
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -75,7 +74,7 @@ fun GtRideImportLayer() {
         }
     }
     val m = RideImportLauncher.message.value
-    if (m.isNotEmpty()) AlertDialog(
+    if (m.isNotEmpty()) com.geeksville.mesh.grouptrack.GtAlertDialog(
         onDismissRequest = { RideImportLauncher.message.value = "" },
         title = { Text("Import a ride", color = Gt.text, fontWeight = FontWeight.Bold) },
         text = { Text(m, color = Gt.text) },

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -590,7 +589,7 @@ fun GtAiLayer(
 
     // AIPERIMCOUNT-2026-11-11 v6 (Fred 09:19): the poor-area pop-up -- no tap-outside dismiss
     if (H.askWarn.value.isNotEmpty() && step == F.STEP_ASK) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { },
             title = { Text("Not a good candidate for AI route planning") },
             text = { Text(H.askWarn.value) },
@@ -609,7 +608,7 @@ fun GtAiLayer(
 
     // ── the notice (a failed AI build: OPEN FILTER beside OK; SHOW ALL LAND AND SEARCH AGAIN) ──
     if (H.notice.value.isNotEmpty()) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { H.notice.value = ""; H.noticeFilter.value = false },
             title = { GtDialogHead("Route", "route", { H.notice.value = ""; H.noticeFilter.value = false }) },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(H.notice.value) } },

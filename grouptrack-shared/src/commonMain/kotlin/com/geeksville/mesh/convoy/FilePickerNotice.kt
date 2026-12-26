@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -72,7 +71,7 @@ fun rememberPickerNotice(purpose: String, item: String, warning: String): Picker
     val sys = PickerNoticeHost.system()
     val open = notice.pending
     if (open != null) {
-        AlertDialog(
+        com.geeksville.mesh.grouptrack.GtAlertDialog(
             onDismissRequest = { notice.pending = null },
             title = {   // PICKNOTICE2-2026-12-01: the common header -- HELP, ISSUE, X
                 com.geeksville.mesh.grouptrack.GtDialogHead(
