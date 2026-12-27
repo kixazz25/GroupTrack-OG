@@ -37,8 +37,10 @@
 -dontwarn java.lang.reflect.**
 -dontwarn com.google.errorprone.annotations.**
 
-# Our app is opensource no need to obsfucate
--dontobfuscate
+# OBFUSCATE-2026-12-27 (Play Console, fix by Feb 2027): obfuscation ON -- -dontobfuscate removed (inherited from Meshtastic, 2020).
+# The map page calls the WebView bridge BY NAME -- keep its @JavascriptInterface methods whatever the default file says.
+-keepclassmembers class com.geeksville.mesh.convoy.ConvoyMapBridgeJs { @android.webkit.JavascriptInterface <methods>; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
 -optimizations !code/simplification/arithmetic,!field/*,!class/merging/*,!code/allocation/variable
 
 # R8 optimization for Kotlin null checks (AGP 9.0+)

@@ -39,7 +39,8 @@ dependencies {
     implementation(projects.grouptrackShared)   // TAKSHARE-2026-12-05: GroupTrack's TAK receive is shared code
     // TAKV2-2026-09-25: reference zstd (with dictionaries) for TAK V2 -- the Android AAR from Maven Central.
     // ZSTDVER-2026-09-25: 1.5.7-12 = newest zstd-jni whose AAR accepts compileSdk 36 (1.5.7-13+ require 37).
-    implementation("com.github.luben:zstd-jni:1.5.7-12@aar")
+    // NDKLIBS-2026-12-27: 1.5.7-29 -- same zstd 1.5.7, rebuilt with NDK r28+ (Play 16 KB notice); needs compileSdk 37 (ours since 11-18).
+    implementation("com.github.luben:zstd-jni:1.5.7-29@aar")
 
     // Needed because core:data references MeshtasticDatabase (supertype RoomDatabase)
     implementation(libs.androidx.room.runtime)
