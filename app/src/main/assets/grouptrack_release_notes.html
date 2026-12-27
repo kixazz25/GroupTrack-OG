@@ -3,7 +3,7 @@
 <!-- RELNOTE-2026-11-17: 2.8 block opened. Items marked QUEUED are decided, not built. -->
 <!-- DOCOG-2026-11-07 (Fred 11:19): GroupTrack as a brand name is drawn as the GroupTrack OG mark; titles say GroupTrack Off Grid. -->
 <html><head><!-- DOCS287-2026-12-24: 2.8.7 section --><meta charset="utf-8">
-<title>GroupTrack Off Grid Release Notes v100 &mdash; 2.8.7</title>
+<title>GroupTrack Off Grid Release Notes v101 &mdash; 2.8.8</title>
 <style>
 body{font:14px/1.6 system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 16px;background:#fdfdfd;color:#222}
 h1{font-size:20px;border-bottom:2px solid #7bb661;padding-bottom:6px;margin-bottom:4px}
@@ -98,9 +98,25 @@ details details>summary{font-weight:500;color:#333;font-size:13.5px}
      NOT rider-visible, deliberately out of these notes: all of today's iPad work (the vector map rendering on
      iPadOS, the tile store, the startup road, the Compose Multiplatform pipe). Nothing there reaches riders
      until 2.8b. -->
-<!-- DOCSDR-2026-12-23: the NEXT release (name and date Fred's) -- DR reminder cycle, Export map features who-for, streamed export and import. DRAFT TEXT NEEDS FRED'S READ. -->
-<h1 id="rn-next"><span class="gtL">GroupTrack<sup>OG&trade;</sup></span> 2.8.7 &mdash; 24 December 2026 &mdash; a backup that reaches you, a restore that runs itself, and exports that fit in an email</h1>
+<!-- DOCS288-2026-12-27: 2.8.8 -- the iPhone, Display size on phones, backup servers for the trail sources, Colorado CPW COTREX, the Android 16 KB libraries. Date is the build date; set it on release day. -->
+<h1 id="rn-next"><span class="gtL">GroupTrack<sup>OG&trade;</sup></span> 2.8.8 &mdash; 27 December 2026 &mdash; the iPhone, screens sized for your phone, and trail imports that ride out a server outage</h1>
 <details id="rn-next-overview" open>
+<summary>Overview &mdash; Android, iPhone and iPad</summary><div class="inner">
+<h3>NEW <span class="gtL">GroupTrack<sup>OG</sup></span> on the iPhone</h3><p>The same app as on the iPad, from the App Store: the map, trails, routes, rides, recording and backups, in portrait or landscape, with your mesh radio connecting and its ride setup written from the phone. See <a href="grouptrack_manual.html#install">Install and startup</a>.</p>
+<h3>NEW Display size &mdash; for phones</h3><p>On an iPhone or an Android phone, MENU &rsaquo; Settings &rsaquo; <b>Display size</b> sets the text from 85% to 100%. The slider sits in the middle of the map and every button and panel resizes as you drag it; <b>Phone setting</b> uses your phone&rsquo;s own text size instead. See <a href="grouptrack_manual.html#menu.settings.display">Display size</a>.</p>
+<h3>NEW One message on a phone&rsquo;s first start</h3><p>The first time <span class="gtL">GroupTrack<sup>OG</sup></span> opens on a phone it says the screens are sized at 85% and where to change it &mdash; once. See <a href="grouptrack_manual.html#install.displaysize">On a phone &mdash; the display size</a>.</p>
+<h3>CHANGE Pop-ups fit a phone&rsquo;s screen</h3><p>Every pop-up and confirmation now draws at the same size as the screen behind it, and the wide ones fit the phone&rsquo;s width &mdash; no more half a panel off the edge or buttons under the clock and battery. See <a href="grouptrack_manual.html#menu.settings.display">Display size</a>.</p>
+<h3>NEW Trail imports ride out a server outage</h3><p>When an agency&rsquo;s trail server is down &mdash; as the National Park Service&rsquo;s was over Christmas &mdash; the import now switches to a <b>backup server</b> by itself after two failed tries and finishes, with no message. The backup addresses are kept on grouptrack.org, so we can add or change one without an app update. A source shows FAILED only when every address has failed. See <a href="grouptrack_manual.html#map.trails_state">Import trails by state</a>.</p>
+<h3>CHANGE All of Colorado&rsquo;s trails</h3><p>Colorado&rsquo;s trails now come from Colorado Parks and Wildlife&rsquo;s official Colorado Trail Explorer (COTREX): about 83,000 trails across the whole state, each sorted as OHV, hiking, biking, horse or road. Before, the app had 1,871 Front Range trails. Import Colorado again to bring them in. See <a href="grouptrack_manual.html#map.trails_state">Import trails by state</a>.</p>
+</div></details>
+<details id="rn-next-android" open>
+<summary>Android riders</summary><div class="inner">
+<h3>NEW Android phones get the phone layout</h3><p>On an Android phone the screens are now laid out for a phone, with <b>Display size</b> to fit yours. This is new on Android in 2.8.8 &mdash; if a screen still does not fit, <b>REPORT ISSUE</b> on that screen tells us which. See <a href="grouptrack_manual.html#menu.settings.display">Display size</a>.</p>
+<h3>FIX Ready for the newest Android devices</h3><p>Two parts of the app were built with older tools that can crash on the newest Android phones and tablets, which use larger memory pages. Both are rebuilt with current tools.</p>
+</div></details>
+<!-- DOCSDR-2026-12-23: the NEXT release (name and date Fred's) -- DR reminder cycle, Export map features who-for, streamed export and import. DRAFT TEXT NEEDS FRED'S READ. -->
+<h1 id="rn-287"><span class="gtL">GroupTrack<sup>OG&trade;</sup></span> 2.8.7 &mdash; 24 December 2026 &mdash; a backup that reaches you, a restore that runs itself, and exports that fit in an email</h1>
+<details id="rn-287-overview" open>
 <summary>Overview &mdash; Android and iPad</summary><div class="inner">
 <h3>NEW Restore in one go &mdash; or an item at a time</h3><p>Opening a backup (<code>.gtdr</code>) now asks how to restore. <b>UNASSISTED</b>: <span class="gtL">GroupTrack<sup>OG</sup></span> restores everything in it, in order, with no questions &mdash; every file imported as it is, no maps downloaded with the map features, a progress screen for each item, and the maps queued last. On Android it restarts to run the restore before the map; on the iPad it runs at once, and carries on at the next start if closed. <b>ASSISTED</b>: restore an item or two yourself, as before. See <a href="grouptrack_manual.html#map.backup">Restoring</a>.</p>
 <h3>CHANGE The restore says what it brought back</h3><p>Each item ends with its count &mdash; new, already on the tablet &mdash; and for waypoints and routes, how many were in the file and how many the tablet now has.</p>
@@ -117,7 +133,7 @@ details details>summary{font-weight:500;color:#333;font-size:13.5px}
 <h3>CHANGE Your data is checked before the map opens</h3><p>The tidy-up of your tracks and trails, and the check of your GroupTrack folders, used to run in the background after the map appeared. They now finish on the &ldquo;getting ready&rdquo; screen, one after the other, so a slower tablet never starts the map while its database is still being worked on. See <a href="grouptrack_manual.html#install">Install and startup</a>.</p>
 <h3>FIX The start-up picture stays until the map is ready</h3><p>It used to count three seconds from when it appeared; on a slower tablet the count ran out first and you saw the whole United States before the map moved to you. It now waits for the map, then shows it for three seconds.</p>
 </div></details>
-<details id="rn-next-ipad" open>
+<details id="rn-287-ipad" open>
 <summary>iPad riders</summary><div class="inner">
 <h3>FIX Backups and exports from the iPad include your tracks</h3><p>The iPad looked for your recorded tracks in the wrong folder, so a backup or an export from the iPad left them out. It now reads them from where it records them &mdash; the same way as Android.</p>
 <h3>NEW The iPad backup carries your maps</h3><p>The iPad now writes the same daily map recipe as Android, so a backup emailed from the iPad brings back your maps as well as your routes, tracks, waypoints and rider trails.</p>
