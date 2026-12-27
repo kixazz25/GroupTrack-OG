@@ -87,7 +87,12 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
         val id: String, val name: String, val queryUrl: String, val maxRecords: Int,
         val fieldId: String, val fieldName: String, val fieldType: String, val fieldUse: String,
         val fieldExtras: Map<String, String>,
-        val sourceType: String = "arcgis_rest"
+        val sourceType: String = "arcgis_rest",
+        // USEFLAGS-2026-12-27: category -> the source's yes/no use columns ("ohv", "hiking", "biking", "equestrian"); empty = the source
+        //  has no "use_flags" and its "use" field is read as before. REQUIRED (CODE RULE 1): loadCatalog, the only constructor, always passes it.
+        val useFlags: Map<String, List<String>>,
+        val roadField: String,   // USEFLAGS: "" = no road rule
+        val roadValue: String
     )
 
     companion object {
@@ -648,7 +653,7 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
         val surface = GtOrgJson.optString(props, src.fieldExtras["surface"] ?: "", "")
         val county = GtOrgJson.optString(props, src.fieldExtras["county"] ?: "", "")
         val steward = GtOrgJson.optString(props, src.fieldExtras["manager"] ?: (src.fieldExtras["steward"] ?: ""), "")
-        val uses = GtOrgJson.optString(props, src.fieldUse, "")
+        val uses = usesOf(src, props)   // USEFLAGS-2026-12-27
         val cartoCode = GtOrgJson.optString(props, src.fieldType, "")
         val extra = captureExtras(src, props)
 
@@ -700,7 +705,8 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
      */
     private fun updateExistingFeature(sDb: SQLiteConnection, eDb: SQLiteConnection, props: JsonObject, src: Src, uid: String): String {
         val name = GtOrgJson.optString(props, src.fieldName, "").trim()
-        if (updateMode != UpdateMode.ALL && (name.isEmpty() || name.equals("Not Named", ignoreCase = true))) return "unchanged"
+        val usesFixed = if (src.useFlags.isNotEmpty()) refreshUses(sDb, eDb, props, src, uid) else false   // USEFLAGSFIX-2026-12-27
+        if (updateMode != UpdateMode.ALL && (name.isEmpty() || name.equals("Not Named", ignoreCase = true))) return if (usesFixed) "updated" else "unchanged"
         val trailId = try {
             queryText(eDb, "SELECT trail_id FROM trail_properties WHERE source_id=? AND source_unique_id=? LIMIT 1", listOf(src.id, uid), 1)?.get(0)
         } catch (ex: Exception) { log.w { "resolve trail_id failed: ${ex.message}" }; null } ?: return "skipped"
@@ -710,7 +716,7 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
         val surface = GtOrgJson.optString(props, src.fieldExtras["surface"] ?: "", "")
         val county = GtOrgJson.optString(props, src.fieldExtras["county"] ?: "", "")
         val steward = GtOrgJson.optString(props, src.fieldExtras["manager"] ?: (src.fieldExtras["steward"] ?: ""), "")
-        val uses = GtOrgJson.optString(props, src.fieldUse, "")
+        val uses = usesOf(src, props)   // USEFLAGS-2026-12-27
         return try {
             var oldName = ""
             queryText(sDb, "SELECT COALESCE(name,'') FROM trails WHERE trail_id=?", listOf(trailId), 1)?.let { oldName = it[0] ?: "" }
@@ -750,6 +756,46 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
         (0 until arr.size).map { i -> val c = getArr(arr, i); Pair(getDouble(c, 0), getDouble(c, 1)) }
 
     /** CAPTURE-2026-09-01: every optional attribute a source supplies, through fieldExtras; an unmapped key gets "" (RAW, ALWAYS). */
+    /**
+     * USEFLAGSFIX-2026-12-27 (Fred 13:31): an EXISTING row of a use_flags source (COTREX) is skipped by a re-import, so its uses kept the
+     * old place_id number and step 8 (rows with no land) never saw it again. When the stored uses differ from what the source now says:
+     * rewrite them and clear the row's land, so THIS import's step 8 re-classifies it. True when the row was changed. Never throws.
+     */
+    private fun refreshUses(sDb: SQLiteConnection, eDb: SQLiteConnection, props: JsonObject, src: Src, uid: String): Boolean = try {
+        val trailId = queryText(eDb, "SELECT trail_id FROM trail_properties WHERE source_id=? AND source_unique_id=? LIMIT 1", listOf(src.id, uid), 1)?.get(0)
+        if (trailId == null) false else {
+            val want = usesOf(src, props)
+            val have = queryText(eDb, "SELECT COALESCE(designated_uses,'') FROM trail_properties WHERE trail_id=?", listOf(trailId), 1)?.get(0) ?: ""
+            if (want == have) false else {
+                exec(eDb, "UPDATE trail_properties SET designated_uses=? WHERE trail_id=?", listOf(want, trailId))
+                exec(sDb, "UPDATE trails SET land_status=NULL WHERE trail_id=?", listOf(trailId))
+                true
+            }
+        }
+    } catch (ex: Exception) { log.w { "USEFLAGSFIX ${src.id} $uid: ${ex.message}" }; false }
+
+    /**
+     * USEFLAGS-2026-12-27 (Fred 12:57 / 12:59): the use wording for a feature. A source with "use_flags" (COTREX) says what a trail
+     * is in yes/no columns; they become the words TrailClassifier.categoryOf already reads first (OSM's vocabulary). Any other source:
+     * its "use" field verbatim, as before.
+     */
+    private fun usesOf(src: Src, props: JsonObject): String {
+        if (src.useFlags.isEmpty()) return GtOrgJson.optString(props, src.fieldUse, "")
+        fun yes(col: String): Boolean = GtOrgJson.optString(props, col, "").trim().lowercase() in setOf("yes", "y", "true", "1")
+        fun any(cat: String): Boolean = (src.useFlags[cat] ?: emptyList()).any { yes(it) }
+        val hike = any("hiking"); val bike = any("biking")
+        return when {
+            any("ohv") -> "OHV"
+            hike && bike -> "hiking and biking"
+            hike -> "hiking"
+            bike -> "biking"
+            any("equestrian") -> "equestrian"
+            src.roadField.isNotEmpty() && GtOrgJson.optString(props, src.roadField, "").trim().equals(src.roadValue, ignoreCase = true) ->
+                "unclassified motorized"
+            else -> "unclassified unknown"
+        }
+    }
+
     private fun captureExtras(src: Src, props: JsonObject): Map<String, String> {
         val out = HashMap<String, String>(EXTRA_KEYS.size)
         for (k in EXTRA_KEYS) {
@@ -1003,7 +1049,11 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
                 Src(getString(s, "id"), getString(s, "name"), getString(s, "query_url"),
                     GtOrgJson.optInt(s, "max_records", 2000),
                     getString(f, "id"), getString(f, "name"), GtOrgJson.optString(f, "type", ""), GtOrgJson.optString(f, "use", ""), extras,
-                    GtOrgJson.optString(s, "source_type", "arcgis_rest"))
+                    GtOrgJson.optString(s, "source_type", "arcgis_rest"),
+                    useFlags = (s["use_flags"] as? JsonObject)?.let { uf ->   // USEFLAGS-2026-12-27
+                        uf.keys.associateWith { k -> (uf[k] as? JsonArray)?.let { a -> (0 until a.size).map { GtOrgJson.optString(a, it) } } ?: emptyList() }
+                    } ?: emptyMap(),
+                    roadField = GtOrgJson.optString(s, "road_field", ""), roadValue = GtOrgJson.optString(s, "road_value", ""))
             }
         } catch (ex: Exception) { log.e { "Catalog: ${ex.message}" }; null }
     }
