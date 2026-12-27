@@ -579,7 +579,7 @@ private fun RideStartDialog(initialDate: String, initialTime: String, initialZon
             fontSize = 15.sp,
             modifier = Modifier.fillMaxWidth().clickable { showZones = true }.padding(vertical = 10.dp))
     }
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss,
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         androidx.compose.material3.Surface(shape = RoundedCornerShape(24.dp), color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.widthIn(max = 900.dp).fillMaxWidth(0.95f)) {

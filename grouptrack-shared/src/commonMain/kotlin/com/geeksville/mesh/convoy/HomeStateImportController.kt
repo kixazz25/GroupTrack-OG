@@ -414,6 +414,8 @@ object HomeStateImportController {
             val startMs = env().clock.epochMs()
             log.i { ("Starting import: $areaLabel type=$areaType " +
                 "states=${states.size} bbox S=$bboxSouth W=$bboxWest N=$bboxNorth E=$bboxEast") }
+            // SOURCEBACKUP-2026-12-27 (Fred 12-27 10:07): the online secondary server addresses, used only when a primary fails
+            log.i { "SOURCEBACKUP: online secondaries -- " + com.grouptrack.shared.imports.GtSourceBackups.refresh(env()) }
             // 1. Catalog sources intersecting the RUN's bbox
             var catalogSources = findCatalogSourcesInBbox(
                 context, bboxSouth, bboxWest, bboxNorth, bboxEast

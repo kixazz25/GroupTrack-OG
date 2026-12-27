@@ -290,7 +290,7 @@ fun GtBackupSettingsSection(tick: Int, onChanged: () -> Unit) {
 @Composable
 fun GtBackupScreen(onDone: () -> Unit) {
     var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDone,
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onDone,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         GtScreenFrame("Disaster recovery save frequency", "map.backup", onDone) {   // DRPROG-2026-12-23 (Fred 11:26)
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

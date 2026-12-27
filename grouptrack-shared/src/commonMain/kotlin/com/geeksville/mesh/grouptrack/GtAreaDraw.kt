@@ -21,7 +21,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.grouptrack.shared.text.GtFmt
 
@@ -103,7 +102,7 @@ fun GtDownloadAreaConfirm(box: GtAreaBox, estimatedTiles: Int, replace: Boolean,
     var rep by remember { mutableStateOf(replace) }
     var changeOpen by remember { mutableStateOf(false) }
     val mono = FontFamily.Monospace
-    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.padding(16.dp)) {
             GtPanel(
                 title = "Download maps by area",
@@ -148,7 +147,7 @@ fun GtDownloadAreaConfirm(box: GtAreaBox, estimatedTiles: Int, replace: Boolean,
 @Composable
 fun GtRemoveAreaConfirm(box: GtAreaBox, tilesPerLayer: Int, onRemove: () -> Unit, onCancel: () -> Unit) {
     val chrome = LocalGtPanelChrome.current
-    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.padding(16.dp)) {
             GtPanel(
                 title = "Remove tiles?",

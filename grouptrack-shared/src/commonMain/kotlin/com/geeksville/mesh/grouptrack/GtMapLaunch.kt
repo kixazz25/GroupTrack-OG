@@ -178,7 +178,7 @@ fun GtMapLaunch() {
         "radius" -> GtAreaRadiusScreen(done)   // map.flyover -- ARERADIUS2-2026-12-01
         "trailsrc" -> GtTrailSourcesScreen(done)   // map.trailsrc -- TRAILCLEAN2-2026-12-01
         "features" -> {   // map.features -- SAVEDFEAT2-2026-12-01: the shared picker over GroupTrack Map Features, in the standard frame
-            androidx.compose.ui.window.Dialog(onDismissRequest = done,
+            com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = done,
                 properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
                 GtScreenFrame("Work with exported map features", "map.features", done) {
                     com.geeksville.mesh.convoy.GtFilePickerBody(
@@ -308,7 +308,7 @@ private fun GtExportFeaturesPanel(onDone: () -> Unit) {
         }
     }
 
-    androidx.compose.ui.window.Dialog(onDismissRequest = { if (!busy) onDone() },
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = { if (!busy) onDone() },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         GtScreenFrame("Export map features", "map.export_all", onDone, note = if (busy) packing.ifEmpty { "Exporting \u2014 leave this open" } else "") {
             androidx.compose.foundation.layout.Column(

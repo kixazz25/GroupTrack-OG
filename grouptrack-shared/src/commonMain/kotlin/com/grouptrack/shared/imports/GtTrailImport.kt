@@ -200,9 +200,36 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
                           dest: Path, onPage: (Int, Int, Int) -> Unit,
                           // NETWAIT-2026-12-01: how to wait before re-trying a page after a network failure; none = no wait (the 15f harness)
                           wait: (Long) -> Unit = {}): Boolean {
-        val source = loadCatalog()?.firstOrNull { it.id == sourceId }
-        if (source == null) { log.e { "FETCHFIRST $sourceId: not in the catalog" }; return false }
+        val primary = loadCatalog()?.firstOrNull { it.id == sourceId }
+        if (primary == null) { log.e { "FETCHFIRST $sourceId: not in the catalog" }; return false }
+        // SOURCEBACKUP-2026-12-27 (Fred 12-27 10:07): the primary as before; only if it fails, each online secondary in order
+        // v2 (Fred 10:08): with a secondary on file the primary gets TWO failed attempts, then we switch; no secondary = today's halving.
+        //  Nothing is shown to the rider until every address has failed (the caller marks the row FAILED only on false).
+        val backups = if (primary.sourceType == "overpass") emptyList() else GtSourceBackups.urlsFor(env, sourceId)
+        // SOURCEORDER-2026-12-27 (Fred 10:30): released "primary" = the app's address, then the online secondaries after two failures;
+        //  "secondary" (TESTING) = bypass the app's list, the online secondaries only
+        val bypass = GtSourceBackups.bypassPrimary(env)
+        val addrs = if (bypass) backups else listOf(primary.queryUrl) + backups
+        if (bypass) log.w { "SOURCEORDER $sourceId: TEST -- primary list bypassed, ${addrs.size} secondary address(es)" }
+        if (addrs.isEmpty()) { log.e { "SOURCEORDER $sourceId: no secondary on file -- not tested" }; return false }
+        for ((i, u) in addrs.withIndex()) {
+            val last = i == addrs.size - 1
+            if (i > 0) log.w { "SOURCEBACKUP $sourceId: address $i failed -- trying address ${i + 1} of ${addrs.size}: $u" }
+            // every address but the last: two failed attempts, then the next; the last: the full halving (as before)
+            if (fetchFrom(primary.copy(queryUrl = u), sourceId, south, west, north, east, dest, onPage, if (last) Int.MAX_VALUE else 2)) {
+                if (u != primary.queryUrl) log.i { "SOURCEBACKUP $sourceId: saved from secondary $u" }
+                return true
+            }
+        }
+        if (addrs.size > 1) log.e { "SOURCEBACKUP $sourceId: all ${addrs.size} address(es) failed" }
+        return false
+    }
+
+    /** SOURCEBACKUP-2026-12-27: one attempt at [source]'s address -- the body fetchSourceToFile had before the secondaries. */
+    private fun fetchFrom(source: Src, sourceId: String, south: Double, west: Double, north: Double, east: Double,
+                          dest: Path, onPage: (Int, Int, Int) -> Unit, failLimit: Int): Boolean {
         val overpass = source.sourceType == "overpass"
+        var fails = 0   // SOURCEBACKUP-2026-12-27 v2: failed page requests at this address
         val part = (dest.toString() + ".part").toPath()
         part.parent?.let { fs.createDirectories(it) }; fs.delete(part, mustExist = false)
         var offset = 0; var pages = 0; var feats = 0
@@ -222,6 +249,8 @@ class GtTrailImport(private val conn: SQLiteConnection, private val dataConn: SQ
                     val root = if (json == null || !overpass) null else try { parseObject(json) } catch (e: Exception) { null }
                     val bad = if (overpass) (root == null || root.containsKey("error")) else !pageLooksGood(json)
                     if (bad) {
+                        fails++   // SOURCEBACKUP-2026-12-27 v2: two failures with a secondary on file = switch, no more halving here
+                        if (fails >= failLimit) { log.w { "SOURCEBACKUP $sourceId: $fails failed attempts at ${source.queryUrl}" }; gaveUp = true; break }
                         if (!overpass && size > 100) {
                             size /= 2
                             log.w { "FETCHFIX $sourceId: page at $offset failed -- retrying at $size per page" }

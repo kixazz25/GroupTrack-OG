@@ -103,7 +103,7 @@ fun GtStateCountsScreen(onClose: () -> Unit) {
         loaded = true
     }
     // COUNTSLAYER-2026-12-17 (row 37): in its own Dialog, as GtRouteClearScreen -- inline it drew under the iPad map buttons.
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose,
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onClose,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
     GtScreenFrame("Display trail, waypoint counts by state", "map.imported", onClose) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

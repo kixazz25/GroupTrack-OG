@@ -1,8 +1,7 @@
 package com.geeksville.mesh.grouptrack
 
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.layout.layout
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.runtime.Composable
@@ -45,19 +44,30 @@ fun GtAlertDialog(
     properties: DialogProperties = DialogProperties(),
 ) {
     val win = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
-    val fit = with(LocalDensity.current) {
-        var m: Modifier = Modifier
-        // DIALOGWIDE-2026-12-26: on a PHONE (short side under 600 dp -- portrait AND landscape) use the width: Material's 560 dp
-        //  ceiling or the screen less 16 dp, whichever is smaller. A Material dialog otherwise sizes itself to what its content
-        //  claims, and ellipsized text claims little -- the details panel sat at three-quarters width with its data squeezed
-        //  (Fred 12-26 12:19 "half the screen is missing"). Tablets (short side 600 dp and up) keep Material's own sizing.
+    // DIALOGDENSITY-2026-12-27: the opener's density -- the dialog window re-supplies the PLATFORM density on iOS, so sizes are
+    //  worked out here, in pixels, and the slots below draw at this density.
+    val opener = LocalDensity.current
+    // DIALOGWIDE-2026-12-26: on a PHONE (short side under 600 dp -- portrait AND landscape) use the width: Material's 560 dp
+    //  ceiling or the screen less 16 dp, whichever is smaller. Tablets (short side 600 dp and up) keep Material's own sizing,
+    //  never wider than the screen less 16 dp. Never taller than the screen less 64 dp.
+    var wPx = -1; var maxWPx = -1; var maxHPx = -1
+    with(opener) {
         val wDp = win.width.toDp(); val hDp = win.height.toDp()
         val phone = win.width > 0 && win.height > 0 && minOf(wDp, hDp) < 600.dp
-        if (phone) m = m.width(minOf(560.dp, wDp - 16.dp))
-        else if (win.width > 0) m = m.widthIn(max = wDp - 16.dp)
-        if (win.height > 0) m = m.heightIn(max = hDp - 64.dp)
-        m
+        if (phone) wPx = minOf(560.dp, wDp - 16.dp).roundToPx()
+        else if (win.width > 0) maxWPx = (wDp - 16.dp).roundToPx()
+        if (win.height > 0) maxHPx = (hDp - 64.dp).roundToPx()
     }
+    val fit = Modifier.layout { m, c ->   // DIALOGDENSITY-2026-12-27: in pixels, whatever density the dialog window has
+        var cc = c
+        if (maxHPx > 0) cc = cc.copy(minHeight = minOf(cc.minHeight, maxHPx), maxHeight = minOf(cc.maxHeight, maxHPx))
+        if (wPx > 0) { val w = minOf(wPx, cc.maxWidth); cc = cc.copy(minWidth = w, maxWidth = w) }
+        else if (maxWPx > 0) cc = cc.copy(minWidth = minOf(cc.minWidth, maxWPx), maxWidth = minOf(cc.maxWidth, maxWPx))
+        val p = m.measure(cc)
+        layout(p.width, p.height) { p.place(0, 0) }
+    }
+    // DIALOGDENSITY-2026-12-27: every slot draws at the opener's density (scale and text size as the rest of the app)
+    fun slot(s: @Composable () -> Unit): @Composable () -> Unit = { CompositionLocalProvider(LocalDensity provides opener) { s() } }
     // DIALOGPLAT-2026-12-26: the explicit phone width above was ignored -- a Compose Dialog with usePlatformDefaultWidth = true
     //  (the default) clamps its content to the platform's default dialog width (iPhone screenshots v1/v2 identical to the pixel
     //  after DIALOGWIDE, with the new code proven linked). On a phone turn it off; the explicit width keeps the 8 dp margin each
@@ -72,12 +82,12 @@ fun GtAlertDialog(
     ) else properties
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = confirmButton,
+        confirmButton = slot(confirmButton),
         modifier = fit.then(modifier),
-        dismissButton = dismissButton,
-        icon = icon,
-        title = title,
-        text = text,
+        dismissButton = dismissButton?.let { slot(it) },
+        icon = icon?.let { slot(it) },
+        title = title?.let { slot(it) },
+        text = text?.let { slot(it) },
         shape = shape,
         containerColor = containerColor,
         iconContentColor = iconContentColor,

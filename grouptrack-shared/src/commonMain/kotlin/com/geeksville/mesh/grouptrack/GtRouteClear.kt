@@ -57,7 +57,7 @@ object GtRouteClear {
 fun GtRouteClearScreen(onDone: () -> Unit) {
     val f = remember { GtRouteClear.found() }
     var result by remember { mutableStateOf(-1) }   // -1 = not run
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDone,
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onDone,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         GtScreenFrame("Clear leftover routes", "route.clear", onDone) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

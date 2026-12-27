@@ -278,7 +278,7 @@ fun GtDrRestoreScreen(onDone: () -> Unit) {
         }
     }
     // DRNOW-2026-12-24: closed only by DONE, the X, OK/CLOSE -- never by a tap outside; a close by the window itself is logged
-    androidx.compose.ui.window.Dialog(onDismissRequest = { gtLogger("DrPack").w { "DRNOW-2026-12-24: restore window dismissed by the window (back)" }; onDone() },
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = { gtLogger("DrPack").w { "DRNOW-2026-12-24: restore window dismissed by the window (back)" }; onDone() },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         GtScreenFrame("Restore " + (o?.title?.ifEmpty { null } ?: "disaster recovery"), "map.backup", onDone) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

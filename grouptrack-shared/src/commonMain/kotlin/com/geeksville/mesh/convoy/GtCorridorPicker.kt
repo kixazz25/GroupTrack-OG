@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.geeksville.mesh.grouptrack.Gt
 import com.geeksville.mesh.grouptrack.GtCheck
@@ -111,7 +110,7 @@ fun GtDownloadTracksPanel(
     val chrome = LocalGtPanelChrome.current
     var find by remember { mutableStateOf("") }
     val list = if (find.isBlank()) tracks else tracks.filter { (it.name ?: "").contains(find.trim(), ignoreCase = true) }
-    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.padding(16.dp)) {
             GtPanel(
                 title = "Download maps along tracks",

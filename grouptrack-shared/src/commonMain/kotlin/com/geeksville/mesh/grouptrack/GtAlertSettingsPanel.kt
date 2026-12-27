@@ -154,6 +154,17 @@ fun GtAlertSettingsPanel(
             )
             Spacer(Modifier.height(8.dp))
 
+            // DISPLAYSIZE-2026-12-27 (Fred 12-27): phones only -- closes Settings and puts the slider over the map
+            if (com.grouptrack.shared.ui.GtDisplaySize.phone.value) {
+                GtSectionLabel("Display size")
+                GtSettingRow(
+                    "Display size \u2014 " + com.grouptrack.shared.ui.GtDisplaySize.label(),
+                    "Text size on this phone, 85 to 100% or the phone\u2019s own setting \u2014 a slider over the map, every button changes as you move it",
+                    { onClose(); com.grouptrack.shared.ui.GtDisplaySize.beginEdit() },
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+
             // DRMOVE-2026-12-23 (Fred 11:11): the backup setting moved to Map > MAP RECOVERY > Save data for disaster recovery
 
             // SRCCREDITS-2026-11-13 / CORRCREDITS-2026-11-13: the row is RETITLED, not greyed. The screen

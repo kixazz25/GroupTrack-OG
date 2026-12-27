@@ -197,7 +197,7 @@ fun GtTrailSourcesScreen(onDone: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { list = withContext(GtMapHost.io()) { GtMapHost.cleanupDb()?.let { GtTrailCleanup.sources(it) } ?: emptyList() } }
-    androidx.compose.ui.window.Dialog(onDismissRequest = { if (!busy) onDone() },   // TRAILSRCDIALOG-2026-11-04: above the map's buttons
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = { if (!busy) onDone() },   // TRAILSRCDIALOG-2026-11-04: above the map's buttons
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         GtScreenFrame("Delete imported trails by source", "map.trailsrc", onDone) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

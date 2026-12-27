@@ -105,7 +105,7 @@ private fun StartupHost(onDone: () -> Unit) {
         .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)) {
         GtStartupScreen(IosStartupPrims, onProceed = onDone, onExit = {})
     }
-    if (doc.value.isNotEmpty()) androidx.compose.ui.window.Dialog(onDismissRequest = { doc.value = "" },
+    if (doc.value.isNotEmpty()) com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = { doc.value = "" },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         IosDocView(doc.value) { doc.value = "" }
     }

@@ -141,10 +141,14 @@ class MainActivity : ComponentActivity() {
                     // once we've decided whether to show the intro or the main screen.
                     ReportDrawnWhen { true }
 
-                    if (appIntroCompleted) {
-                        MainScreen(uIViewModel = model)
-                    } else {
-                        AppIntroductionScreen(onDone = { model.onAppIntroCompleted() })
+                    // DISPLAYSIZE-2026-12-27 (Fred 09:45): Android phones run the same phone rule as the iPhone (scale 0.8, text at the
+                    //  Display size setting, default 85); tablets are not phones and draw exactly as before.
+                    com.grouptrack.shared.ui.GtPhoneDisplay(com.geeksville.mesh.grouptrack.GtSettingsAndroid(this@MainActivity), safeArea = false) {
+                        if (appIntroCompleted) {
+                            MainScreen(uIViewModel = model)
+                        } else {
+                            AppIntroductionScreen(onDone = { model.onAppIntroCompleted() })
+                        }
                     }
                 }
             }

@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.geeksville.mesh.convoy.HomeStatePickerScreen
 
@@ -29,7 +28,7 @@ import com.geeksville.mesh.convoy.HomeStatePickerScreen
 /** GTIMPORTS-2026-10-23: Import trails by state -- the trail import in STATE mode (no box), as the planner opens it. */
 @Composable
 fun GtImportStateScreen(onDone: () -> Unit) {
-    Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         GtImportFrame(onDone) { HomeStatePickerScreen(onNavigateBack = onDone) }   // GTSTD
     }
 }
@@ -37,7 +36,7 @@ fun GtImportStateScreen(onDone: () -> Unit) {
 /** Import trails by area: the trail import in area mode, as the planner opens it (S, W, N, E). */
 @Composable
 fun GtImportAreaScreen(box: GtAreaBox, onDone: () -> Unit) {
-    Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         GtImportFrame(onDone) {   // GTSTD
             HomeStatePickerScreen(onNavigateBack = onDone, areaBbox = doubleArrayOf(box.south, box.west, box.north, box.east))
         }
@@ -113,7 +112,7 @@ fun GtImportLaunch() {
 /** FILESLAUNCH-2026-12-01: Import files / Import from Downloads -- the SHARED import screen (IMPMOVE-2026-12-01) in the standard frame. */
 @Composable
 fun GtImportFilesScreen(fromDownloads: Boolean, onDone: () -> Unit) {
-    Dialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onDone, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         if (fromDownloads) GtScreenFrame("Import from Downloads", "map.downloads", onDone) {
             com.geeksville.mesh.convoy.ConvoyTrackImportScreen(onDismiss = onDone, fromDownloads = true) }
         else GtScreenFrame("Import files \u2014 GPX, KML, KMZ, GeoJSON", "map.gpx", onDone) {

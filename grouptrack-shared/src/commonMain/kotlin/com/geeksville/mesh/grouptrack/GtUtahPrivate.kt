@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.geeksville.mesh.convoy.GeofabrikCatalog
 import com.geeksville.mesh.convoy.GeofabrikState
@@ -171,7 +170,7 @@ fun GtUtahPrivatePanel() {
     LaunchedEffect(busy, result) { line = kotlinx.coroutines.withContext(GtMapHost.io()) { GtUtahPrivate.dataLine() } }
     var latest by remember { mutableStateOf(false) }
     val close = { GtUtahPrivate.open.value = false }
-    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.padding(16.dp).width(380.dp).background(Gt.panel, RoundedCornerShape(14.dp))
                 .border(1.dp, Gt.line, RoundedCornerShape(14.dp)).padding(14.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.grouptrack.shared.settings.GtSettings
 
@@ -47,7 +46,7 @@ object GtDlDefaults {
 fun GtDownloadSettingsScreen(replace: Boolean, onSave: (Boolean) -> Unit, onClose: () -> Unit) {
     val chrome = LocalGtPanelChrome.current
     var rep by remember { mutableStateOf(replace) }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.padding(16.dp)) {
             GtPanel(
                 title = "Download settings",

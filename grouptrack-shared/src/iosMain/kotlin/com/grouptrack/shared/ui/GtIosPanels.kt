@@ -2639,7 +2639,7 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                 // ⚠ KEEP IT LAST. Anything composed after it paints over it and HELP goes dead again
                 //   on that screen only, which is exactly how this was missed for a week.
                 // IOSHELPTOP-2026-12-01: in its OWN Dialog -- a screen's dialog is a layer above the screen, so the viewer must be one too
-                if (docView.value.isNotEmpty()) androidx.compose.ui.window.Dialog(onDismissRequest = { docView.value = "" },
+                if (docView.value.isNotEmpty()) com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = { docView.value = "" },
                     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
                     IosDocView(docView.value) { docView.value = "" }
                 }

@@ -19,7 +19,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.grouptrack.shared.queue.GtVectorQueue
 import com.grouptrack.shared.text.GtFmt
@@ -83,7 +82,7 @@ fun GtRecipesPanel(
     }
     val picked = rows?.let { it.first + it.second }?.firstOrNull { it.path == sel }
     val pick = { p: String -> sel = if (sel == p) "" else p }
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.padding(16.dp)) {
             GtPanel(
                 title = "Saved map recipes",
