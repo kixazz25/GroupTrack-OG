@@ -9652,6 +9652,43 @@ grouptrack/MapConversion.kt:211:    val learning = st == "running" || st == "inf
 grouptrack/MapConversion.kt:212:    val asking = st == "ask"
 SHARED:ui/GtIpadProbeScreen.kt:38:fun GtIpadProbeScreen() {
 SHARED:ui/GtIpadProbeScreen.kt:43:            var taps by remember { mutableStateOf(0) }
+SHARED:ui/GtPhoneDisplay.kt:42:const val PHONE_SCALE = 0.8f
+SHARED:ui/GtPhoneDisplay.kt:50:object GtDisplaySize {
+SHARED:ui/GtPhoneDisplay.kt:51:    const val MIN = 85
+SHARED:ui/GtPhoneDisplay.kt:52:    const val DEFAULT = 85
+SHARED:ui/GtPhoneDisplay.kt:53:    const val STORE = "grouptrack_display"
+SHARED:ui/GtPhoneDisplay.kt:54:    private const val KEY_PCT = "text_pct"
+SHARED:ui/GtPhoneDisplay.kt:55:    private const val KEY_PHONE = "use_phone_setting"
+SHARED:ui/GtPhoneDisplay.kt:57:    val phone = mutableStateOf(false)
+SHARED:ui/GtPhoneDisplay.kt:58:    val pct = mutableIntStateOf(DEFAULT)
+SHARED:ui/GtPhoneDisplay.kt:59:    val usePhone = mutableStateOf(false)
+SHARED:ui/GtPhoneDisplay.kt:61:    val editing = mutableStateOf(false)
+SHARED:ui/GtPhoneDisplay.kt:62:    private var openedPct = DEFAULT
+SHARED:ui/GtPhoneDisplay.kt:63:    private var openedPhone = false
+SHARED:ui/GtPhoneDisplay.kt:66:    private var settings: GtSettings? = null
+SHARED:ui/GtPhoneDisplay.kt:67:    private var loaded = false
+SHARED:ui/GtPhoneDisplay.kt:69:    val firstInstall = mutableStateOf(false)
+SHARED:ui/GtPhoneDisplay.kt:71:    val notice = mutableStateOf(false)
+SHARED:ui/GtPhoneDisplay.kt:75:     * should allow us to target specifically for each phone screen size". Every size class starts at 100; a class is lowered
+SHARED:ui/GtPhoneDisplay.kt:78:    fun maxFor(shortDp: Float): Int = when {
+SHARED:ui/GtPhoneDisplay.kt:84:    fun load(s: GtSettings) {
+SHARED:ui/GtPhoneDisplay.kt:87:        val p = s.store(STORE)
+SHARED:ui/GtPhoneDisplay.kt:94:    fun beginEdit() { openedPct = pct.intValue; openedPhone = usePhone.value; editing.value = true }
+SHARED:ui/GtPhoneDisplay.kt:95:    fun done() {
+SHARED:ui/GtPhoneDisplay.kt:100:    fun noticeSeen() { notice.value = false; firstInstall.value = false; done() }
+SHARED:ui/GtPhoneDisplay.kt:101:    fun cancel() { pct.intValue = openedPct; usePhone.value = openedPhone; editing.value = false }
+SHARED:ui/GtPhoneDisplay.kt:102:    fun label(): String = if (usePhone.value) "Phone setting" else "${pct.intValue}%"
+SHARED:ui/GtPhoneDisplay.kt:114:fun GtPhoneDisplay(settings: GtSettings, safeArea: Boolean, content: @Composable () -> Unit) {
+SHARED:ui/GtPhoneDisplay.kt:116:    val d = LocalDensity.current
+SHARED:ui/GtPhoneDisplay.kt:117:    val win = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+SHARED:ui/GtPhoneDisplay.kt:118:    val shortDp = if (win.width > 0 && win.height > 0) minOf(win.width, win.height) / d.density else 0f
+SHARED:ui/GtPhoneDisplay.kt:119:    val phone = shortDp > 0f && shortDp < 600f
+SHARED:ui/GtPhoneDisplay.kt:122:    val max = GtDisplaySize.maxFor(shortDp)
+SHARED:ui/GtPhoneDisplay.kt:130:    val font = if (GtDisplaySize.usePhone.value) d.fontScale else GtDisplaySize.pct.intValue.coerceAtMost(max) / 100f
+SHARED:ui/GtPhoneDisplay.kt:132:        val inner: @Composable () -> Unit = {
+SHARED:ui/GtPhoneDisplay.kt:146:private fun GtDisplaySizeBar(max: Int) {
+SHARED:ui/GtPhoneDisplay.kt:147:    val s = GtDisplaySize
+SHARED:ui/GtPhoneDisplay.kt:191:private fun GtDisplaySizeNotice() {
 SHARED:settings/GtGroupMode.kt:28:object GtGroupMode {
 SHARED:settings/GtGroupMode.kt:30:    const val STORE = "grouptrack_group_mode"
 SHARED:settings/GtGroupMode.kt:32:    const val KEY = "group_awareness"
@@ -13618,6 +13655,21 @@ SHARED:imports/GtGpxParse.kt:257:            val ele = eleRegex.find(inner)?.gro
 SHARED:imports/GtGpxParse.kt:258:            val tMs = timeRegex.find(inner)?.groupValues?.get(1)?.let { parseTime(it) }
 SHARED:imports/GtGpxParse.kt:262:            val lat = GtJavaParse.latOrNull(m.groupValues[1]) ?: continue
 SHARED:imports/GtGpxParse.kt:263:            val lon = GtJavaParse.lonOrNull(m.groupValues[2]) ?: continue
+SHARED:imports/GtSourceBackups.kt:14:object GtSourceBackups {
+SHARED:imports/GtSourceBackups.kt:16:    const val FILE = "trail_source_backups.json"
+SHARED:imports/GtSourceBackups.kt:17:    private val log = gtLogger("SourceBackups")
+SHARED:imports/GtSourceBackups.kt:19:    /** The "backups" object of a valid list, or null. */
+SHARED:imports/GtSourceBackups.kt:20:    private fun backupsOf(text: String?): JsonObject? = try {
+SHARED:imports/GtSourceBackups.kt:25:    fun urlsFor(env: GtImportEnv, sourceId: String): List<String> = try {
+SHARED:imports/GtSourceBackups.kt:26:        val f = env.paths.filesDir() / FILE
+SHARED:imports/GtSourceBackups.kt:27:        val text = if (env.files.fs.exists(f)) env.files.fs.read(f) { readUtf8() } else null
+SHARED:imports/GtSourceBackups.kt:28:        val arr = backupsOf(text)?.get(sourceId) as? JsonArray
+SHARED:imports/GtSourceBackups.kt:34:    fun bypassPrimary(env: GtImportEnv): Boolean = try {
+SHARED:imports/GtSourceBackups.kt:39:    fun refresh(env: GtImportEnv): String = try {
+SHARED:imports/GtSourceBackups.kt:40:        val t = env.http.get(URL, 8000)
+SHARED:imports/GtSourceBackups.kt:41:        val b = backupsOf(t)
+SHARED:imports/GtSourceBackups.kt:45:            val dir = env.paths.filesDir()
+SHARED:imports/GtSourceBackups.kt:46:            val tmp = dir / (FILE + ".part")
 SHARED:imports/GtImportEnv.kt:14:    val clock: GtClock
 SHARED:imports/GtImportEnv.kt:15:    val ids: GtIds
 SHARED:imports/GtImportEnv.kt:16:    val files: GtFiles
@@ -13686,230 +13738,243 @@ SHARED:imports/GtTrailImport.kt:86:    data class Src(
 SHARED:imports/GtTrailImport.kt:87:        val id: String, val name: String, val queryUrl: String, val maxRecords: Int,
 SHARED:imports/GtTrailImport.kt:88:        val fieldId: String, val fieldName: String, val fieldType: String, val fieldUse: String,
 SHARED:imports/GtTrailImport.kt:89:        val fieldExtras: Map<String, String>,
-SHARED:imports/GtTrailImport.kt:90:        val sourceType: String = "arcgis_rest"
-SHARED:imports/GtTrailImport.kt:93:    companion object {
-SHARED:imports/GtTrailImport.kt:94:        private const val TAG = "TrailImporter"
-SHARED:imports/GtTrailImport.kt:95:        private const val PAGE_SIZE = 2000
-SHARED:imports/GtTrailImport.kt:97:        private const val CHUNK_BYTES = 10_000_000L
-SHARED:imports/GtTrailImport.kt:99:        private val NET_WAITS = longArrayOf(5_000, 15_000, 30_000, 60_000)
-SHARED:imports/GtTrailImport.kt:100:        private val EXTRA_KEYS = listOf(
-SHARED:imports/GtTrailImport.kt:109:        fun urlEncode(s: String): String {
-SHARED:imports/GtTrailImport.kt:110:            val sb = StringBuilder()
-SHARED:imports/GtTrailImport.kt:112:                val c = b.toInt() and 0xff
-SHARED:imports/GtTrailImport.kt:124:        private fun jdN(d: Double?): String = if (d == null) "null" else GtJava.jd(d)
-SHARED:imports/GtTrailImport.kt:127:    private fun emitProgress(p: ImportProgress) { progress(p) }
-SHARED:imports/GtTrailImport.kt:131:    private fun parseObject(text: String): JsonObject =
-SHARED:imports/GtTrailImport.kt:133:    private fun optObj(o: JsonObject?, k: String): JsonObject? = o?.get(k) as? JsonObject
-SHARED:imports/GtTrailImport.kt:134:    private fun optArr(o: JsonObject?, k: String): JsonArray? = o?.get(k) as? JsonArray
-SHARED:imports/GtTrailImport.kt:135:    private fun optObj(a: JsonArray?, i: Int): JsonObject? = a?.getOrNull(i) as? JsonObject
-SHARED:imports/GtTrailImport.kt:136:    private fun optArr(a: JsonArray?, i: Int): JsonArray? = a?.getOrNull(i) as? JsonArray
-SHARED:imports/GtTrailImport.kt:137:    private fun getObj(o: JsonObject, k: String): JsonObject = o[k] as? JsonObject ?: throw JsonEx("JSONObject[$k] not a JSONObject")
-SHARED:imports/GtTrailImport.kt:138:    private fun getArr(o: JsonObject, k: String): JsonArray = o[k] as? JsonArray ?: throw JsonEx("JSONObject[$k] not a JSONArray")
-SHARED:imports/GtTrailImport.kt:139:    private fun getObj(a: JsonArray, i: Int): JsonObject = a.getOrNull(i) as? JsonObject ?: throw JsonEx("JSONArray[$i] not a JSONObject")
-SHARED:imports/GtTrailImport.kt:140:    private fun getArr(a: JsonArray, i: Int): JsonArray = a.getOrNull(i) as? JsonArray ?: throw JsonEx("JSONArray[$i] not a JSONArray")
-SHARED:imports/GtTrailImport.kt:142:    private fun getDouble(a: JsonArray, i: Int): Double {
-SHARED:imports/GtTrailImport.kt:143:        val x = GtOrgJson.optDouble(a, i, 0.0)
-SHARED:imports/GtTrailImport.kt:148:    private fun getString(o: JsonObject, k: String): String = if (o.containsKey(k)) GtOrgJson.valueText(o[k]) ?: "null" else throw JsonEx("No value for $k")
-SHARED:imports/GtTrailImport.kt:150:    private fun isNumber(e: JsonElement?): Boolean {
-SHARED:imports/GtTrailImport.kt:152:        val t = e.content
-SHARED:imports/GtTrailImport.kt:158:    private fun exec(c: SQLiteConnection, sql: String, args: List<Any?>) {
-SHARED:imports/GtTrailImport.kt:159:        val st = c.prepare(sql)
-SHARED:imports/GtTrailImport.kt:165:    private fun queryText(c: SQLiteConnection, sql: String, args: List<String>, cols: Int): Array<String?>? {
-SHARED:imports/GtTrailImport.kt:166:        val st = c.prepare(sql)
-SHARED:imports/GtTrailImport.kt:179:    fun importFullSource(sourceId: String): ImportResult =
-SHARED:imports/GtTrailImport.kt:183:    fun importByArea(sourceIds: List<String>, south: Double, west: Double, north: Double, east: Double): List<ImportResult> {
-SHARED:imports/GtTrailImport.kt:189:    fun importSavedByArea(sourceId: String, files: List<Path>, south: Double, west: Double, north: Double, east: Double): List<ImportResult> {
-SHARED:imports/GtTrailImport.kt:199:    fun fetchSourceToFile(sourceId: String, south: Double, west: Double, north: Double, east: Double,
-SHARED:imports/GtTrailImport.kt:203:        val source = loadCatalog()?.firstOrNull { it.id == sourceId }
-SHARED:imports/GtTrailImport.kt:205:        val overpass = source.sourceType == "overpass"
-SHARED:imports/GtTrailImport.kt:206:        val part = (dest.toString() + ".part").toPath()
-SHARED:imports/GtTrailImport.kt:208:        var offset = 0; var pages = 0; var feats = 0
-SHARED:imports/GtTrailImport.kt:209:        var size = PAGE_SIZE
-SHARED:imports/GtTrailImport.kt:210:        val expected = if (overpass) -1 else countIn(source, south, west, north, east)
-SHARED:imports/GtTrailImport.kt:213:            var gaveUp = false
-SHARED:imports/GtTrailImport.kt:217:                    val url = buildUrl(source, south, west, north, east, offset, size)
-SHARED:imports/GtTrailImport.kt:218:                    val json = env.http.get(url, if (overpass) 180_000 else 60_000)
-SHARED:imports/GtTrailImport.kt:222:                    val root = if (json == null || !overpass) null else try { parseObject(json) } catch (e: Exception) { null }
-SHARED:imports/GtTrailImport.kt:223:                    val bad = if (overpass) (root == null || root.containsKey("error")) else !pageLooksGood(json)
-SHARED:imports/GtTrailImport.kt:259:    private fun outsideArea(feat: JsonObject, south: Double?, west: Double?, north: Double?, east: Double?): Boolean {
-SHARED:imports/GtTrailImport.kt:261:        val geom = optObj(feat, "geometry") ?: return false
-SHARED:imports/GtTrailImport.kt:262:        val coords = optArr(geom, "paths") ?: optArr(geom, "coordinates") ?: return false
-SHARED:imports/GtTrailImport.kt:264:        val firstRing = optArr(coords, 0) ?: return false
-SHARED:imports/GtTrailImport.kt:266:        val firstPt = optArr(firstRing, 0) ?: return false
-SHARED:imports/GtTrailImport.kt:267:        val lon = GtOrgJson.optDouble(firstPt, 0, 0.0)
-SHARED:imports/GtTrailImport.kt:268:        val lat = GtOrgJson.optDouble(firstPt, 1, 0.0)
-SHARED:imports/GtTrailImport.kt:275:     * record; a page is one JSON object per line, so the scan resets at each page's end. Memory: one block + one record.
-SHARED:imports/GtTrailImport.kt:277:    private fun streamFeatures(files: List<Path>, onFeature: (String) -> Unit) {
-SHARED:imports/GtTrailImport.kt:278:        val block = ByteArray(65_536)
-SHARED:imports/GtTrailImport.kt:279:        val cur = okio.Buffer()
-SHARED:imports/GtTrailImport.kt:280:        val key = StringBuilder()
-SHARED:imports/GtTrailImport.kt:282:            var depth = 0; var inStr = false; var esc = false
-SHARED:imports/GtTrailImport.kt:283:            var capKey = false; var lastKey = ""; var inFeatures = false
-SHARED:imports/GtTrailImport.kt:284:            var featDepth = -1
-SHARED:imports/GtTrailImport.kt:286:                val n = read(block, 0, block.size)
-SHARED:imports/GtTrailImport.kt:288:                var capStart = if (featDepth >= 0) 0 else -1
-SHARED:imports/GtTrailImport.kt:289:                var i = 0
-SHARED:imports/GtTrailImport.kt:291:                    val c = block[i].toInt()
-SHARED:imports/GtTrailImport.kt:323:    private fun pageLooksGood(json: String?): Boolean {
-SHARED:imports/GtTrailImport.kt:325:        val h = json.trimStart()
-SHARED:imports/GtTrailImport.kt:331:    private fun featuresIn(json: String): Int {
-SHARED:imports/GtTrailImport.kt:332:        val key = "\"type\":\"Feature\""
-SHARED:imports/GtTrailImport.kt:333:        var n = 0; var i = json.indexOf(key)
-SHARED:imports/GtTrailImport.kt:339:    private fun countIn(src: Src, s: Double, w: Double, n: Double, e: Double): Int {
-SHARED:imports/GtTrailImport.kt:340:        val url = src.queryUrl + "?f=json&where=1%3D1&geometry=" + GtJava.jd(w) + "," + GtJava.jd(s) + "," + GtJava.jd(e) + "," + GtJava.jd(n) +
-SHARED:imports/GtTrailImport.kt:342:        val j = env.http.get(url, 60_000) ?: return -1
-SHARED:imports/GtTrailImport.kt:347:    private fun importFromSource(sourceId: String, south: Double?, west: Double?, north: Double?, east: Double?, saved: List<Path>): ImportResult {
-SHARED:imports/GtTrailImport.kt:348:        val catalog = loadCatalog() ?: return ImportResult(sourceId, 0, 0, 1, "Catalog load failed")
-SHARED:imports/GtTrailImport.kt:349:        val source = catalog.firstOrNull { it.id == sourceId } ?: return ImportResult(sourceId, 0, 0, 1, "Source not found: $sourceId")
-SHARED:imports/GtTrailImport.kt:353:            val msg = "OpenStreetMap import needs an area. Draw one on the map, " +
-SHARED:imports/GtTrailImport.kt:360:        val eDb = dataConn ?: return ImportResult(sourceId, 0, 0, 1, "DB not available")
-SHARED:imports/GtTrailImport.kt:361:        val sDb = conn
-SHARED:imports/GtTrailImport.kt:364:        var inserted = 0; var skipped = 0; var errors = 0; var fetched = 0; var rejected = 0; var dropped = 0; var aliased = 0
-SHARED:imports/GtTrailImport.kt:366:        var offset = 0; var hasMore = true
-SHARED:imports/GtTrailImport.kt:367:        val savedPages = sequence { for (f in saved) fs.read(f) { while (true) { val l = readUtf8Line() ?: break; yield(l) } } }.iterator()
-SHARED:imports/GtTrailImport.kt:373:            var open = false; var chunkBytes = 0L; var chunks = 0; var inChunk = 0
-SHARED:imports/GtTrailImport.kt:374:            fun commit() {
-SHARED:imports/GtTrailImport.kt:386:                    val feat = try { parseObject(text) } catch (_: Exception) { null }
-SHARED:imports/GtTrailImport.kt:413:            val url = buildUrl(source, south, west, north, east, offset, PAGE_SIZE)
-SHARED:imports/GtTrailImport.kt:420:            val json = if (saved.isNotEmpty()) (if (savedPages.hasNext()) savedPages.next() else "{\"features\":[],\"elements\":[]}")
-SHARED:imports/GtTrailImport.kt:424:            val root = try { parseObject(json) } catch (_: Exception) { errors++; break }
-SHARED:imports/GtTrailImport.kt:430:            val features = if (source.sourceType == "overpass") overpassToFeatures(root) else optArr(root, "features") ?: JsonArray(emptyList())
-SHARED:imports/GtTrailImport.kt:433:            val pageCount = features.size
-SHARED:imports/GtTrailImport.kt:436:            var ok = false
-SHARED:imports/GtTrailImport.kt:439:                    val feat = getObj(features, i)
-SHARED:imports/GtTrailImport.kt:442:                        val geom = optObj(feat, "geometry")
-SHARED:imports/GtTrailImport.kt:444:                            val coords = optArr(geom, "paths") ?: optArr(geom, "coordinates")
-SHARED:imports/GtTrailImport.kt:446:                                val firstRing = optArr(coords, 0)
-SHARED:imports/GtTrailImport.kt:448:                                    val firstPt = optArr(firstRing, 0)
-SHARED:imports/GtTrailImport.kt:450:                                        val lon = GtOrgJson.optDouble(firstPt, 0, 0.0)
-SHARED:imports/GtTrailImport.kt:451:                                        val lat = GtOrgJson.optDouble(firstPt, 1, 0.0)
-SHARED:imports/GtTrailImport.kt:486:        val processed = inserted + dropped + aliased + skipped + rejected + errors
-SHARED:imports/GtTrailImport.kt:488:        val msg = "$processed processed: $inserted new, $dropped dupes dropped, $aliased aliased, $skipped already-imported ($named named), $rejected out-of-area, $errors errors"
-SHARED:imports/GtTrailImport.kt:503:    private fun buildOverpassUrl(src: Src, s: Double?, w: Double?, n: Double?, e: Double?): String {
-SHARED:imports/GtTrailImport.kt:508:        val bbox = "(" + GtJava.jd(s) + "," + GtJava.jd(w) + "," + GtJava.jd(n) + "," + GtJava.jd(e) + ")"
-SHARED:imports/GtTrailImport.kt:509:        val q = "[out:json][timeout:180];(" +
-SHARED:imports/GtTrailImport.kt:516:    private fun osmIsYes(v: String): Boolean =
-SHARED:imports/GtTrailImport.kt:519:    private fun osmIsNo(v: String): Boolean =
-SHARED:imports/GtTrailImport.kt:523:    private fun osmMotorized(tags: JsonObject): String {
-SHARED:imports/GtTrailImport.kt:525:            val v = GtOrgJson.optString(tags, t, "")
-SHARED:imports/GtTrailImport.kt:534:    private fun osmUses(tags: JsonObject, motorized: String): String {
-SHARED:imports/GtTrailImport.kt:535:        val parts = ArrayList<String>()
-SHARED:imports/GtTrailImport.kt:537:        val hw = GtOrgJson.optString(tags, "highway", "")
-SHARED:imports/GtTrailImport.kt:547:    private fun overpassToFeatures(root: JsonObject): JsonArray {
-SHARED:imports/GtTrailImport.kt:548:        val out = ArrayList<JsonElement>()
-SHARED:imports/GtTrailImport.kt:549:        val els = optArr(root, "elements") ?: return JsonArray(out)
-SHARED:imports/GtTrailImport.kt:551:            val el = optObj(els, i) ?: continue
-SHARED:imports/GtTrailImport.kt:553:            val geom = optArr(el, "geometry") ?: continue
-SHARED:imports/GtTrailImport.kt:556:            val coords = ArrayList<JsonElement>()
-SHARED:imports/GtTrailImport.kt:558:                val p = optObj(geom, j) ?: continue
-SHARED:imports/GtTrailImport.kt:563:            val tags = optObj(el, "tags") ?: JsonObject(emptyMap())
-SHARED:imports/GtTrailImport.kt:564:            val motorized = osmMotorized(tags)
-SHARED:imports/GtTrailImport.kt:566:            val props = LinkedHashMap<String, JsonElement>()
-SHARED:imports/GtTrailImport.kt:575:            val g = JsonObject(linkedMapOf("type" to GtOrgJson.str("LineString"), "coordinates" to JsonArray(coords)))
-SHARED:imports/GtTrailImport.kt:582:    private fun buildUrl(src: Src, s: Double?, w: Double?, n: Double?, e: Double?, offset: Int, count: Int): String {
-SHARED:imports/GtTrailImport.kt:584:        val sb = StringBuilder(src.queryUrl)
-SHARED:imports/GtTrailImport.kt:600:    private fun insertFeature(sDb: SQLiteConnection, eDb: SQLiteConnection, feature: JsonObject, src: Src): String {
-SHARED:imports/GtTrailImport.kt:601:        val props = optObj(feature, "properties") ?: return "error"
-SHARED:imports/GtTrailImport.kt:602:        val geom = optObj(feature, "geometry") ?: return "error"
-SHARED:imports/GtTrailImport.kt:603:        val uid = GtOrgJson.optString(props, src.fieldId, "").ifEmpty { return "error" }
-SHARED:imports/GtTrailImport.kt:609:        val name = GtOrgJson.optString(props, src.fieldName, "").ifEmpty { null }
-SHARED:imports/GtTrailImport.kt:610:        val wkt = geojsonGeomToWkt(geom)
-SHARED:imports/GtTrailImport.kt:611:        val bbox = computeBbox(geom)
-SHARED:imports/GtTrailImport.kt:612:        val tid = env.ids.newId()
-SHARED:imports/GtTrailImport.kt:613:        val now = env.clock.nowInstant()
-SHARED:imports/GtTrailImport.kt:615:        val (anchorId, decision) = writer.insertTrail(tid, name, wkt, bbox[0], bbox[1], bbox[2], bbox[3], now)
-SHARED:imports/GtTrailImport.kt:618:        val motorized = GtOrgJson.optString(props, src.fieldExtras["motorized"] ?: "", "")
-SHARED:imports/GtTrailImport.kt:619:        val surface = GtOrgJson.optString(props, src.fieldExtras["surface"] ?: "", "")
-SHARED:imports/GtTrailImport.kt:620:        val county = GtOrgJson.optString(props, src.fieldExtras["county"] ?: "", "")
-SHARED:imports/GtTrailImport.kt:621:        val steward = GtOrgJson.optString(props, src.fieldExtras["manager"] ?: (src.fieldExtras["steward"] ?: ""), "")
-SHARED:imports/GtTrailImport.kt:622:        val uses = GtOrgJson.optString(props, src.fieldUse, "")
-SHARED:imports/GtTrailImport.kt:623:        val cartoCode = GtOrgJson.optString(props, src.fieldType, "")
-SHARED:imports/GtTrailImport.kt:624:        val extra = captureExtras(src, props)
-SHARED:imports/GtTrailImport.kt:642:        val namedNow = decision != GtWrite.Decision.INSERT && name != null && fillName(sDb, anchorId, name, src.id, uid)
-SHARED:imports/GtTrailImport.kt:655:    private fun fillName(sDb: SQLiteConnection, trailId: String, rawName: String, sourceId: String, uid: String): Boolean {
-SHARED:imports/GtTrailImport.kt:656:        val name = rawName.trim()
-SHARED:imports/GtTrailImport.kt:659:            val where = " WHERE trail_id=? AND (name IS NULL OR TRIM(name)='' OR name='Not Named')"
-SHARED:imports/GtTrailImport.kt:660:            val n = queryText(sDb, "SELECT COUNT(*) FROM trails$where", listOf(trailId), 1)?.get(0)?.toLongOrNull() ?: 0L
-SHARED:imports/GtTrailImport.kt:672:    private fun updateExistingFeature(sDb: SQLiteConnection, eDb: SQLiteConnection, props: JsonObject, src: Src, uid: String): String {
-SHARED:imports/GtTrailImport.kt:673:        val name = GtOrgJson.optString(props, src.fieldName, "").trim()
-SHARED:imports/GtTrailImport.kt:675:        val trailId = try {
-SHARED:imports/GtTrailImport.kt:680:        val motorized = GtOrgJson.optString(props, src.fieldExtras["motorized"] ?: "", "")
-SHARED:imports/GtTrailImport.kt:681:        val surface = GtOrgJson.optString(props, src.fieldExtras["surface"] ?: "", "")
-SHARED:imports/GtTrailImport.kt:682:        val county = GtOrgJson.optString(props, src.fieldExtras["county"] ?: "", "")
-SHARED:imports/GtTrailImport.kt:683:        val steward = GtOrgJson.optString(props, src.fieldExtras["manager"] ?: (src.fieldExtras["steward"] ?: ""), "")
-SHARED:imports/GtTrailImport.kt:684:        val uses = GtOrgJson.optString(props, src.fieldUse, "")
-SHARED:imports/GtTrailImport.kt:686:            var oldName = ""
-SHARED:imports/GtTrailImport.kt:688:            val old = arrayOf("", "", "", "", "")
-SHARED:imports/GtTrailImport.kt:691:            val changes = ArrayList<String>()
-SHARED:imports/GtTrailImport.kt:695:            val now = arrayOf(uses, motorized, surface, steward, county)
-SHARED:imports/GtTrailImport.kt:708:    fun geojsonGeomToWkt(geom: JsonObject): String {
-SHARED:imports/GtTrailImport.kt:709:        val type = GtOrgJson.optString(geom, "type")
-SHARED:imports/GtTrailImport.kt:710:        val coords = optArr(geom, "coordinates") ?: return ""
-SHARED:imports/GtTrailImport.kt:720:    private fun ring(arr: JsonArray): List<Pair<Double, Double>> =
-SHARED:imports/GtTrailImport.kt:721:        (0 until arr.size).map { i -> val c = getArr(arr, i); Pair(getDouble(c, 0), getDouble(c, 1)) }
-SHARED:imports/GtTrailImport.kt:724:    private fun captureExtras(src: Src, props: JsonObject): Map<String, String> {
-SHARED:imports/GtTrailImport.kt:725:        val out = HashMap<String, String>(EXTRA_KEYS.size)
-SHARED:imports/GtTrailImport.kt:727:            val field = src.fieldExtras[k]
-SHARED:imports/GtTrailImport.kt:733:    fun computeBbox(geom: JsonObject): DoubleArray {
-SHARED:imports/GtTrailImport.kt:734:        val pts = mutableListOf<Pair<Double, Double>>()
-SHARED:imports/GtTrailImport.kt:737:        var minLat = Double.MAX_VALUE; var maxLat = -Double.MAX_VALUE
-SHARED:imports/GtTrailImport.kt:738:        var minLon = Double.MAX_VALUE; var maxLon = -Double.MAX_VALUE
-SHARED:imports/GtTrailImport.kt:746:    private fun extractCoords(arr: JsonArray, out: MutableList<Pair<Double, Double>>) {
-SHARED:imports/GtTrailImport.kt:762:    private fun trailAreasDir(): Path {
-SHARED:imports/GtTrailImport.kt:763:        val dir = env.paths.dir("data/trail_areas")
-SHARED:imports/GtTrailImport.kt:768:    private fun writeTrailAreaJson(source: Src, inserted: Int, skipped: Int, south: Double?, west: Double?, north: Double?, east: Double?) {
-SHARED:imports/GtTrailImport.kt:770:            val dir = trailAreasDir()
-SHARED:imports/GtTrailImport.kt:771:            val isFullSource = (south == null && west == null && north == null && east == null)
-SHARED:imports/GtTrailImport.kt:772:            val json = LinkedHashMap<String, JsonElement>()
-SHARED:imports/GtTrailImport.kt:781:                val catJson = env.platform.readAsset("trail_sources.json")
-SHARED:imports/GtTrailImport.kt:782:                val sources = getArr(parseObject(catJson), "sources")
-SHARED:imports/GtTrailImport.kt:784:                    val s = getObj(sources, j)
-SHARED:imports/GtTrailImport.kt:786:                        val b = optObj(s, "boundary")
-SHARED:imports/GtTrailImport.kt:799:            val filename = if (isFullSource) "source_${source.id}.json" else "area_${stamp()}.json"
-SHARED:imports/GtTrailImport.kt:808:    private fun putBox(json: LinkedHashMap<String, JsonElement>, north: Double?, south: Double?, east: Double?, west: Double?) {
-SHARED:imports/GtTrailImport.kt:815:    private fun stamp(): String {
-SHARED:imports/GtTrailImport.kt:816:        val t = env.clock.localNow()
-SHARED:imports/GtTrailImport.kt:817:        fun p(v: Int, n: Int) = v.toString().padStart(n, '0')
-SHARED:imports/GtTrailImport.kt:822:    fun writePendingArea(north: Double, south: Double, east: Double, west: Double) {
-SHARED:imports/GtTrailImport.kt:824:            val dir = trailAreasDir()
-SHARED:imports/GtTrailImport.kt:825:            val json = LinkedHashMap<String, JsonElement>()
-SHARED:imports/GtTrailImport.kt:838:    fun readPendingArea(): JsonObject? {
-SHARED:imports/GtTrailImport.kt:840:            val f = trailAreasDir() / "pending_area.json"
-SHARED:imports/GtTrailImport.kt:846:    fun clearPendingArea() {
-SHARED:imports/GtTrailImport.kt:848:            val f = trailAreasDir() / "pending_area.json"
-SHARED:imports/GtTrailImport.kt:854:    fun scanTrailAreas(): List<JsonObject> {
-SHARED:imports/GtTrailImport.kt:856:            val dir = trailAreasDir()
-SHARED:imports/GtTrailImport.kt:866:    fun isSourceFullyImported(sourceId: String): Boolean {
-SHARED:imports/GtTrailImport.kt:868:            val f = trailAreasDir() / "source_${sourceId}.json"
-SHARED:imports/GtTrailImport.kt:870:                val j = parseObject(fs.read(f) { readUtf8() })
-SHARED:imports/GtTrailImport.kt:878:    private fun logIngestion(db: SQLiteConnection, sid: String, count: Int, dupes: Int, s: Double?, w: Double?, n: Double?, e: Double?) {
-SHARED:imports/GtTrailImport.kt:879:        val bounds = if (s != null) "{\"s\":" + jdN(s) + ",\"w\":" + jdN(w) + ",\"n\":" + jdN(n) + ",\"e\":" + jdN(e) + "}" else null
-SHARED:imports/GtTrailImport.kt:886:    private fun applyMigrationIfNeeded() {
-SHARED:imports/GtTrailImport.kt:887:        val db = conn
-SHARED:imports/GtTrailImport.kt:888:        var ver: Int
-SHARED:imports/GtTrailImport.kt:898:            val sql = env.platform.readAsset("schema_spatial_v1_to_v2.sql")
-SHARED:imports/GtTrailImport.kt:916:    fun importTrailheads(assetFile: String, sourceId: String, south: Double?, west: Double?, north: Double?, east: Double?): Int {
-SHARED:imports/GtTrailImport.kt:918:            val root = parseObject(env.platform.readAsset(assetFile))
-SHARED:imports/GtTrailImport.kt:919:            val features = getArr(root, "features")
-SHARED:imports/GtTrailImport.kt:920:            val total = features.size
-SHARED:imports/GtTrailImport.kt:921:            var inserted = 0
-SHARED:imports/GtTrailImport.kt:922:            var skipped = 0
-SHARED:imports/GtTrailImport.kt:923:            var outsideArea = 0
-SHARED:imports/GtTrailImport.kt:925:                val feature = getObj(features, i)
-SHARED:imports/GtTrailImport.kt:926:                val props = getObj(feature, "properties")
-SHARED:imports/GtTrailImport.kt:927:                val geom = getObj(feature, "geometry")
-SHARED:imports/GtTrailImport.kt:928:                val coords = getArr(geom, "coordinates")
-SHARED:imports/GtTrailImport.kt:929:                val lon = getDouble(coords, 0)
-SHARED:imports/GtTrailImport.kt:930:                val lat = getDouble(coords, 1)
-SHARED:imports/GtTrailImport.kt:935:                val name = GtOrgJson.optString(props, "name", GtOrgJson.optString(props, "PrimaryName", "Unknown Trailhead"))
-SHARED:imports/GtTrailImport.kt:936:                val trailheadId = GtOrgJson.optString(props, "id", GtOrgJson.optString(props, "TrailheadID", i.toString()))
-SHARED:imports/GtTrailImport.kt:937:                val waypointId = sourceId + "_th_" + trailheadId
-SHARED:imports/GtTrailImport.kt:964:    fun loadCatalog(): List<Src>? {
-SHARED:imports/GtTrailImport.kt:966:            val root = parseObject(env.platform.readAsset("trail_sources.json"))
-SHARED:imports/GtTrailImport.kt:967:            val sources = getArr(root, "sources")
-SHARED:imports/GtTrailImport.kt:969:                val s = getObj(sources, i)
-SHARED:imports/GtTrailImport.kt:971:                val f = getObj(s, "fields")
-SHARED:imports/GtTrailImport.kt:972:                val extras = LinkedHashMap<String, String>()
+SHARED:imports/GtTrailImport.kt:90:        val sourceType: String = "arcgis_rest",
+SHARED:imports/GtTrailImport.kt:93:        val useFlags: Map<String, List<String>>,
+SHARED:imports/GtTrailImport.kt:95:        val roadValue: String
+SHARED:imports/GtTrailImport.kt:98:    companion object {
+SHARED:imports/GtTrailImport.kt:99:        private const val TAG = "TrailImporter"
+SHARED:imports/GtTrailImport.kt:100:        private const val PAGE_SIZE = 2000
+SHARED:imports/GtTrailImport.kt:102:        private const val CHUNK_BYTES = 10_000_000L
+SHARED:imports/GtTrailImport.kt:104:        private val NET_WAITS = longArrayOf(5_000, 15_000, 30_000, 60_000)
+SHARED:imports/GtTrailImport.kt:105:        private val EXTRA_KEYS = listOf(
+SHARED:imports/GtTrailImport.kt:114:        fun urlEncode(s: String): String {
+SHARED:imports/GtTrailImport.kt:115:            val sb = StringBuilder()
+SHARED:imports/GtTrailImport.kt:117:                val c = b.toInt() and 0xff
+SHARED:imports/GtTrailImport.kt:129:        private fun jdN(d: Double?): String = if (d == null) "null" else GtJava.jd(d)
+SHARED:imports/GtTrailImport.kt:132:    private fun emitProgress(p: ImportProgress) { progress(p) }
+SHARED:imports/GtTrailImport.kt:136:    private fun parseObject(text: String): JsonObject =
+SHARED:imports/GtTrailImport.kt:138:    private fun optObj(o: JsonObject?, k: String): JsonObject? = o?.get(k) as? JsonObject
+SHARED:imports/GtTrailImport.kt:139:    private fun optArr(o: JsonObject?, k: String): JsonArray? = o?.get(k) as? JsonArray
+SHARED:imports/GtTrailImport.kt:140:    private fun optObj(a: JsonArray?, i: Int): JsonObject? = a?.getOrNull(i) as? JsonObject
+SHARED:imports/GtTrailImport.kt:141:    private fun optArr(a: JsonArray?, i: Int): JsonArray? = a?.getOrNull(i) as? JsonArray
+SHARED:imports/GtTrailImport.kt:142:    private fun getObj(o: JsonObject, k: String): JsonObject = o[k] as? JsonObject ?: throw JsonEx("JSONObject[$k] not a JSONObject")
+SHARED:imports/GtTrailImport.kt:143:    private fun getArr(o: JsonObject, k: String): JsonArray = o[k] as? JsonArray ?: throw JsonEx("JSONObject[$k] not a JSONArray")
+SHARED:imports/GtTrailImport.kt:144:    private fun getObj(a: JsonArray, i: Int): JsonObject = a.getOrNull(i) as? JsonObject ?: throw JsonEx("JSONArray[$i] not a JSONObject")
+SHARED:imports/GtTrailImport.kt:145:    private fun getArr(a: JsonArray, i: Int): JsonArray = a.getOrNull(i) as? JsonArray ?: throw JsonEx("JSONArray[$i] not a JSONArray")
+SHARED:imports/GtTrailImport.kt:147:    private fun getDouble(a: JsonArray, i: Int): Double {
+SHARED:imports/GtTrailImport.kt:148:        val x = GtOrgJson.optDouble(a, i, 0.0)
+SHARED:imports/GtTrailImport.kt:153:    private fun getString(o: JsonObject, k: String): String = if (o.containsKey(k)) GtOrgJson.valueText(o[k]) ?: "null" else throw JsonEx("No value for $k")
+SHARED:imports/GtTrailImport.kt:155:    private fun isNumber(e: JsonElement?): Boolean {
+SHARED:imports/GtTrailImport.kt:157:        val t = e.content
+SHARED:imports/GtTrailImport.kt:163:    private fun exec(c: SQLiteConnection, sql: String, args: List<Any?>) {
+SHARED:imports/GtTrailImport.kt:164:        val st = c.prepare(sql)
+SHARED:imports/GtTrailImport.kt:170:    private fun queryText(c: SQLiteConnection, sql: String, args: List<String>, cols: Int): Array<String?>? {
+SHARED:imports/GtTrailImport.kt:171:        val st = c.prepare(sql)
+SHARED:imports/GtTrailImport.kt:184:    fun importFullSource(sourceId: String): ImportResult =
+SHARED:imports/GtTrailImport.kt:188:    fun importByArea(sourceIds: List<String>, south: Double, west: Double, north: Double, east: Double): List<ImportResult> {
+SHARED:imports/GtTrailImport.kt:194:    fun importSavedByArea(sourceId: String, files: List<Path>, south: Double, west: Double, north: Double, east: Double): List<ImportResult> {
+SHARED:imports/GtTrailImport.kt:204:    fun fetchSourceToFile(sourceId: String, south: Double, west: Double, north: Double, east: Double,
+SHARED:imports/GtTrailImport.kt:208:        val primary = loadCatalog()?.firstOrNull { it.id == sourceId }
+SHARED:imports/GtTrailImport.kt:213:        val backups = if (primary.sourceType == "overpass") emptyList() else GtSourceBackups.urlsFor(env, sourceId)
+SHARED:imports/GtTrailImport.kt:216:        val bypass = GtSourceBackups.bypassPrimary(env)
+SHARED:imports/GtTrailImport.kt:217:        val addrs = if (bypass) backups else listOf(primary.queryUrl) + backups
+SHARED:imports/GtTrailImport.kt:221:            val last = i == addrs.size - 1
+SHARED:imports/GtTrailImport.kt:234:    private fun fetchFrom(source: Src, sourceId: String, south: Double, west: Double, north: Double, east: Double,
+SHARED:imports/GtTrailImport.kt:236:        val overpass = source.sourceType == "overpass"
+SHARED:imports/GtTrailImport.kt:238:        val part = (dest.toString() + ".part").toPath()
+SHARED:imports/GtTrailImport.kt:240:        var offset = 0; var pages = 0; var feats = 0
+SHARED:imports/GtTrailImport.kt:241:        var size = PAGE_SIZE
+SHARED:imports/GtTrailImport.kt:242:        val expected = if (overpass) -1 else countIn(source, south, west, north, east)
+SHARED:imports/GtTrailImport.kt:245:            var gaveUp = false
+SHARED:imports/GtTrailImport.kt:249:                    val url = buildUrl(source, south, west, north, east, offset, size)
+SHARED:imports/GtTrailImport.kt:250:                    val json = env.http.get(url, if (overpass) 180_000 else 60_000)
+SHARED:imports/GtTrailImport.kt:254:                    val root = if (json == null || !overpass) null else try { parseObject(json) } catch (e: Exception) { null }
+SHARED:imports/GtTrailImport.kt:255:                    val bad = if (overpass) (root == null || root.containsKey("error")) else !pageLooksGood(json)
+SHARED:imports/GtTrailImport.kt:293:    private fun outsideArea(feat: JsonObject, south: Double?, west: Double?, north: Double?, east: Double?): Boolean {
+SHARED:imports/GtTrailImport.kt:295:        val geom = optObj(feat, "geometry") ?: return false
+SHARED:imports/GtTrailImport.kt:296:        val coords = optArr(geom, "paths") ?: optArr(geom, "coordinates") ?: return false
+SHARED:imports/GtTrailImport.kt:298:        val firstRing = optArr(coords, 0) ?: return false
+SHARED:imports/GtTrailImport.kt:300:        val firstPt = optArr(firstRing, 0) ?: return false
+SHARED:imports/GtTrailImport.kt:301:        val lon = GtOrgJson.optDouble(firstPt, 0, 0.0)
+SHARED:imports/GtTrailImport.kt:302:        val lat = GtOrgJson.optDouble(firstPt, 1, 0.0)
+SHARED:imports/GtTrailImport.kt:309:     * record; a page is one JSON object per line, so the scan resets at each page's end. Memory: one block + one record.
+SHARED:imports/GtTrailImport.kt:311:    private fun streamFeatures(files: List<Path>, onFeature: (String) -> Unit) {
+SHARED:imports/GtTrailImport.kt:312:        val block = ByteArray(65_536)
+SHARED:imports/GtTrailImport.kt:313:        val cur = okio.Buffer()
+SHARED:imports/GtTrailImport.kt:314:        val key = StringBuilder()
+SHARED:imports/GtTrailImport.kt:316:            var depth = 0; var inStr = false; var esc = false
+SHARED:imports/GtTrailImport.kt:317:            var capKey = false; var lastKey = ""; var inFeatures = false
+SHARED:imports/GtTrailImport.kt:318:            var featDepth = -1
+SHARED:imports/GtTrailImport.kt:320:                val n = read(block, 0, block.size)
+SHARED:imports/GtTrailImport.kt:322:                var capStart = if (featDepth >= 0) 0 else -1
+SHARED:imports/GtTrailImport.kt:323:                var i = 0
+SHARED:imports/GtTrailImport.kt:325:                    val c = block[i].toInt()
+SHARED:imports/GtTrailImport.kt:357:    private fun pageLooksGood(json: String?): Boolean {
+SHARED:imports/GtTrailImport.kt:359:        val h = json.trimStart()
+SHARED:imports/GtTrailImport.kt:365:    private fun featuresIn(json: String): Int {
+SHARED:imports/GtTrailImport.kt:366:        val key = "\"type\":\"Feature\""
+SHARED:imports/GtTrailImport.kt:367:        var n = 0; var i = json.indexOf(key)
+SHARED:imports/GtTrailImport.kt:373:    private fun countIn(src: Src, s: Double, w: Double, n: Double, e: Double): Int {
+SHARED:imports/GtTrailImport.kt:374:        val url = src.queryUrl + "?f=json&where=1%3D1&geometry=" + GtJava.jd(w) + "," + GtJava.jd(s) + "," + GtJava.jd(e) + "," + GtJava.jd(n) +
+SHARED:imports/GtTrailImport.kt:376:        val j = env.http.get(url, 60_000) ?: return -1
+SHARED:imports/GtTrailImport.kt:381:    private fun importFromSource(sourceId: String, south: Double?, west: Double?, north: Double?, east: Double?, saved: List<Path>): ImportResult {
+SHARED:imports/GtTrailImport.kt:382:        val catalog = loadCatalog() ?: return ImportResult(sourceId, 0, 0, 1, "Catalog load failed")
+SHARED:imports/GtTrailImport.kt:383:        val source = catalog.firstOrNull { it.id == sourceId } ?: return ImportResult(sourceId, 0, 0, 1, "Source not found: $sourceId")
+SHARED:imports/GtTrailImport.kt:387:            val msg = "OpenStreetMap import needs an area. Draw one on the map, " +
+SHARED:imports/GtTrailImport.kt:394:        val eDb = dataConn ?: return ImportResult(sourceId, 0, 0, 1, "DB not available")
+SHARED:imports/GtTrailImport.kt:395:        val sDb = conn
+SHARED:imports/GtTrailImport.kt:398:        var inserted = 0; var skipped = 0; var errors = 0; var fetched = 0; var rejected = 0; var dropped = 0; var aliased = 0
+SHARED:imports/GtTrailImport.kt:400:        var offset = 0; var hasMore = true
+SHARED:imports/GtTrailImport.kt:401:        val savedPages = sequence { for (f in saved) fs.read(f) { while (true) { val l = readUtf8Line() ?: break; yield(l) } } }.iterator()
+SHARED:imports/GtTrailImport.kt:407:            var open = false; var chunkBytes = 0L; var chunks = 0; var inChunk = 0
+SHARED:imports/GtTrailImport.kt:408:            fun commit() {
+SHARED:imports/GtTrailImport.kt:420:                    val feat = try { parseObject(text) } catch (_: Exception) { null }
+SHARED:imports/GtTrailImport.kt:447:            val url = buildUrl(source, south, west, north, east, offset, PAGE_SIZE)
+SHARED:imports/GtTrailImport.kt:454:            val json = if (saved.isNotEmpty()) (if (savedPages.hasNext()) savedPages.next() else "{\"features\":[],\"elements\":[]}")
+SHARED:imports/GtTrailImport.kt:458:            val root = try { parseObject(json) } catch (_: Exception) { errors++; break }
+SHARED:imports/GtTrailImport.kt:464:            val features = if (source.sourceType == "overpass") overpassToFeatures(root) else optArr(root, "features") ?: JsonArray(emptyList())
+SHARED:imports/GtTrailImport.kt:467:            val pageCount = features.size
+SHARED:imports/GtTrailImport.kt:470:            var ok = false
+SHARED:imports/GtTrailImport.kt:473:                    val feat = getObj(features, i)
+SHARED:imports/GtTrailImport.kt:476:                        val geom = optObj(feat, "geometry")
+SHARED:imports/GtTrailImport.kt:478:                            val coords = optArr(geom, "paths") ?: optArr(geom, "coordinates")
+SHARED:imports/GtTrailImport.kt:480:                                val firstRing = optArr(coords, 0)
+SHARED:imports/GtTrailImport.kt:482:                                    val firstPt = optArr(firstRing, 0)
+SHARED:imports/GtTrailImport.kt:484:                                        val lon = GtOrgJson.optDouble(firstPt, 0, 0.0)
+SHARED:imports/GtTrailImport.kt:485:                                        val lat = GtOrgJson.optDouble(firstPt, 1, 0.0)
+SHARED:imports/GtTrailImport.kt:520:        val processed = inserted + dropped + aliased + skipped + rejected + errors
+SHARED:imports/GtTrailImport.kt:522:        val msg = "$processed processed: $inserted new, $dropped dupes dropped, $aliased aliased, $skipped already-imported ($named named), $rejected out-of-area, $errors errors"
+SHARED:imports/GtTrailImport.kt:537:    private fun buildOverpassUrl(src: Src, s: Double?, w: Double?, n: Double?, e: Double?): String {
+SHARED:imports/GtTrailImport.kt:542:        val bbox = "(" + GtJava.jd(s) + "," + GtJava.jd(w) + "," + GtJava.jd(n) + "," + GtJava.jd(e) + ")"
+SHARED:imports/GtTrailImport.kt:543:        val q = "[out:json][timeout:180];(" +
+SHARED:imports/GtTrailImport.kt:550:    private fun osmIsYes(v: String): Boolean =
+SHARED:imports/GtTrailImport.kt:553:    private fun osmIsNo(v: String): Boolean =
+SHARED:imports/GtTrailImport.kt:557:    private fun osmMotorized(tags: JsonObject): String {
+SHARED:imports/GtTrailImport.kt:559:            val v = GtOrgJson.optString(tags, t, "")
+SHARED:imports/GtTrailImport.kt:568:    private fun osmUses(tags: JsonObject, motorized: String): String {
+SHARED:imports/GtTrailImport.kt:569:        val parts = ArrayList<String>()
+SHARED:imports/GtTrailImport.kt:571:        val hw = GtOrgJson.optString(tags, "highway", "")
+SHARED:imports/GtTrailImport.kt:581:    private fun overpassToFeatures(root: JsonObject): JsonArray {
+SHARED:imports/GtTrailImport.kt:582:        val out = ArrayList<JsonElement>()
+SHARED:imports/GtTrailImport.kt:583:        val els = optArr(root, "elements") ?: return JsonArray(out)
+SHARED:imports/GtTrailImport.kt:585:            val el = optObj(els, i) ?: continue
+SHARED:imports/GtTrailImport.kt:587:            val geom = optArr(el, "geometry") ?: continue
+SHARED:imports/GtTrailImport.kt:590:            val coords = ArrayList<JsonElement>()
+SHARED:imports/GtTrailImport.kt:592:                val p = optObj(geom, j) ?: continue
+SHARED:imports/GtTrailImport.kt:597:            val tags = optObj(el, "tags") ?: JsonObject(emptyMap())
+SHARED:imports/GtTrailImport.kt:598:            val motorized = osmMotorized(tags)
+SHARED:imports/GtTrailImport.kt:600:            val props = LinkedHashMap<String, JsonElement>()
+SHARED:imports/GtTrailImport.kt:609:            val g = JsonObject(linkedMapOf("type" to GtOrgJson.str("LineString"), "coordinates" to JsonArray(coords)))
+SHARED:imports/GtTrailImport.kt:616:    private fun buildUrl(src: Src, s: Double?, w: Double?, n: Double?, e: Double?, offset: Int, count: Int): String {
+SHARED:imports/GtTrailImport.kt:618:        val sb = StringBuilder(src.queryUrl)
+SHARED:imports/GtTrailImport.kt:634:    private fun insertFeature(sDb: SQLiteConnection, eDb: SQLiteConnection, feature: JsonObject, src: Src): String {
+SHARED:imports/GtTrailImport.kt:635:        val props = optObj(feature, "properties") ?: return "error"
+SHARED:imports/GtTrailImport.kt:636:        val geom = optObj(feature, "geometry") ?: return "error"
+SHARED:imports/GtTrailImport.kt:637:        val uid = GtOrgJson.optString(props, src.fieldId, "").ifEmpty { return "error" }
+SHARED:imports/GtTrailImport.kt:643:        val name = GtOrgJson.optString(props, src.fieldName, "").ifEmpty { null }
+SHARED:imports/GtTrailImport.kt:644:        val wkt = geojsonGeomToWkt(geom)
+SHARED:imports/GtTrailImport.kt:645:        val bbox = computeBbox(geom)
+SHARED:imports/GtTrailImport.kt:646:        val tid = env.ids.newId()
+SHARED:imports/GtTrailImport.kt:647:        val now = env.clock.nowInstant()
+SHARED:imports/GtTrailImport.kt:649:        val (anchorId, decision) = writer.insertTrail(tid, name, wkt, bbox[0], bbox[1], bbox[2], bbox[3], now)
+SHARED:imports/GtTrailImport.kt:652:        val motorized = GtOrgJson.optString(props, src.fieldExtras["motorized"] ?: "", "")
+SHARED:imports/GtTrailImport.kt:653:        val surface = GtOrgJson.optString(props, src.fieldExtras["surface"] ?: "", "")
+SHARED:imports/GtTrailImport.kt:654:        val county = GtOrgJson.optString(props, src.fieldExtras["county"] ?: "", "")
+SHARED:imports/GtTrailImport.kt:655:        val steward = GtOrgJson.optString(props, src.fieldExtras["manager"] ?: (src.fieldExtras["steward"] ?: ""), "")
+SHARED:imports/GtTrailImport.kt:657:        val cartoCode = GtOrgJson.optString(props, src.fieldType, "")
+SHARED:imports/GtTrailImport.kt:658:        val extra = captureExtras(src, props)
+SHARED:imports/GtTrailImport.kt:676:        val namedNow = decision != GtWrite.Decision.INSERT && name != null && fillName(sDb, anchorId, name, src.id, uid)
+SHARED:imports/GtTrailImport.kt:689:    private fun fillName(sDb: SQLiteConnection, trailId: String, rawName: String, sourceId: String, uid: String): Boolean {
+SHARED:imports/GtTrailImport.kt:690:        val name = rawName.trim()
+SHARED:imports/GtTrailImport.kt:693:            val where = " WHERE trail_id=? AND (name IS NULL OR TRIM(name)='' OR name='Not Named')"
+SHARED:imports/GtTrailImport.kt:694:            val n = queryText(sDb, "SELECT COUNT(*) FROM trails$where", listOf(trailId), 1)?.get(0)?.toLongOrNull() ?: 0L
+SHARED:imports/GtTrailImport.kt:706:    private fun updateExistingFeature(sDb: SQLiteConnection, eDb: SQLiteConnection, props: JsonObject, src: Src, uid: String): String {
+SHARED:imports/GtTrailImport.kt:707:        val name = GtOrgJson.optString(props, src.fieldName, "").trim()
+SHARED:imports/GtTrailImport.kt:710:        val trailId = try {
+SHARED:imports/GtTrailImport.kt:715:        val motorized = GtOrgJson.optString(props, src.fieldExtras["motorized"] ?: "", "")
+SHARED:imports/GtTrailImport.kt:716:        val surface = GtOrgJson.optString(props, src.fieldExtras["surface"] ?: "", "")
+SHARED:imports/GtTrailImport.kt:717:        val county = GtOrgJson.optString(props, src.fieldExtras["county"] ?: "", "")
+SHARED:imports/GtTrailImport.kt:718:        val steward = GtOrgJson.optString(props, src.fieldExtras["manager"] ?: (src.fieldExtras["steward"] ?: ""), "")
+SHARED:imports/GtTrailImport.kt:721:            var oldName = ""
+SHARED:imports/GtTrailImport.kt:723:            val old = arrayOf("", "", "", "", "")
+SHARED:imports/GtTrailImport.kt:726:            val changes = ArrayList<String>()
+SHARED:imports/GtTrailImport.kt:730:            val now = arrayOf(uses, motorized, surface, steward, county)
+SHARED:imports/GtTrailImport.kt:743:    fun geojsonGeomToWkt(geom: JsonObject): String {
+SHARED:imports/GtTrailImport.kt:744:        val type = GtOrgJson.optString(geom, "type")
+SHARED:imports/GtTrailImport.kt:745:        val coords = optArr(geom, "coordinates") ?: return ""
+SHARED:imports/GtTrailImport.kt:755:    private fun ring(arr: JsonArray): List<Pair<Double, Double>> =
+SHARED:imports/GtTrailImport.kt:756:        (0 until arr.size).map { i -> val c = getArr(arr, i); Pair(getDouble(c, 0), getDouble(c, 1)) }
+SHARED:imports/GtTrailImport.kt:764:    private fun refreshUses(sDb: SQLiteConnection, eDb: SQLiteConnection, props: JsonObject, src: Src, uid: String): Boolean = try {
+SHARED:imports/GtTrailImport.kt:765:        val trailId = queryText(eDb, "SELECT trail_id FROM trail_properties WHERE source_id=? AND source_unique_id=? LIMIT 1", listOf(src.id, uid), 1)?.get(0)
+SHARED:imports/GtTrailImport.kt:767:            val want = usesOf(src, props)
+SHARED:imports/GtTrailImport.kt:768:            val have = queryText(eDb, "SELECT COALESCE(designated_uses,'') FROM trail_properties WHERE trail_id=?", listOf(trailId), 1)?.get(0) ?: ""
+SHARED:imports/GtTrailImport.kt:782:    private fun usesOf(src: Src, props: JsonObject): String {
+SHARED:imports/GtTrailImport.kt:784:        fun yes(col: String): Boolean = GtOrgJson.optString(props, col, "").trim().lowercase() in setOf("yes", "y", "true", "1")
+SHARED:imports/GtTrailImport.kt:785:        fun any(cat: String): Boolean = (src.useFlags[cat] ?: emptyList()).any { yes(it) }
+SHARED:imports/GtTrailImport.kt:786:        val hike = any("hiking"); val bike = any("biking")
+SHARED:imports/GtTrailImport.kt:799:    private fun captureExtras(src: Src, props: JsonObject): Map<String, String> {
+SHARED:imports/GtTrailImport.kt:800:        val out = HashMap<String, String>(EXTRA_KEYS.size)
+SHARED:imports/GtTrailImport.kt:802:            val field = src.fieldExtras[k]
+SHARED:imports/GtTrailImport.kt:808:    fun computeBbox(geom: JsonObject): DoubleArray {
+SHARED:imports/GtTrailImport.kt:809:        val pts = mutableListOf<Pair<Double, Double>>()
+SHARED:imports/GtTrailImport.kt:812:        var minLat = Double.MAX_VALUE; var maxLat = -Double.MAX_VALUE
+SHARED:imports/GtTrailImport.kt:813:        var minLon = Double.MAX_VALUE; var maxLon = -Double.MAX_VALUE
+SHARED:imports/GtTrailImport.kt:821:    private fun extractCoords(arr: JsonArray, out: MutableList<Pair<Double, Double>>) {
+SHARED:imports/GtTrailImport.kt:837:    private fun trailAreasDir(): Path {
+SHARED:imports/GtTrailImport.kt:838:        val dir = env.paths.dir("data/trail_areas")
+SHARED:imports/GtTrailImport.kt:843:    private fun writeTrailAreaJson(source: Src, inserted: Int, skipped: Int, south: Double?, west: Double?, north: Double?, east: Double?) {
+SHARED:imports/GtTrailImport.kt:845:            val dir = trailAreasDir()
+SHARED:imports/GtTrailImport.kt:846:            val isFullSource = (south == null && west == null && north == null && east == null)
+SHARED:imports/GtTrailImport.kt:847:            val json = LinkedHashMap<String, JsonElement>()
+SHARED:imports/GtTrailImport.kt:856:                val catJson = env.platform.readAsset("trail_sources.json")
+SHARED:imports/GtTrailImport.kt:857:                val sources = getArr(parseObject(catJson), "sources")
+SHARED:imports/GtTrailImport.kt:859:                    val s = getObj(sources, j)
+SHARED:imports/GtTrailImport.kt:861:                        val b = optObj(s, "boundary")
+SHARED:imports/GtTrailImport.kt:874:            val filename = if (isFullSource) "source_${source.id}.json" else "area_${stamp()}.json"
+SHARED:imports/GtTrailImport.kt:883:    private fun putBox(json: LinkedHashMap<String, JsonElement>, north: Double?, south: Double?, east: Double?, west: Double?) {
+SHARED:imports/GtTrailImport.kt:890:    private fun stamp(): String {
+SHARED:imports/GtTrailImport.kt:891:        val t = env.clock.localNow()
+SHARED:imports/GtTrailImport.kt:892:        fun p(v: Int, n: Int) = v.toString().padStart(n, '0')
+SHARED:imports/GtTrailImport.kt:897:    fun writePendingArea(north: Double, south: Double, east: Double, west: Double) {
+SHARED:imports/GtTrailImport.kt:899:            val dir = trailAreasDir()
+SHARED:imports/GtTrailImport.kt:900:            val json = LinkedHashMap<String, JsonElement>()
+SHARED:imports/GtTrailImport.kt:913:    fun readPendingArea(): JsonObject? {
+SHARED:imports/GtTrailImport.kt:915:            val f = trailAreasDir() / "pending_area.json"
+SHARED:imports/GtTrailImport.kt:921:    fun clearPendingArea() {
+SHARED:imports/GtTrailImport.kt:923:            val f = trailAreasDir() / "pending_area.json"
+SHARED:imports/GtTrailImport.kt:929:    fun scanTrailAreas(): List<JsonObject> {
+SHARED:imports/GtTrailImport.kt:931:            val dir = trailAreasDir()
+SHARED:imports/GtTrailImport.kt:941:    fun isSourceFullyImported(sourceId: String): Boolean {
+SHARED:imports/GtTrailImport.kt:943:            val f = trailAreasDir() / "source_${sourceId}.json"
+SHARED:imports/GtTrailImport.kt:945:                val j = parseObject(fs.read(f) { readUtf8() })
+SHARED:imports/GtTrailImport.kt:953:    private fun logIngestion(db: SQLiteConnection, sid: String, count: Int, dupes: Int, s: Double?, w: Double?, n: Double?, e: Double?) {
+SHARED:imports/GtTrailImport.kt:954:        val bounds = if (s != null) "{\"s\":" + jdN(s) + ",\"w\":" + jdN(w) + ",\"n\":" + jdN(n) + ",\"e\":" + jdN(e) + "}" else null
+SHARED:imports/GtTrailImport.kt:961:    private fun applyMigrationIfNeeded() {
+SHARED:imports/GtTrailImport.kt:962:        val db = conn
+SHARED:imports/GtTrailImport.kt:963:        var ver: Int
+SHARED:imports/GtTrailImport.kt:973:            val sql = env.platform.readAsset("schema_spatial_v1_to_v2.sql")
+SHARED:imports/GtTrailImport.kt:991:    fun importTrailheads(assetFile: String, sourceId: String, south: Double?, west: Double?, north: Double?, east: Double?): Int {
+SHARED:imports/GtTrailImport.kt:993:            val root = parseObject(env.platform.readAsset(assetFile))
+SHARED:imports/GtTrailImport.kt:994:            val features = getArr(root, "features")
+SHARED:imports/GtTrailImport.kt:995:            val total = features.size
+SHARED:imports/GtTrailImport.kt:996:            var inserted = 0
+SHARED:imports/GtTrailImport.kt:997:            var skipped = 0
+SHARED:imports/GtTrailImport.kt:998:            var outsideArea = 0
+SHARED:imports/GtTrailImport.kt:1000:                val feature = getObj(features, i)
+SHARED:imports/GtTrailImport.kt:1001:                val props = getObj(feature, "properties")
+SHARED:imports/GtTrailImport.kt:1002:                val geom = getObj(feature, "geometry")
+SHARED:imports/GtTrailImport.kt:1003:                val coords = getArr(geom, "coordinates")
+SHARED:imports/GtTrailImport.kt:1004:                val lon = getDouble(coords, 0)
+SHARED:imports/GtTrailImport.kt:1005:                val lat = getDouble(coords, 1)
+SHARED:imports/GtTrailImport.kt:1010:                val name = GtOrgJson.optString(props, "name", GtOrgJson.optString(props, "PrimaryName", "Unknown Trailhead"))
+SHARED:imports/GtTrailImport.kt:1011:                val trailheadId = GtOrgJson.optString(props, "id", GtOrgJson.optString(props, "TrailheadID", i.toString()))
+SHARED:imports/GtTrailImport.kt:1012:                val waypointId = sourceId + "_th_" + trailheadId
+SHARED:imports/GtTrailImport.kt:1039:    fun loadCatalog(): List<Src>? {
+SHARED:imports/GtTrailImport.kt:1041:            val root = parseObject(env.platform.readAsset("trail_sources.json"))
+SHARED:imports/GtTrailImport.kt:1042:            val sources = getArr(root, "sources")
+SHARED:imports/GtTrailImport.kt:1044:                val s = getObj(sources, i)
+SHARED:imports/GtTrailImport.kt:1046:                val f = getObj(s, "fields")
+SHARED:imports/GtTrailImport.kt:1047:                val extras = LinkedHashMap<String, String>()
 SHARED:state/GtStateData.kt:27:    fun putAnswer(slug: String, refresh: Boolean)
 SHARED:state/GtStateData.kt:29:    fun removeAnswer(slug: String): Boolean?
 SHARED:state/GtStateData.kt:30:    fun hasAnswer(slug: String): Boolean
@@ -17681,14 +17746,18 @@ SHARED:mapsource/GtVecServe.kt:138:        val t = GtMapSpec.elevationUrlTemplat
 SHARED:mapsource/GtVecServe.kt:145:    private fun gunzipIfNeeded(b: ByteArray): ByteArray {
 SHARED:mapsource/GtVecServe.kt:147:        val s = GzipSource(Buffer().write(b)).buffer()
 SHARED:mapsource/GtVecServe.kt:151:    private fun hex8(b: ByteArray): String =
-SHARED:mesh/grouptrack/GtAlertDialog.kt:31:fun GtAlertDialog(
-SHARED:mesh/grouptrack/GtAlertDialog.kt:47:    val win = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
-SHARED:mesh/grouptrack/GtAlertDialog.kt:48:    val fit = with(LocalDensity.current) {
-SHARED:mesh/grouptrack/GtAlertDialog.kt:49:        var m: Modifier = Modifier
-SHARED:mesh/grouptrack/GtAlertDialog.kt:54:        val wDp = win.width.toDp(); val hDp = win.height.toDp()
-SHARED:mesh/grouptrack/GtAlertDialog.kt:55:        val phone = win.width > 0 && win.height > 0 && minOf(wDp, hDp) < 600.dp
-SHARED:mesh/grouptrack/GtAlertDialog.kt:65:    val phoneDlg = with(LocalDensity.current) {
-SHARED:mesh/grouptrack/GtAlertDialog.kt:68:    val dlgProps = if (phoneDlg) DialogProperties(
+SHARED:mesh/grouptrack/GtAlertDialog.kt:30:fun GtAlertDialog(
+SHARED:mesh/grouptrack/GtAlertDialog.kt:46:    val win = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
+SHARED:mesh/grouptrack/GtAlertDialog.kt:49:    val opener = LocalDensity.current
+SHARED:mesh/grouptrack/GtAlertDialog.kt:53:    var wPx = -1; var maxWPx = -1; var maxHPx = -1
+SHARED:mesh/grouptrack/GtAlertDialog.kt:55:        val wDp = win.width.toDp(); val hDp = win.height.toDp()
+SHARED:mesh/grouptrack/GtAlertDialog.kt:56:        val phone = win.width > 0 && win.height > 0 && minOf(wDp, hDp) < 600.dp
+SHARED:mesh/grouptrack/GtAlertDialog.kt:62:        var cc = c
+SHARED:mesh/grouptrack/GtAlertDialog.kt:64:        if (wPx > 0) { val w = minOf(wPx, cc.maxWidth); cc = cc.copy(minWidth = w, maxWidth = w) }
+SHARED:mesh/grouptrack/GtAlertDialog.kt:66:        val p = m.measure(cc)
+SHARED:mesh/grouptrack/GtAlertDialog.kt:70:    fun slot(s: @Composable () -> Unit): @Composable () -> Unit = { CompositionLocalProvider(LocalDensity provides opener) { s() } }
+SHARED:mesh/grouptrack/GtAlertDialog.kt:75:    val phoneDlg = with(LocalDensity.current) {
+SHARED:mesh/grouptrack/GtAlertDialog.kt:78:    val dlgProps = if (phoneDlg) DialogProperties(
 SHARED:mesh/grouptrack/GtGpsIntervalPanel.kt:44:object GtGpsPanel {
 SHARED:mesh/grouptrack/GtGpsIntervalPanel.kt:45:    val showing = mutableStateOf(false)
 SHARED:mesh/grouptrack/GtGpsIntervalPanel.kt:48:    fun open(vm: ConvoyViewModelShared) {
@@ -17739,22 +17808,22 @@ SHARED:mesh/grouptrack/GtMenuActions.kt:64:            val here = if (me != null
 SHARED:mesh/grouptrack/GtMenuActions.kt:76:            val clock = com.geeksville.mesh.convoy.HomeStateImportController.env().clock
 SHARED:mesh/grouptrack/GtMenuActions.kt:77:            val rs = com.grouptrack.shared.settings.GtRideSettings(GtMapHost.settings(), com.grouptrack.shared.settings.GtRideSettings.STORE) {
 SHARED:mesh/grouptrack/GtMenuActions.kt:78:                val d = clock.localNow(); com.grouptrack.shared.text.GtTime.gregorianEpochDay(d.year.toLong(), d.month, d.day) }
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:35:class GtRecipeRow(val path: String, val label: String, val detail: String)
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:38:object GtRecipeMath {
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:42:    fun tiles(sq: Set<Long>): Long {
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:43:        fun at(zMax: Int): Long { val n = 4096L; var t = 0L
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:45:                else { val s = 12 - z; sq.map { ((it / n) shr s) * n + ((it % n) shr s) }.toSet().size.toLong() }
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:50:    fun timeText(tiles: Long): String {
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:51:        val mins = maxOf(1, kotlin.math.ceil(tiles / TILES_PER_MIN).toInt())
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:64:fun GtRecipesPanel(
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:74:    val chrome = LocalGtPanelChrome.current
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:75:    val scope = rememberCoroutineScope()
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:77:    var est by remember { mutableStateOf("") }
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:78:    var msg by remember { mutableStateOf("") }
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:79:    var busy by remember { mutableStateOf(false) }
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:84:    val picked = rows?.let { it.first + it.second }?.firstOrNull { it.path == sel }
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:85:    val pick = { p: String -> sel = if (sel == p) "" else p }
-SHARED:mesh/grouptrack/GtRecipesScreen.kt:134:private fun GtRecipeGroupRows(title: String, list: List<GtRecipeRow>, empty: String, sel: String, onPick: (String) -> Unit) {
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:34:class GtRecipeRow(val path: String, val label: String, val detail: String)
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:37:object GtRecipeMath {
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:41:    fun tiles(sq: Set<Long>): Long {
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:42:        fun at(zMax: Int): Long { val n = 4096L; var t = 0L
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:44:                else { val s = 12 - z; sq.map { ((it / n) shr s) * n + ((it % n) shr s) }.toSet().size.toLong() }
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:49:    fun timeText(tiles: Long): String {
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:50:        val mins = maxOf(1, kotlin.math.ceil(tiles / TILES_PER_MIN).toInt())
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:63:fun GtRecipesPanel(
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:73:    val chrome = LocalGtPanelChrome.current
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:74:    val scope = rememberCoroutineScope()
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:76:    var est by remember { mutableStateOf("") }
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:77:    var msg by remember { mutableStateOf("") }
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:78:    var busy by remember { mutableStateOf(false) }
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:83:    val picked = rows?.let { it.first + it.second }?.firstOrNull { it.path == sel }
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:84:    val pick = { p: String -> sel = if (sel == p) "" else p }
+SHARED:mesh/grouptrack/GtRecipesScreen.kt:133:private fun GtRecipeGroupRows(title: String, list: List<GtRecipeRow>, empty: String, sel: String, onPick: (String) -> Unit) {
 SHARED:mesh/grouptrack/GtCompareTable.kt:63:private val mono = FontFamily.Monospace
 SHARED:mesh/grouptrack/GtCompareTable.kt:69:fun GtCompareTable(
 SHARED:mesh/grouptrack/GtCompareTable.kt:111:    val featureRows = remember(rows) {
@@ -17862,25 +17931,25 @@ SHARED:mesh/grouptrack/AiStepPanel.kt:236:private fun Body(t: String) {
 SHARED:mesh/grouptrack/AiStepPanel.kt:242:private fun Note(t: String) {
 SHARED:mesh/grouptrack/AiStepPanel.kt:248:private fun SliderRow(
 SHARED:mesh/grouptrack/AiStepPanel.kt:270:private fun StepButton(
-SHARED:mesh/grouptrack/GtAreaDraw.kt:35:data class GtAreaBox(val north: Double = 0.0, val south: Double = 0.0, val east: Double = 0.0, val west: Double = 0.0)
-SHARED:mesh/grouptrack/GtAreaDraw.kt:41:object GtArea {
-SHARED:mesh/grouptrack/GtAreaDraw.kt:43:    val purpose = mutableStateOf("")
-SHARED:mesh/grouptrack/GtAreaDraw.kt:45:    val ready = mutableStateOf("")
-SHARED:mesh/grouptrack/GtAreaDraw.kt:46:    val box = mutableStateOf(GtAreaBox())
-SHARED:mesh/grouptrack/GtAreaDraw.kt:48:    val corridorHash = mutableStateOf("")
-SHARED:mesh/grouptrack/GtAreaDraw.kt:49:    fun label(p: String): String = when (p) {
-SHARED:mesh/grouptrack/GtAreaDraw.kt:58:    fun take(n: Double, s: Double, e: Double, w: Double, post: (() -> Unit) -> Unit): Boolean {
-SHARED:mesh/grouptrack/GtAreaDraw.kt:59:        val p = purpose.value
-SHARED:mesh/grouptrack/GtAreaDraw.kt:73:fun GtAreaDrawBar(js: (String) -> Unit, barModifier: Modifier) {
-SHARED:mesh/grouptrack/GtAreaDraw.kt:74:    val p = GtArea.purpose.value
-SHARED:mesh/grouptrack/GtAreaDraw.kt:76:        val s = GtScheme.current.value
-SHARED:mesh/grouptrack/GtAreaDraw.kt:101:fun GtDownloadAreaConfirm(box: GtAreaBox, estimatedTiles: Int, replace: Boolean, onProceed: (Boolean) -> Unit, onCancel: () -> Unit) {
-SHARED:mesh/grouptrack/GtAreaDraw.kt:102:    val chrome = LocalGtPanelChrome.current
-SHARED:mesh/grouptrack/GtAreaDraw.kt:103:    var rep by remember { mutableStateOf(replace) }
-SHARED:mesh/grouptrack/GtAreaDraw.kt:104:    var changeOpen by remember { mutableStateOf(false) }
-SHARED:mesh/grouptrack/GtAreaDraw.kt:105:    val mono = FontFamily.Monospace
-SHARED:mesh/grouptrack/GtAreaDraw.kt:149:fun GtRemoveAreaConfirm(box: GtAreaBox, tilesPerLayer: Int, onRemove: () -> Unit, onCancel: () -> Unit) {
-SHARED:mesh/grouptrack/GtAreaDraw.kt:150:    val chrome = LocalGtPanelChrome.current
+SHARED:mesh/grouptrack/GtAreaDraw.kt:34:data class GtAreaBox(val north: Double = 0.0, val south: Double = 0.0, val east: Double = 0.0, val west: Double = 0.0)
+SHARED:mesh/grouptrack/GtAreaDraw.kt:40:object GtArea {
+SHARED:mesh/grouptrack/GtAreaDraw.kt:42:    val purpose = mutableStateOf("")
+SHARED:mesh/grouptrack/GtAreaDraw.kt:44:    val ready = mutableStateOf("")
+SHARED:mesh/grouptrack/GtAreaDraw.kt:45:    val box = mutableStateOf(GtAreaBox())
+SHARED:mesh/grouptrack/GtAreaDraw.kt:47:    val corridorHash = mutableStateOf("")
+SHARED:mesh/grouptrack/GtAreaDraw.kt:48:    fun label(p: String): String = when (p) {
+SHARED:mesh/grouptrack/GtAreaDraw.kt:57:    fun take(n: Double, s: Double, e: Double, w: Double, post: (() -> Unit) -> Unit): Boolean {
+SHARED:mesh/grouptrack/GtAreaDraw.kt:58:        val p = purpose.value
+SHARED:mesh/grouptrack/GtAreaDraw.kt:72:fun GtAreaDrawBar(js: (String) -> Unit, barModifier: Modifier) {
+SHARED:mesh/grouptrack/GtAreaDraw.kt:73:    val p = GtArea.purpose.value
+SHARED:mesh/grouptrack/GtAreaDraw.kt:75:        val s = GtScheme.current.value
+SHARED:mesh/grouptrack/GtAreaDraw.kt:100:fun GtDownloadAreaConfirm(box: GtAreaBox, estimatedTiles: Int, replace: Boolean, onProceed: (Boolean) -> Unit, onCancel: () -> Unit) {
+SHARED:mesh/grouptrack/GtAreaDraw.kt:101:    val chrome = LocalGtPanelChrome.current
+SHARED:mesh/grouptrack/GtAreaDraw.kt:102:    var rep by remember { mutableStateOf(replace) }
+SHARED:mesh/grouptrack/GtAreaDraw.kt:103:    var changeOpen by remember { mutableStateOf(false) }
+SHARED:mesh/grouptrack/GtAreaDraw.kt:104:    val mono = FontFamily.Monospace
+SHARED:mesh/grouptrack/GtAreaDraw.kt:148:fun GtRemoveAreaConfirm(box: GtAreaBox, tilesPerLayer: Int, onRemove: () -> Unit, onCancel: () -> Unit) {
+SHARED:mesh/grouptrack/GtAreaDraw.kt:149:    val chrome = LocalGtPanelChrome.current
 SHARED:mesh/grouptrack/GtDrAuto.kt:34:object GtDrAuto {
 SHARED:mesh/grouptrack/GtDrAuto.kt:35:    private val log = gtLogger("DrAuto")
 SHARED:mesh/grouptrack/GtDrAuto.kt:36:    const val MARK = "DRAUTO-2026-12-24"
@@ -17975,12 +18044,12 @@ SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:99:    val drop = remember { muta
 SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:100:    val lost = remember { mutableFloatStateOf(rs.signalLostMinutes()) }
 SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:101:    val off = remember { mutableFloatStateOf(rs.offTrackMiles()) }
 SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:102:    val adm = remember { mutableIntStateOf(rs.admissionWindowHours()) }
-SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:280:private fun GtSectionLabel(title: String) {
-SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:290:private fun GtAlertSlider(
-SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:322:internal fun gtOneDecimal(x: Float): String {
-SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:323:    val t = (x * 10f).roundToInt()
-SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:330:private fun GtSettingRow(title: String, supporting: String, onClick: () -> Unit) {
-SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:341:private fun GtSwitchRow(title: String, supporting: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:291:private fun GtSectionLabel(title: String) {
+SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:301:private fun GtAlertSlider(
+SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:333:internal fun gtOneDecimal(x: Float): String {
+SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:334:    val t = (x * 10f).roundToInt()
+SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:341:private fun GtSettingRow(title: String, supporting: String, onClick: () -> Unit) {
+SHARED:mesh/grouptrack/GtAlertSettingsPanel.kt:352:private fun GtSwitchRow(title: String, supporting: String, checked: Boolean, onChange: (Boolean) -> Unit) {
 SHARED:mesh/grouptrack/GtRecOverlays.kt:39:fun BoxScope.GtRecDistance(recordingState: RecordingState, distanceMiles: Double) {
 SHARED:mesh/grouptrack/GtRecOverlays.kt:64:fun BoxScope.GtRecSleeping(recordingState: RecordingState, onSleep: () -> Unit, onWake: () -> Unit) {
 SHARED:mesh/grouptrack/GtRecOverlays.kt:69:        val infiniteTransition = rememberInfiniteTransition(label = "sleep")
@@ -18106,17 +18175,17 @@ SHARED:mesh/grouptrack/GtRouteClear.kt:46:        val env = GtRoute.env
 SHARED:mesh/grouptrack/GtRouteClear.kt:48:        var n = 0
 SHARED:mesh/grouptrack/GtRouteClear.kt:57:fun GtRouteClearScreen(onDone: () -> Unit) {
 SHARED:mesh/grouptrack/GtRouteClear.kt:58:    val f = remember { GtRouteClear.found() }
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:30:object DlSettingsLauncher {
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:31:    var showing by mutableStateOf(false)
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:32:    fun open() { showing = true }
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:33:    fun close() { showing = false }
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:38:object GtDlDefaults {
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:39:    const val STORE = "gt_download_defaults"
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:40:    fun replace(settings: GtSettings): Boolean = settings.store(STORE).getBoolean("replace", true)
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:41:    fun saveReplace(settings: GtSettings, replace: Boolean) { settings.store(STORE).edit { putBoolean("replace", replace) } }
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:47:fun GtDownloadSettingsScreen(replace: Boolean, onSave: (Boolean) -> Unit, onClose: () -> Unit) {
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:48:    val chrome = LocalGtPanelChrome.current
-SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:49:    var rep by remember { mutableStateOf(replace) }
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:29:object DlSettingsLauncher {
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:30:    var showing by mutableStateOf(false)
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:31:    fun open() { showing = true }
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:32:    fun close() { showing = false }
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:37:object GtDlDefaults {
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:38:    const val STORE = "gt_download_defaults"
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:39:    fun replace(settings: GtSettings): Boolean = settings.store(STORE).getBoolean("replace", true)
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:40:    fun saveReplace(settings: GtSettings, replace: Boolean) { settings.store(STORE).edit { putBoolean("replace", replace) } }
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:46:fun GtDownloadSettingsScreen(replace: Boolean, onSave: (Boolean) -> Unit, onClose: () -> Unit) {
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:47:    val chrome = LocalGtPanelChrome.current
+SHARED:mesh/grouptrack/GtDownloadSettingsScreen.kt:48:    var rep by remember { mutableStateOf(replace) }
 SHARED:mesh/grouptrack/GtRecFollow.kt:26:object GtFollow {
 SHARED:mesh/grouptrack/GtRecFollow.kt:28:    val lastTouchMs = mutableStateOf(0L)
 SHARED:mesh/grouptrack/GtRecFollow.kt:30:    val searchHold = mutableStateOf(false)
@@ -18436,15 +18505,15 @@ SHARED:mesh/grouptrack/GtRouteHost.kt:393:    val L = GtRouteLaunch
 SHARED:mesh/grouptrack/GtRouteHost.kt:394:    val scope = rememberCoroutineScope()
 SHARED:mesh/grouptrack/GtRouteHost.kt:426:                    val f = RouteManager.routeVertices().firstOrNull()
 SHARED:mesh/grouptrack/GtRouteHost.kt:429:                        val ok = S.insertTrailhead(S.thName.value.trim(), f.lat, f.lon)
-SHARED:mesh/grouptrack/GtImportScreens.kt:31:fun GtImportStateScreen(onDone: () -> Unit) {
-SHARED:mesh/grouptrack/GtImportScreens.kt:39:fun GtImportAreaScreen(box: GtAreaBox, onDone: () -> Unit) {
-SHARED:mesh/grouptrack/GtImportScreens.kt:65:fun GtScreenFrame(title: String, helpId: String, onClose: () -> Unit, note: String = "",
-SHARED:mesh/grouptrack/GtImportScreens.kt:76:            val chrome = LocalGtPanelChrome.current
-SHARED:mesh/grouptrack/GtImportScreens.kt:87:fun GtImportFrame(onClose: () -> Unit, content: @Composable () -> Unit) {
-SHARED:mesh/grouptrack/GtImportScreens.kt:89:    val importing = com.geeksville.mesh.convoy.HomeStateImportController.isImporting
-SHARED:mesh/grouptrack/GtImportScreens.kt:103:fun GtImportLaunch() {
-SHARED:mesh/grouptrack/GtImportScreens.kt:104:    val done = { GtArea.ready.value = "" }
-SHARED:mesh/grouptrack/GtImportScreens.kt:115:fun GtImportFilesScreen(fromDownloads: Boolean, onDone: () -> Unit) {
+SHARED:mesh/grouptrack/GtImportScreens.kt:30:fun GtImportStateScreen(onDone: () -> Unit) {
+SHARED:mesh/grouptrack/GtImportScreens.kt:38:fun GtImportAreaScreen(box: GtAreaBox, onDone: () -> Unit) {
+SHARED:mesh/grouptrack/GtImportScreens.kt:64:fun GtScreenFrame(title: String, helpId: String, onClose: () -> Unit, note: String = "",
+SHARED:mesh/grouptrack/GtImportScreens.kt:75:            val chrome = LocalGtPanelChrome.current
+SHARED:mesh/grouptrack/GtImportScreens.kt:86:fun GtImportFrame(onClose: () -> Unit, content: @Composable () -> Unit) {
+SHARED:mesh/grouptrack/GtImportScreens.kt:88:    val importing = com.geeksville.mesh.convoy.HomeStateImportController.isImporting
+SHARED:mesh/grouptrack/GtImportScreens.kt:102:fun GtImportLaunch() {
+SHARED:mesh/grouptrack/GtImportScreens.kt:103:    val done = { GtArea.ready.value = "" }
+SHARED:mesh/grouptrack/GtImportScreens.kt:114:fun GtImportFilesScreen(fromDownloads: Boolean, onDone: () -> Unit) {
 SHARED:mesh/grouptrack/GtMapActions.kt:8:object GtMapView {
 SHARED:mesh/grouptrack/GtMapActions.kt:9:    val tilt = androidx.compose.runtime.mutableStateOf(false)
 SHARED:mesh/grouptrack/GtMapActions.kt:10:    val headingUp = androidx.compose.runtime.mutableStateOf(false)
@@ -18714,53 +18783,53 @@ SHARED:mesh/grouptrack/GtZipWriter.kt:88:            var c = n
 SHARED:mesh/grouptrack/GtZipWriter.kt:93:        fun dosTime(s: String): Pair<Int, Int> = try {
 SHARED:mesh/grouptrack/GtZipWriter.kt:94:            val y = s.substring(0, 4).toInt(); val mo = s.substring(5, 7).toInt(); val d = s.substring(8, 10).toInt()
 SHARED:mesh/grouptrack/GtZipWriter.kt:95:            val h = s.substring(11, 13).toInt(); val mi = s.substring(13, 15).toInt()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:55:object GtUtahPrivate {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:57:    val open = mutableStateOf(false)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:58:    val busy = mutableStateOf(false)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:60:    val step = mutableStateOf("")
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:62:    val progress = mutableStateOf(-1f)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:64:    val eta = mutableStateOf("")
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:66:    val startedMs = mutableStateOf(0L)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:68:    val result = mutableStateOf("")
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:69:    private val scope = CoroutineScope(SupervisorJob())
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:71:    private fun env() = HomeStateImportController.env()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:72:    private fun now() = env().clock.epochMs()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:73:    private fun folderOf(gs: GeofabrikState) = gs.parentState?.lowercase()?.replace(' ', '-') ?: gs.slug
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:75:    private fun landPages(folder: String, code: String): Path = env().paths.dir("states/$folder") / ("padus_$code.jsonl")
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:76:    private fun size(p: Path): Long = try { env().files.fs.metadataOrNull(p)?.size ?: -1L } catch (e: Exception) { -1L }
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:79:    private fun landStates(): List<GeofabrikState> {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:80:        val slugs = HomeStateImportController.importedSlugs(Unit)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:84:    private fun mmddyyyy(ms: Long): String {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:85:        val t = HomeStateImportController.localAt(ms)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:90:    fun dataLine(): String {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:91:        val states = try { landStates() } catch (e: Exception) { emptyList() }
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:94:            val gs = rows.first(); val f = landPages(folderOf(gs), gs.landCode)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:102:    private fun estimate(phaseStart: Long, done: Int, total: Int) {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:103:        val el = now() - phaseStart
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:105:        val leftMin = (el.toDouble() * (total - done) / done / 60_000.0)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:110:    fun start(fresh: Boolean) {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:120:    private fun work(fresh: Boolean): String {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:122:        val db = GtMapHost.cleanupDb()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:123:        val s = db?.spatial
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:124:        val e = db?.data
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:126:        val states = landStates()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:128:        val missing = ArrayList<String>()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:130:            val gs = rows.first(); val name = gs.parentState ?: gs.name
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:131:            val f = landPages(folderOf(gs), code)
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:135:            val t0 = now()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:136:            val ok = LandAreas.fetchState(env().http, env().files.fs, code, f, { false }) { _, got, expected ->
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:147:        val t1 = now()
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:148:        val n = OwnershipReclass.run(s, e, onlyUnassigned = false) { done, total ->
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:159:        val note = if (missing.isEmpty()) "" else " No public-lands data for ${missing.joinToString()} (no internet) — those trails stay public; run this again when online."
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:166:fun GtUtahPrivatePanel() {
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:168:    val busy = GtUtahPrivate.busy.value
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:169:    val result = GtUtahPrivate.result.value
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:170:    var line by remember { mutableStateOf("") }
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:173:    val close = { GtUtahPrivate.open.value = false }
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:185:                val p = GtUtahPrivate.progress.value
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:191:                val st = GtUtahPrivate.startedMs.value
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:192:                var nowMs by remember { mutableStateOf(HomeStateImportController.env().clock.epochMs()) }
-SHARED:mesh/grouptrack/GtUtahPrivate.kt:195:                    val sec = ((nowMs - st) / 1000).coerceAtLeast(0)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:54:object GtUtahPrivate {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:56:    val open = mutableStateOf(false)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:57:    val busy = mutableStateOf(false)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:59:    val step = mutableStateOf("")
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:61:    val progress = mutableStateOf(-1f)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:63:    val eta = mutableStateOf("")
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:65:    val startedMs = mutableStateOf(0L)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:67:    val result = mutableStateOf("")
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:68:    private val scope = CoroutineScope(SupervisorJob())
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:70:    private fun env() = HomeStateImportController.env()
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:71:    private fun now() = env().clock.epochMs()
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:72:    private fun folderOf(gs: GeofabrikState) = gs.parentState?.lowercase()?.replace(' ', '-') ?: gs.slug
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:74:    private fun landPages(folder: String, code: String): Path = env().paths.dir("states/$folder") / ("padus_$code.jsonl")
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:75:    private fun size(p: Path): Long = try { env().files.fs.metadataOrNull(p)?.size ?: -1L } catch (e: Exception) { -1L }
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:78:    private fun landStates(): List<GeofabrikState> {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:79:        val slugs = HomeStateImportController.importedSlugs(Unit)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:83:    private fun mmddyyyy(ms: Long): String {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:84:        val t = HomeStateImportController.localAt(ms)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:89:    fun dataLine(): String {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:90:        val states = try { landStates() } catch (e: Exception) { emptyList() }
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:93:            val gs = rows.first(); val f = landPages(folderOf(gs), gs.landCode)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:101:    private fun estimate(phaseStart: Long, done: Int, total: Int) {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:102:        val el = now() - phaseStart
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:104:        val leftMin = (el.toDouble() * (total - done) / done / 60_000.0)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:109:    fun start(fresh: Boolean) {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:119:    private fun work(fresh: Boolean): String {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:121:        val db = GtMapHost.cleanupDb()
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:122:        val s = db?.spatial
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:123:        val e = db?.data
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:125:        val states = landStates()
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:127:        val missing = ArrayList<String>()
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:129:            val gs = rows.first(); val name = gs.parentState ?: gs.name
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:130:            val f = landPages(folderOf(gs), code)
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:134:            val t0 = now()
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:135:            val ok = LandAreas.fetchState(env().http, env().files.fs, code, f, { false }) { _, got, expected ->
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:146:        val t1 = now()
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:147:        val n = OwnershipReclass.run(s, e, onlyUnassigned = false) { done, total ->
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:158:        val note = if (missing.isEmpty()) "" else " No public-lands data for ${missing.joinToString()} (no internet) — those trails stay public; run this again when online."
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:165:fun GtUtahPrivatePanel() {
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:167:    val busy = GtUtahPrivate.busy.value
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:168:    val result = GtUtahPrivate.result.value
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:169:    var line by remember { mutableStateOf("") }
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:172:    val close = { GtUtahPrivate.open.value = false }
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:184:                val p = GtUtahPrivate.progress.value
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:190:                val st = GtUtahPrivate.startedMs.value
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:191:                var nowMs by remember { mutableStateOf(HomeStateImportController.env().clock.epochMs()) }
+SHARED:mesh/grouptrack/GtUtahPrivate.kt:194:                    val sec = ((nowMs - st) / 1000).coerceAtLeast(0)
 SHARED:mesh/grouptrack/LaunchModules.kt:15:enum class LaunchSlot { TOP_CENTRE, LEFT, RIGHT, BOTTOM_BAR, READOUT }
 SHARED:mesh/grouptrack/LaunchModules.kt:17:class GtProcess(
 SHARED:mesh/grouptrack/LaunchModules.kt:18:    val id: String,
@@ -19019,6 +19088,8 @@ SHARED:mesh/grouptrack/KeyModule.kt:125:    val s = GtScheme.current.value
 SHARED:mesh/grouptrack/KeyModule.kt:128:            val w = size.width; val h = size.height; val step = 7.dp.toPx()
 SHARED:mesh/grouptrack/KeyModule.kt:130:                var x = -h
 SHARED:mesh/grouptrack/KeyModule.kt:147:private fun Sample(color: Color, weight: Int, dashed: Boolean) {
+SHARED:mesh/grouptrack/GtDialog.kt:16:fun GtDialog(
+SHARED:mesh/grouptrack/GtDialog.kt:21:    val opener = LocalDensity.current
 SHARED:mesh/grouptrack/GtDocsChooser.kt:38:object DocsLauncher {
 SHARED:mesh/grouptrack/GtDocsChooser.kt:39:    val showing = androidx.compose.runtime.mutableStateOf(false)
 SHARED:mesh/grouptrack/GtDocsChooser.kt:40:    fun open() { showing.value = true }
@@ -19278,35 +19349,35 @@ SHARED:mesh/grouptrack/GtStartup.kt:357:            val finish: () -> Unit = { s
 SHARED:mesh/grouptrack/GtStartup.kt:364:            val ask = p.rememberBackgroundLocationRequest { advance() }
 SHARED:mesh/grouptrack/GtStartup.kt:405:                        val chrome = LocalGtPanelChrome.current
 SHARED:mesh/grouptrack/GtStartup.kt:428:private fun StartupPanel(title: String, helpId: String, onClose: () -> Unit, closeEnabled: Boolean,
-SHARED:mesh/convoy/GtCorridorPicker.kt:50:private val mono = FontFamily.Monospace
-SHARED:mesh/convoy/GtCorridorPicker.kt:52:data class TrackPickInfo(
-SHARED:mesh/convoy/GtCorridorPicker.kt:53:    val id: String,
-SHARED:mesh/convoy/GtCorridorPicker.kt:54:    val name: String?,
-SHARED:mesh/convoy/GtCorridorPicker.kt:55:    val geomHash: String
-SHARED:mesh/convoy/GtCorridorPicker.kt:63:fun trackPickRowsFrom(rows: List<Map<String, String?>>): List<TrackPickInfo> =
-SHARED:mesh/convoy/GtCorridorPicker.kt:65:        val h = r["geom_hash"]
-SHARED:mesh/convoy/GtCorridorPicker.kt:66:        val i = r["id"]
-SHARED:mesh/convoy/GtCorridorPicker.kt:77:fun trackPickLabels(tracks: List<TrackPickInfo>): Map<String, String> {
-SHARED:mesh/convoy/GtCorridorPicker.kt:78:    val base = tracks.associate { t ->
-SHARED:mesh/convoy/GtCorridorPicker.kt:79:        val n = t.name?.trim()
-SHARED:mesh/convoy/GtCorridorPicker.kt:82:    val counts = HashMap<String, Int>()
-SHARED:mesh/convoy/GtCorridorPicker.kt:84:    val seen = HashMap<String, Int>()
-SHARED:mesh/convoy/GtCorridorPicker.kt:85:    val out = LinkedHashMap<String, String>()
-SHARED:mesh/convoy/GtCorridorPicker.kt:87:        val label = base[t.geomHash] ?: "(unnamed)"
-SHARED:mesh/convoy/GtCorridorPicker.kt:88:        val k = label.lowercase()
-SHARED:mesh/convoy/GtCorridorPicker.kt:90:            val n = (seen[k] ?: 0) + 1
-SHARED:mesh/convoy/GtCorridorPicker.kt:105:fun GtDownloadTracksPanel(
-SHARED:mesh/convoy/GtCorridorPicker.kt:111:    val chrome = LocalGtPanelChrome.current
-SHARED:mesh/convoy/GtCorridorPicker.kt:112:    var find by remember { mutableStateOf("") }
-SHARED:mesh/convoy/GtCorridorPicker.kt:113:    val list = if (find.isBlank()) tracks else tracks.filter { (it.name ?: "").contains(find.trim(), ignoreCase = true) }
-SHARED:mesh/convoy/GtCorridorPicker.kt:141:fun GtCorridorPicker(
-SHARED:mesh/convoy/GtCorridorPicker.kt:150:    val selected = rememberSaveable(
-SHARED:mesh/convoy/GtCorridorPicker.kt:157:    var replaceExisting by rememberSaveable { mutableStateOf(replace) }
-SHARED:mesh/convoy/GtCorridorPicker.kt:158:    var changeOpen by rememberSaveable { mutableStateOf(false) }
-SHARED:mesh/convoy/GtCorridorPicker.kt:160:    val labels = remember(tracks) { trackPickLabels(tracks) }
-SHARED:mesh/convoy/GtCorridorPicker.kt:161:    val allChecked = tracks.isNotEmpty() && selected.size == tracks.size
-SHARED:mesh/convoy/GtCorridorPicker.kt:162:    val canProceed = selected.isNotEmpty()
-SHARED:mesh/convoy/GtCorridorPicker.kt:199:                    val checked = t.geomHash in selected
+SHARED:mesh/convoy/GtCorridorPicker.kt:49:private val mono = FontFamily.Monospace
+SHARED:mesh/convoy/GtCorridorPicker.kt:51:data class TrackPickInfo(
+SHARED:mesh/convoy/GtCorridorPicker.kt:52:    val id: String,
+SHARED:mesh/convoy/GtCorridorPicker.kt:53:    val name: String?,
+SHARED:mesh/convoy/GtCorridorPicker.kt:54:    val geomHash: String
+SHARED:mesh/convoy/GtCorridorPicker.kt:62:fun trackPickRowsFrom(rows: List<Map<String, String?>>): List<TrackPickInfo> =
+SHARED:mesh/convoy/GtCorridorPicker.kt:64:        val h = r["geom_hash"]
+SHARED:mesh/convoy/GtCorridorPicker.kt:65:        val i = r["id"]
+SHARED:mesh/convoy/GtCorridorPicker.kt:76:fun trackPickLabels(tracks: List<TrackPickInfo>): Map<String, String> {
+SHARED:mesh/convoy/GtCorridorPicker.kt:77:    val base = tracks.associate { t ->
+SHARED:mesh/convoy/GtCorridorPicker.kt:78:        val n = t.name?.trim()
+SHARED:mesh/convoy/GtCorridorPicker.kt:81:    val counts = HashMap<String, Int>()
+SHARED:mesh/convoy/GtCorridorPicker.kt:83:    val seen = HashMap<String, Int>()
+SHARED:mesh/convoy/GtCorridorPicker.kt:84:    val out = LinkedHashMap<String, String>()
+SHARED:mesh/convoy/GtCorridorPicker.kt:86:        val label = base[t.geomHash] ?: "(unnamed)"
+SHARED:mesh/convoy/GtCorridorPicker.kt:87:        val k = label.lowercase()
+SHARED:mesh/convoy/GtCorridorPicker.kt:89:            val n = (seen[k] ?: 0) + 1
+SHARED:mesh/convoy/GtCorridorPicker.kt:104:fun GtDownloadTracksPanel(
+SHARED:mesh/convoy/GtCorridorPicker.kt:110:    val chrome = LocalGtPanelChrome.current
+SHARED:mesh/convoy/GtCorridorPicker.kt:111:    var find by remember { mutableStateOf("") }
+SHARED:mesh/convoy/GtCorridorPicker.kt:112:    val list = if (find.isBlank()) tracks else tracks.filter { (it.name ?: "").contains(find.trim(), ignoreCase = true) }
+SHARED:mesh/convoy/GtCorridorPicker.kt:140:fun GtCorridorPicker(
+SHARED:mesh/convoy/GtCorridorPicker.kt:149:    val selected = rememberSaveable(
+SHARED:mesh/convoy/GtCorridorPicker.kt:156:    var replaceExisting by rememberSaveable { mutableStateOf(replace) }
+SHARED:mesh/convoy/GtCorridorPicker.kt:157:    var changeOpen by rememberSaveable { mutableStateOf(false) }
+SHARED:mesh/convoy/GtCorridorPicker.kt:159:    val labels = remember(tracks) { trackPickLabels(tracks) }
+SHARED:mesh/convoy/GtCorridorPicker.kt:160:    val allChecked = tracks.isNotEmpty() && selected.size == tracks.size
+SHARED:mesh/convoy/GtCorridorPicker.kt:161:    val canProceed = selected.isNotEmpty()
+SHARED:mesh/convoy/GtCorridorPicker.kt:198:                    val checked = t.geomHash in selected
 SHARED:mesh/convoy/RideStatsJson.kt:10: * JSON, org.json's object field for field on GtOrgJson. Android's JSONObject keeps insertion order (LinkedHashMap) -- so does this.
 SHARED:mesh/convoy/RideStatsJson.kt:13:object RideStatsJson {
 SHARED:mesh/convoy/RideStatsJson.kt:14:    private class Obj {
@@ -21396,176 +21467,176 @@ SHARED:mesh/convoy/HomeStateImportController.kt:377:    suspend fun executeArea(
 SHARED:mesh/convoy/HomeStateImportController.kt:387:        val label = if (states.size == 1) "area-${states[0].slug}"
 SHARED:mesh/convoy/HomeStateImportController.kt:402:    private suspend fun executeRun(
 SHARED:mesh/convoy/HomeStateImportController.kt:414:            val startMs = env().clock.epochMs()
-SHARED:mesh/convoy/HomeStateImportController.kt:418:            var catalogSources = findCatalogSourcesInBbox(
-SHARED:mesh/convoy/HomeStateImportController.kt:426:            val skipped = leftOut.toMutableList()
-SHARED:mesh/convoy/HomeStateImportController.kt:427:            val runStates = states
-SHARED:mesh/convoy/HomeStateImportController.kt:431:            val catalogIds = catalogSources.map { it.first }
-SHARED:mesh/convoy/HomeStateImportController.kt:432:            val catalogNames = catalogSources.associate { it.first to it.second }
-SHARED:mesh/convoy/HomeStateImportController.kt:435:            val manifest = buildManifest(
-SHARED:mesh/convoy/HomeStateImportController.kt:443:                val rows = fileRows(context, areaType, bboxSouth, bboxWest, bboxNorth, bboxEast, runStates, catalogIds)
-SHARED:mesh/convoy/HomeStateImportController.kt:444:                val old = JSONArray(sourcesList)
-SHARED:mesh/convoy/HomeStateImportController.kt:448:            val mFile = manifestFile(context, areaLabel)
-SHARED:mesh/convoy/HomeStateImportController.kt:476:            val sources = sourcesList
-SHARED:mesh/convoy/HomeStateImportController.kt:477:            val totalSources = sources.length()
-SHARED:mesh/convoy/HomeStateImportController.kt:488:            val fileRowsNow = (0 until totalSources).map { sources.getJSONObject(it) }.filter { it.optString("process") == "fetch_file" }
-SHARED:mesh/convoy/HomeStateImportController.kt:492:            val queue = if (fileRowsNow.isEmpty()) null else {
-SHARED:mesh/convoy/HomeStateImportController.kt:495:                    val haveAll = queueCore.run(fileRowsNow.map { ObjRow(it) }, { row -> runFetch(context, (row as ObjRow).o) }) {
-SHARED:mesh/convoy/HomeStateImportController.kt:506:            suspend fun filesHere(need: (JSONObject) -> Boolean): Boolean {
-SHARED:mesh/convoy/HomeStateImportController.kt:513:            var cancelled = false
-SHARED:mesh/convoy/HomeStateImportController.kt:516:            var allOk = true
-SHARED:mesh/convoy/HomeStateImportController.kt:519:                val src = sources.getJSONObject(i)
-SHARED:mesh/convoy/HomeStateImportController.kt:541:                val srcId = src.getString("id")
-SHARED:mesh/convoy/HomeStateImportController.kt:543:                val need: (JSONObject) -> Boolean = when (src.getString("process")) {
-SHARED:mesh/convoy/HomeStateImportController.kt:554:                val stillDownloading = fileRowsNow.count { it.optString("status") != "completed" }
-SHARED:mesh/convoy/HomeStateImportController.kt:567:                val ok = when (src.getString("process")) {
-SHARED:mesh/convoy/HomeStateImportController.kt:666:                val sDb = spatialConn()
-SHARED:mesh/convoy/HomeStateImportController.kt:667:                val eDb = extConn()
-SHARED:mesh/convoy/HomeStateImportController.kt:674:                    val landRebuilt = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:691:                    val changed = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:779:    private suspend fun runGeofabrikSource(
-SHARED:mesh/convoy/HomeStateImportController.kt:783:        val slug = src.getString("slug")
-SHARED:mesh/convoy/HomeStateImportController.kt:784:        val gpkgUrl = src.getString("gpkg_url")
-SHARED:mesh/convoy/HomeStateImportController.kt:804:        val pbfFile = stage().pbfFor(slug)
-SHARED:mesh/convoy/HomeStateImportController.kt:806:            val okPbf = downloadFile(pbfUrl, pbfFile, src)
-SHARED:mesh/convoy/HomeStateImportController.kt:827:        val zipFile = stage().zipFor(slug)
-SHARED:mesh/convoy/HomeStateImportController.kt:850:        val tagsFile = stage().tagsFor(slug)
-SHARED:mesh/convoy/HomeStateImportController.kt:853:            val builtRows = withContext(io()) {
-SHARED:mesh/convoy/HomeStateImportController.kt:884:        val extractOk = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:900:        val bbox = doubleArrayOf(bboxSouth, bboxWest, bboxNorth, bboxEast)
-SHARED:mesh/convoy/HomeStateImportController.kt:903:        val scope = if (src.optString("process") == "geofabrik_area") "area" else "state"
-SHARED:mesh/convoy/HomeStateImportController.kt:911:        val importOk = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:923:        val ledger = ledger().read(slug)
-SHARED:mesh/convoy/HomeStateImportController.kt:924:        val imports = ledger?.optJSONArray("imports")
-SHARED:mesh/convoy/HomeStateImportController.kt:926:            val last = imports.getJSONObject(imports.length() - 1)
-SHARED:mesh/convoy/HomeStateImportController.kt:927:            val count = last.optInt("inserted", 0) + last.optInt("updated", 0)
-SHARED:mesh/convoy/HomeStateImportController.kt:933:            val gAdds    = last.optInt("inserted", -1)
-SHARED:mesh/convoy/HomeStateImportController.kt:934:            val gDropped = last.optInt("dropped", -1)
-SHARED:mesh/convoy/HomeStateImportController.kt:935:            val gAliased = last.optInt("aliased", -1)
-SHARED:mesh/convoy/HomeStateImportController.kt:936:            val gErrors  = last.optInt("errors", -1)
-SHARED:mesh/convoy/HomeStateImportController.kt:937:            val gFound   = last.optInt("found", -1)
-SHARED:mesh/convoy/HomeStateImportController.kt:938:            val gDupes   = if (gDropped < 0 && gAliased < 0) -1
-SHARED:mesh/convoy/HomeStateImportController.kt:962:    private suspend fun runCatalogSource(
-SHARED:mesh/convoy/HomeStateImportController.kt:967:        val sourceId = src.getString("id")
-SHARED:mesh/convoy/HomeStateImportController.kt:972:                val ti = trailImport()
-SHARED:mesh/convoy/HomeStateImportController.kt:977:            val total = results.sumOf { it.inserted }
-SHARED:mesh/convoy/HomeStateImportController.kt:983:            val pDropped  = results.sumOf { it.dropped }
-SHARED:mesh/convoy/HomeStateImportController.kt:984:            val pAliased  = results.sumOf { it.aliased }
-SHARED:mesh/convoy/HomeStateImportController.kt:985:            val pSkipped  = results.sumOf { it.skipped }
-SHARED:mesh/convoy/HomeStateImportController.kt:986:            val pRejected = results.sumOf { it.rejected }
-SHARED:mesh/convoy/HomeStateImportController.kt:987:            val pErrors   = results.sumOf { it.errors }
-SHARED:mesh/convoy/HomeStateImportController.kt:988:            val pProcessed = total + pDropped + pAliased + pSkipped + pRejected + pErrors
-SHARED:mesh/convoy/HomeStateImportController.kt:1006:        val dir = importsDir(ctx)
-SHARED:mesh/convoy/HomeStateImportController.kt:1007:        val files = (dir.listFiles { f -> f.isFile && f.extension == "json" } ?: emptyArray()).toList() +
-SHARED:mesh/convoy/HomeStateImportController.kt:1015:    fun manifestDate(m: JsonObject): String {
-SHARED:mesh/convoy/HomeStateImportController.kt:1016:        val c = m.optString("completed_at", "")
-SHARED:mesh/convoy/HomeStateImportController.kt:1022:    fun wholeImportedDates(ctx: Any): Map<String, String> = wholeStateImports(ctx).mapValues { manifestDate(it.value) }
-SHARED:mesh/convoy/HomeStateImportController.kt:1024:    private fun wholeStateImports(ctx: Any): Map<String, JsonObject> {
-SHARED:mesh/convoy/HomeStateImportController.kt:1025:        val out = HashMap<String, JsonObject>()
-SHARED:mesh/convoy/HomeStateImportController.kt:1028:            val srcs = m.optJSONArray("sources") ?: continue
-SHARED:mesh/convoy/HomeStateImportController.kt:1030:                val o = srcs.optJSONObject(i) ?: continue
-SHARED:mesh/convoy/HomeStateImportController.kt:1038:    fun importedSlugs(ctx: Any): Set<String> {
-SHARED:mesh/convoy/HomeStateImportController.kt:1039:        val out = HashSet<String>()
-SHARED:mesh/convoy/HomeStateImportController.kt:1041:            val srcs = m.optJSONArray("sources") ?: continue
-SHARED:mesh/convoy/HomeStateImportController.kt:1043:                val o = srcs.optJSONObject(i) ?: continue
-SHARED:mesh/convoy/HomeStateImportController.kt:1051:    fun areaCatalogSources(ctx: Any, s: Double, w: Double, n: Double, e: Double): List<CatalogSource> = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:1058:    private fun findCatalogSourcesInBbox(
-SHARED:mesh/convoy/HomeStateImportController.kt:1065:            val all = loadSourceCatalog { env().platform.readAsset("trail_sources.json") }
-SHARED:mesh/convoy/HomeStateImportController.kt:1103:    private fun fileRow(id: String, name: String, kind: String, slug: String, url: String, dest: File): JSONObject = JSONObject().apply {
-SHARED:mesh/convoy/HomeStateImportController.kt:1108:    private fun fileRows(
-SHARED:mesh/convoy/HomeStateImportController.kt:1113:        val rows = JSONArray()
-SHARED:mesh/convoy/HomeStateImportController.kt:1114:        val landDone = HashSet<String>()
-SHARED:mesh/convoy/HomeStateImportController.kt:1131:            val agencyStates = if (areaType == "state") states else
-SHARED:mesh/convoy/HomeStateImportController.kt:1133:            val cat = try { loadSourceCatalog { env().platform.readAsset("trail_sources.json") }.associateBy { it.id } } catch (ex: Exception) { emptyMap() }
-SHARED:mesh/convoy/HomeStateImportController.kt:1135:                val c = cat[sid] ?: continue
-SHARED:mesh/convoy/HomeStateImportController.kt:1139:                    if (c.scope == "state") { val base = gs.name.removeSuffix(" North").removeSuffix(" South")
-SHARED:mesh/convoy/HomeStateImportController.kt:1154:    private fun savedAgencyFiles(sources: JSONArray, sourceId: String): List<File> =
-SHARED:mesh/convoy/HomeStateImportController.kt:1160:    private fun savedRow(row: JSONObject, f: File): Boolean {
-SHARED:mesh/convoy/HomeStateImportController.kt:1171:    fun abortDownload(row: JSONObject) {
-SHARED:mesh/convoy/HomeStateImportController.kt:1177:    private fun goodFile(kind: String, f: File): Boolean = when (kind) {
-SHARED:mesh/convoy/HomeStateImportController.kt:1185:    private fun runFetch(context: Any, row: JSONObject): Boolean {
-SHARED:mesh/convoy/HomeStateImportController.kt:1186:        val kind = row.getString("fetch_kind")
-SHARED:mesh/convoy/HomeStateImportController.kt:1187:        val slug = row.optString("state_slug")
-SHARED:mesh/convoy/HomeStateImportController.kt:1188:        val url = row.optString("url")
-SHARED:mesh/convoy/HomeStateImportController.kt:1189:        val dest = fileOf(row.getString("dest"))
-SHARED:mesh/convoy/HomeStateImportController.kt:1192:        val force = stateData().isRefresh(slug)
-SHARED:mesh/convoy/HomeStateImportController.kt:1193:        val ok = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:1206:                        val okL = LandAreas.fetchState(env().http, envFs(), row.optString("land_code"), dest, { row.optBoolean("_stop") }) { pages, got, expected ->
-SHARED:mesh/convoy/HomeStateImportController.kt:1217:                        val b = row.getJSONArray("bbox")
-SHARED:mesh/convoy/HomeStateImportController.kt:1243:    private fun downloadFile(
-SHARED:mesh/convoy/HomeStateImportController.kt:1251:        val ok = downloadOnce(urlStr, dest, activeSrc, depth)
-SHARED:mesh/convoy/HomeStateImportController.kt:1262:        val wait = if (attempt == 1) 2000L else 8000L
-SHARED:mesh/convoy/HomeStateImportController.kt:1277:    private fun gpkgFallback(url: String, dest: File, row: JSONObject?): Boolean {
-SHARED:mesh/convoy/HomeStateImportController.kt:1279:        val slash = url.lastIndexOf('/')
-SHARED:mesh/convoy/HomeStateImportController.kt:1280:        val name = if (slash < 0) "" else url.substring(slash + 1)
-SHARED:mesh/convoy/HomeStateImportController.kt:1282:        val folder = url.substring(0, slash + 1)
-SHARED:mesh/convoy/HomeStateImportController.kt:1284:        val page = try { env().http.get(folder, 30_000) } catch (e: Exception) { null }
-SHARED:mesh/convoy/HomeStateImportController.kt:1286:        val dates = Regex(Regex.escape(base) + "-(\\d{6})(-free\\.gpkg\\.zip|\\.osm\\.pbf)").findAll(page)
-SHARED:mesh/convoy/HomeStateImportController.kt:1291:            val alt = folder + base + "-" + d + "-free.gpkg.zip"
-SHARED:mesh/convoy/HomeStateImportController.kt:1306:    private fun downloadOnce(
-SHARED:mesh/convoy/HomeStateImportController.kt:1309:        val r = httpFile().getToFile(
-SHARED:mesh/convoy/HomeStateImportController.kt:1319:                    val detail = "${got / 1_048_576} MB of ${expected / 1_048_576} MB"
-SHARED:mesh/convoy/HomeStateImportController.kt:1329:            val loc = r.location?.let { redirectTarget(urlStr, it) }
-SHARED:mesh/convoy/HomeStateImportController.kt:1345:    private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
-SHARED:mesh/convoy/HomeStateImportController.kt:1351:    private fun redirectTarget(from: String, loc: String): String {
-SHARED:mesh/convoy/HomeStateImportController.kt:1352:        val l = loc.trim()
-SHARED:mesh/convoy/HomeStateImportController.kt:1354:        val hostEnd = from.indexOf('/', schemeEnd + 3).let { if (it < 0) from.length else it }
-SHARED:mesh/convoy/HomeStateImportController.kt:1356:        val abs = when {
-SHARED:mesh/convoy/HomeStateImportController.kt:1362:        val host = origin.substring(schemeEnd + 3)
-SHARED:mesh/convoy/HomeStateImportController.kt:1368:    private fun looksLikeHtml(f: File): Boolean = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:1382:    private fun progressDetail(raw: String): String? = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:1383:        val arr = GtOrgJson.parse(raw) as JsonArray
-SHARED:mesh/convoy/HomeStateImportController.kt:1384:        var line: String? = null
-SHARED:mesh/convoy/HomeStateImportController.kt:1386:            val o = arr.optJSONObject(i) ?: continue
-SHARED:mesh/convoy/HomeStateImportController.kt:1388:            val sb = StringBuilder(o.optString("label", o.optString("id", "Working")))
-SHARED:mesh/convoy/HomeStateImportController.kt:1389:            val done = o.optInt("done", 0); val total = o.optInt("total", 0); val eta = o.optInt("eta_sec", -1)
-SHARED:mesh/convoy/HomeStateImportController.kt:1400:    private fun updateSourceStep(src: JSONObject, step: String, detail: String?) {
-SHARED:mesh/convoy/HomeStateImportController.kt:1406:    private fun publishProgress(stateName: String, total: Int, sources: JSONArray, phase: String, startMs: Long) {
-SHARED:mesh/convoy/HomeStateImportController.kt:1410:    private fun publishProgressNow(
-SHARED:mesh/convoy/HomeStateImportController.kt:1414:        val list = (0 until sources.length()).map { i ->
-SHARED:mesh/convoy/HomeStateImportController.kt:1415:            val s = sources.getJSONObject(i)
-SHARED:mesh/convoy/HomeStateImportController.kt:1476:    fun needsTrailData(ctx: Any): Boolean {
-SHARED:mesh/convoy/HomeStateImportController.kt:1477:        val dbFile = fileOf(dbDir(), "grouptrack_spatial.db")
-SHARED:mesh/convoy/HomeStateImportController.kt:1484:            val count = try {
-SHARED:mesh/convoy/HomeStateImportController.kt:1485:                val st = db.prepare("SELECT COUNT(*) FROM trails")
-SHARED:mesh/convoy/HomeStateImportController.kt:1521:private fun fs(): FileSystem = HomeStateImportController.env().files.fs
-SHARED:mesh/convoy/HomeStateImportController.kt:1524:private fun JSONObject.put(k: String, v: Boolean): JSONObject = put(k, GtOrgJson.bool(v))
-SHARED:mesh/convoy/HomeStateImportController.kt:1527:private fun JSONObject.optString(k: String, d: String = ""): String = GtOrgJson.optString(json(), k, d)
-SHARED:mesh/convoy/HomeStateImportController.kt:1529:private fun JSONObject.optString(k: String, d: String?): String? = GtOrgJson.valueText(m[k]) ?: d
-SHARED:mesh/convoy/HomeStateImportController.kt:1530:private fun JSONObject.optInt(k: String, d: Int = 0): Int = GtOrgJson.optInt(json(), k, d)
-SHARED:mesh/convoy/HomeStateImportController.kt:1531:private fun JSONObject.optBoolean(k: String, d: Boolean = false): Boolean = GtOrgJson.optBoolean(json(), k, d)
-SHARED:mesh/convoy/HomeStateImportController.kt:1532:private fun JSONObject.getString(k: String): String = GtOrgJson.valueText(m[k]) ?: throw IllegalStateException("JSONObject[\"" + k + "\"] not found.")
-SHARED:mesh/convoy/HomeStateImportController.kt:1533:private fun JSONObject.getJSONArray(k: String): JsonArray = m[k] as? JsonArray ?: throw IllegalStateException("JSONObject[\"" + k + "\"] is not a JSONArray.")
-SHARED:mesh/convoy/HomeStateImportController.kt:1534:private fun JSONObject.optJSONArray(k: String): JsonArray? = m[k] as? JsonArray
-SHARED:mesh/convoy/HomeStateImportController.kt:1535:private fun JSONObject.toString(indent: Int): String = GtOrgJson.pretty(json(), indent)
-SHARED:mesh/convoy/HomeStateImportController.kt:1538:private fun JSONArray.put(o: JSONObject): JSONArray { add(o); return this }
-SHARED:mesh/convoy/HomeStateImportController.kt:1539:private fun JSONArray.length(): Int = size
-SHARED:mesh/convoy/HomeStateImportController.kt:1540:private fun JSONArray.getJSONObject(i: Int): JSONObject = this[i]
-SHARED:mesh/convoy/HomeStateImportController.kt:1541:private fun JSONArray.optJSONObject(i: Int): JSONObject? = getOrNull(i)
-SHARED:mesh/convoy/HomeStateImportController.kt:1543:private fun liveArray(rows: JSONArray): JsonArray = JsonArray(object : AbstractList<JsonElement>() {
-SHARED:mesh/convoy/HomeStateImportController.kt:1544:    override val size: Int get() = rows.size
-SHARED:mesh/convoy/HomeStateImportController.kt:1545:    override fun get(index: Int): JsonElement = rows[index].json()
-SHARED:mesh/convoy/HomeStateImportController.kt:1548:private fun jarr(vals: List<Any>): JsonArray = JsonArray(vals.map { v ->
-SHARED:mesh/convoy/HomeStateImportController.kt:1553:private fun fileOf(p: String): Path = p.toPath()
-SHARED:mesh/convoy/HomeStateImportController.kt:1554:private fun fileOf(parent: Path, child: String): Path = parent / child
-SHARED:mesh/convoy/HomeStateImportController.kt:1555:private fun fileOf(parent: String, child: String): Path = parent.toPath() / child
-SHARED:mesh/convoy/HomeStateImportController.kt:1556:private fun Path.exists(): Boolean = try { fs().exists(this) } catch (e: Exception) { false }
-SHARED:mesh/convoy/HomeStateImportController.kt:1557:private fun Path.length(): Long = try { fs().metadataOrNull(this)?.size ?: 0L } catch (e: Exception) { 0L }
-SHARED:mesh/convoy/HomeStateImportController.kt:1558:private fun Path.delete(): Boolean = try { if (fs().exists(this)) { fs().delete(this); true } else false } catch (e: Exception) { false }
-SHARED:mesh/convoy/HomeStateImportController.kt:1559:private fun Path.mkdirs(): Boolean = try { fs().createDirectories(this); true } catch (e: Exception) { false }
-SHARED:mesh/convoy/HomeStateImportController.kt:1560:private fun Path.readText(): String = fs().read(this) { readUtf8() }
-SHARED:mesh/convoy/HomeStateImportController.kt:1561:private fun Path.writeText(t: String) { fs().write(this) { writeUtf8(t) } }
-SHARED:mesh/convoy/HomeStateImportController.kt:1562:private fun Path.listFiles(filter: (Path) -> Boolean = { true }): Array<Path>? =
-SHARED:mesh/convoy/HomeStateImportController.kt:1564:private val Path.isFile: Boolean get() = try { fs().metadataOrNull(this)?.isRegularFile == true } catch (e: Exception) { false }
-SHARED:mesh/convoy/HomeStateImportController.kt:1565:private val Path.extension: String get() = name.substringAfterLast('.', "")
-SHARED:mesh/convoy/HomeStateImportController.kt:1566:private val Path.path: String get() = toString()
-SHARED:mesh/convoy/HomeStateImportController.kt:1567:private val Path.absolutePath: String get() = toString()
-SHARED:mesh/convoy/HomeStateImportController.kt:1568:private val Path.parentFile: Path? get() = parent
-SHARED:mesh/convoy/HomeStateImportController.kt:1571:private class ObjRow(val o: GtOsmLedger.Obj) : GtQueueRow {
-SHARED:mesh/convoy/HomeStateImportController.kt:1572:    override fun optString(key: String): String = GtOrgJson.optString(o.json(), key, "")
-SHARED:mesh/convoy/HomeStateImportController.kt:1573:    override fun optBoolean(key: String): Boolean = GtOrgJson.optBoolean(o.json(), key, false)
-SHARED:mesh/convoy/HomeStateImportController.kt:1574:    override fun put(key: String, value: String) { o.put(key, value) }
-SHARED:mesh/convoy/HomeStateImportController.kt:1575:    override fun put(key: String, value: Boolean) { o.put(key, GtOrgJson.bool(value)) }
-SHARED:mesh/convoy/HomeStateImportController.kt:1576:    override fun remove(key: String) { o.remove(key) }
+SHARED:mesh/convoy/HomeStateImportController.kt:420:            var catalogSources = findCatalogSourcesInBbox(
+SHARED:mesh/convoy/HomeStateImportController.kt:428:            val skipped = leftOut.toMutableList()
+SHARED:mesh/convoy/HomeStateImportController.kt:429:            val runStates = states
+SHARED:mesh/convoy/HomeStateImportController.kt:433:            val catalogIds = catalogSources.map { it.first }
+SHARED:mesh/convoy/HomeStateImportController.kt:434:            val catalogNames = catalogSources.associate { it.first to it.second }
+SHARED:mesh/convoy/HomeStateImportController.kt:437:            val manifest = buildManifest(
+SHARED:mesh/convoy/HomeStateImportController.kt:445:                val rows = fileRows(context, areaType, bboxSouth, bboxWest, bboxNorth, bboxEast, runStates, catalogIds)
+SHARED:mesh/convoy/HomeStateImportController.kt:446:                val old = JSONArray(sourcesList)
+SHARED:mesh/convoy/HomeStateImportController.kt:450:            val mFile = manifestFile(context, areaLabel)
+SHARED:mesh/convoy/HomeStateImportController.kt:478:            val sources = sourcesList
+SHARED:mesh/convoy/HomeStateImportController.kt:479:            val totalSources = sources.length()
+SHARED:mesh/convoy/HomeStateImportController.kt:490:            val fileRowsNow = (0 until totalSources).map { sources.getJSONObject(it) }.filter { it.optString("process") == "fetch_file" }
+SHARED:mesh/convoy/HomeStateImportController.kt:494:            val queue = if (fileRowsNow.isEmpty()) null else {
+SHARED:mesh/convoy/HomeStateImportController.kt:497:                    val haveAll = queueCore.run(fileRowsNow.map { ObjRow(it) }, { row -> runFetch(context, (row as ObjRow).o) }) {
+SHARED:mesh/convoy/HomeStateImportController.kt:508:            suspend fun filesHere(need: (JSONObject) -> Boolean): Boolean {
+SHARED:mesh/convoy/HomeStateImportController.kt:515:            var cancelled = false
+SHARED:mesh/convoy/HomeStateImportController.kt:518:            var allOk = true
+SHARED:mesh/convoy/HomeStateImportController.kt:521:                val src = sources.getJSONObject(i)
+SHARED:mesh/convoy/HomeStateImportController.kt:543:                val srcId = src.getString("id")
+SHARED:mesh/convoy/HomeStateImportController.kt:545:                val need: (JSONObject) -> Boolean = when (src.getString("process")) {
+SHARED:mesh/convoy/HomeStateImportController.kt:556:                val stillDownloading = fileRowsNow.count { it.optString("status") != "completed" }
+SHARED:mesh/convoy/HomeStateImportController.kt:569:                val ok = when (src.getString("process")) {
+SHARED:mesh/convoy/HomeStateImportController.kt:668:                val sDb = spatialConn()
+SHARED:mesh/convoy/HomeStateImportController.kt:669:                val eDb = extConn()
+SHARED:mesh/convoy/HomeStateImportController.kt:676:                    val landRebuilt = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:693:                    val changed = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:781:    private suspend fun runGeofabrikSource(
+SHARED:mesh/convoy/HomeStateImportController.kt:785:        val slug = src.getString("slug")
+SHARED:mesh/convoy/HomeStateImportController.kt:786:        val gpkgUrl = src.getString("gpkg_url")
+SHARED:mesh/convoy/HomeStateImportController.kt:806:        val pbfFile = stage().pbfFor(slug)
+SHARED:mesh/convoy/HomeStateImportController.kt:808:            val okPbf = downloadFile(pbfUrl, pbfFile, src)
+SHARED:mesh/convoy/HomeStateImportController.kt:829:        val zipFile = stage().zipFor(slug)
+SHARED:mesh/convoy/HomeStateImportController.kt:852:        val tagsFile = stage().tagsFor(slug)
+SHARED:mesh/convoy/HomeStateImportController.kt:855:            val builtRows = withContext(io()) {
+SHARED:mesh/convoy/HomeStateImportController.kt:886:        val extractOk = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:902:        val bbox = doubleArrayOf(bboxSouth, bboxWest, bboxNorth, bboxEast)
+SHARED:mesh/convoy/HomeStateImportController.kt:905:        val scope = if (src.optString("process") == "geofabrik_area") "area" else "state"
+SHARED:mesh/convoy/HomeStateImportController.kt:913:        val importOk = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:925:        val ledger = ledger().read(slug)
+SHARED:mesh/convoy/HomeStateImportController.kt:926:        val imports = ledger?.optJSONArray("imports")
+SHARED:mesh/convoy/HomeStateImportController.kt:928:            val last = imports.getJSONObject(imports.length() - 1)
+SHARED:mesh/convoy/HomeStateImportController.kt:929:            val count = last.optInt("inserted", 0) + last.optInt("updated", 0)
+SHARED:mesh/convoy/HomeStateImportController.kt:935:            val gAdds    = last.optInt("inserted", -1)
+SHARED:mesh/convoy/HomeStateImportController.kt:936:            val gDropped = last.optInt("dropped", -1)
+SHARED:mesh/convoy/HomeStateImportController.kt:937:            val gAliased = last.optInt("aliased", -1)
+SHARED:mesh/convoy/HomeStateImportController.kt:938:            val gErrors  = last.optInt("errors", -1)
+SHARED:mesh/convoy/HomeStateImportController.kt:939:            val gFound   = last.optInt("found", -1)
+SHARED:mesh/convoy/HomeStateImportController.kt:940:            val gDupes   = if (gDropped < 0 && gAliased < 0) -1
+SHARED:mesh/convoy/HomeStateImportController.kt:964:    private suspend fun runCatalogSource(
+SHARED:mesh/convoy/HomeStateImportController.kt:969:        val sourceId = src.getString("id")
+SHARED:mesh/convoy/HomeStateImportController.kt:974:                val ti = trailImport()
+SHARED:mesh/convoy/HomeStateImportController.kt:979:            val total = results.sumOf { it.inserted }
+SHARED:mesh/convoy/HomeStateImportController.kt:985:            val pDropped  = results.sumOf { it.dropped }
+SHARED:mesh/convoy/HomeStateImportController.kt:986:            val pAliased  = results.sumOf { it.aliased }
+SHARED:mesh/convoy/HomeStateImportController.kt:987:            val pSkipped  = results.sumOf { it.skipped }
+SHARED:mesh/convoy/HomeStateImportController.kt:988:            val pRejected = results.sumOf { it.rejected }
+SHARED:mesh/convoy/HomeStateImportController.kt:989:            val pErrors   = results.sumOf { it.errors }
+SHARED:mesh/convoy/HomeStateImportController.kt:990:            val pProcessed = total + pDropped + pAliased + pSkipped + pRejected + pErrors
+SHARED:mesh/convoy/HomeStateImportController.kt:1008:        val dir = importsDir(ctx)
+SHARED:mesh/convoy/HomeStateImportController.kt:1009:        val files = (dir.listFiles { f -> f.isFile && f.extension == "json" } ?: emptyArray()).toList() +
+SHARED:mesh/convoy/HomeStateImportController.kt:1017:    fun manifestDate(m: JsonObject): String {
+SHARED:mesh/convoy/HomeStateImportController.kt:1018:        val c = m.optString("completed_at", "")
+SHARED:mesh/convoy/HomeStateImportController.kt:1024:    fun wholeImportedDates(ctx: Any): Map<String, String> = wholeStateImports(ctx).mapValues { manifestDate(it.value) }
+SHARED:mesh/convoy/HomeStateImportController.kt:1026:    private fun wholeStateImports(ctx: Any): Map<String, JsonObject> {
+SHARED:mesh/convoy/HomeStateImportController.kt:1027:        val out = HashMap<String, JsonObject>()
+SHARED:mesh/convoy/HomeStateImportController.kt:1030:            val srcs = m.optJSONArray("sources") ?: continue
+SHARED:mesh/convoy/HomeStateImportController.kt:1032:                val o = srcs.optJSONObject(i) ?: continue
+SHARED:mesh/convoy/HomeStateImportController.kt:1040:    fun importedSlugs(ctx: Any): Set<String> {
+SHARED:mesh/convoy/HomeStateImportController.kt:1041:        val out = HashSet<String>()
+SHARED:mesh/convoy/HomeStateImportController.kt:1043:            val srcs = m.optJSONArray("sources") ?: continue
+SHARED:mesh/convoy/HomeStateImportController.kt:1045:                val o = srcs.optJSONObject(i) ?: continue
+SHARED:mesh/convoy/HomeStateImportController.kt:1053:    fun areaCatalogSources(ctx: Any, s: Double, w: Double, n: Double, e: Double): List<CatalogSource> = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:1060:    private fun findCatalogSourcesInBbox(
+SHARED:mesh/convoy/HomeStateImportController.kt:1067:            val all = loadSourceCatalog { env().platform.readAsset("trail_sources.json") }
+SHARED:mesh/convoy/HomeStateImportController.kt:1105:    private fun fileRow(id: String, name: String, kind: String, slug: String, url: String, dest: File): JSONObject = JSONObject().apply {
+SHARED:mesh/convoy/HomeStateImportController.kt:1110:    private fun fileRows(
+SHARED:mesh/convoy/HomeStateImportController.kt:1115:        val rows = JSONArray()
+SHARED:mesh/convoy/HomeStateImportController.kt:1116:        val landDone = HashSet<String>()
+SHARED:mesh/convoy/HomeStateImportController.kt:1133:            val agencyStates = if (areaType == "state") states else
+SHARED:mesh/convoy/HomeStateImportController.kt:1135:            val cat = try { loadSourceCatalog { env().platform.readAsset("trail_sources.json") }.associateBy { it.id } } catch (ex: Exception) { emptyMap() }
+SHARED:mesh/convoy/HomeStateImportController.kt:1137:                val c = cat[sid] ?: continue
+SHARED:mesh/convoy/HomeStateImportController.kt:1141:                    if (c.scope == "state") { val base = gs.name.removeSuffix(" North").removeSuffix(" South")
+SHARED:mesh/convoy/HomeStateImportController.kt:1156:    private fun savedAgencyFiles(sources: JSONArray, sourceId: String): List<File> =
+SHARED:mesh/convoy/HomeStateImportController.kt:1162:    private fun savedRow(row: JSONObject, f: File): Boolean {
+SHARED:mesh/convoy/HomeStateImportController.kt:1173:    fun abortDownload(row: JSONObject) {
+SHARED:mesh/convoy/HomeStateImportController.kt:1179:    private fun goodFile(kind: String, f: File): Boolean = when (kind) {
+SHARED:mesh/convoy/HomeStateImportController.kt:1187:    private fun runFetch(context: Any, row: JSONObject): Boolean {
+SHARED:mesh/convoy/HomeStateImportController.kt:1188:        val kind = row.getString("fetch_kind")
+SHARED:mesh/convoy/HomeStateImportController.kt:1189:        val slug = row.optString("state_slug")
+SHARED:mesh/convoy/HomeStateImportController.kt:1190:        val url = row.optString("url")
+SHARED:mesh/convoy/HomeStateImportController.kt:1191:        val dest = fileOf(row.getString("dest"))
+SHARED:mesh/convoy/HomeStateImportController.kt:1194:        val force = stateData().isRefresh(slug)
+SHARED:mesh/convoy/HomeStateImportController.kt:1195:        val ok = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:1208:                        val okL = LandAreas.fetchState(env().http, envFs(), row.optString("land_code"), dest, { row.optBoolean("_stop") }) { pages, got, expected ->
+SHARED:mesh/convoy/HomeStateImportController.kt:1219:                        val b = row.getJSONArray("bbox")
+SHARED:mesh/convoy/HomeStateImportController.kt:1245:    private fun downloadFile(
+SHARED:mesh/convoy/HomeStateImportController.kt:1253:        val ok = downloadOnce(urlStr, dest, activeSrc, depth)
+SHARED:mesh/convoy/HomeStateImportController.kt:1264:        val wait = if (attempt == 1) 2000L else 8000L
+SHARED:mesh/convoy/HomeStateImportController.kt:1279:    private fun gpkgFallback(url: String, dest: File, row: JSONObject?): Boolean {
+SHARED:mesh/convoy/HomeStateImportController.kt:1281:        val slash = url.lastIndexOf('/')
+SHARED:mesh/convoy/HomeStateImportController.kt:1282:        val name = if (slash < 0) "" else url.substring(slash + 1)
+SHARED:mesh/convoy/HomeStateImportController.kt:1284:        val folder = url.substring(0, slash + 1)
+SHARED:mesh/convoy/HomeStateImportController.kt:1286:        val page = try { env().http.get(folder, 30_000) } catch (e: Exception) { null }
+SHARED:mesh/convoy/HomeStateImportController.kt:1288:        val dates = Regex(Regex.escape(base) + "-(\\d{6})(-free\\.gpkg\\.zip|\\.osm\\.pbf)").findAll(page)
+SHARED:mesh/convoy/HomeStateImportController.kt:1293:            val alt = folder + base + "-" + d + "-free.gpkg.zip"
+SHARED:mesh/convoy/HomeStateImportController.kt:1308:    private fun downloadOnce(
+SHARED:mesh/convoy/HomeStateImportController.kt:1311:        val r = httpFile().getToFile(
+SHARED:mesh/convoy/HomeStateImportController.kt:1321:                    val detail = "${got / 1_048_576} MB of ${expected / 1_048_576} MB"
+SHARED:mesh/convoy/HomeStateImportController.kt:1331:            val loc = r.location?.let { redirectTarget(urlStr, it) }
+SHARED:mesh/convoy/HomeStateImportController.kt:1347:    private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
+SHARED:mesh/convoy/HomeStateImportController.kt:1353:    private fun redirectTarget(from: String, loc: String): String {
+SHARED:mesh/convoy/HomeStateImportController.kt:1354:        val l = loc.trim()
+SHARED:mesh/convoy/HomeStateImportController.kt:1356:        val hostEnd = from.indexOf('/', schemeEnd + 3).let { if (it < 0) from.length else it }
+SHARED:mesh/convoy/HomeStateImportController.kt:1358:        val abs = when {
+SHARED:mesh/convoy/HomeStateImportController.kt:1364:        val host = origin.substring(schemeEnd + 3)
+SHARED:mesh/convoy/HomeStateImportController.kt:1370:    private fun looksLikeHtml(f: File): Boolean = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:1384:    private fun progressDetail(raw: String): String? = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:1385:        val arr = GtOrgJson.parse(raw) as JsonArray
+SHARED:mesh/convoy/HomeStateImportController.kt:1386:        var line: String? = null
+SHARED:mesh/convoy/HomeStateImportController.kt:1388:            val o = arr.optJSONObject(i) ?: continue
+SHARED:mesh/convoy/HomeStateImportController.kt:1390:            val sb = StringBuilder(o.optString("label", o.optString("id", "Working")))
+SHARED:mesh/convoy/HomeStateImportController.kt:1391:            val done = o.optInt("done", 0); val total = o.optInt("total", 0); val eta = o.optInt("eta_sec", -1)
+SHARED:mesh/convoy/HomeStateImportController.kt:1402:    private fun updateSourceStep(src: JSONObject, step: String, detail: String?) {
+SHARED:mesh/convoy/HomeStateImportController.kt:1408:    private fun publishProgress(stateName: String, total: Int, sources: JSONArray, phase: String, startMs: Long) {
+SHARED:mesh/convoy/HomeStateImportController.kt:1412:    private fun publishProgressNow(
+SHARED:mesh/convoy/HomeStateImportController.kt:1416:        val list = (0 until sources.length()).map { i ->
+SHARED:mesh/convoy/HomeStateImportController.kt:1417:            val s = sources.getJSONObject(i)
+SHARED:mesh/convoy/HomeStateImportController.kt:1478:    fun needsTrailData(ctx: Any): Boolean {
+SHARED:mesh/convoy/HomeStateImportController.kt:1479:        val dbFile = fileOf(dbDir(), "grouptrack_spatial.db")
+SHARED:mesh/convoy/HomeStateImportController.kt:1486:            val count = try {
+SHARED:mesh/convoy/HomeStateImportController.kt:1487:                val st = db.prepare("SELECT COUNT(*) FROM trails")
+SHARED:mesh/convoy/HomeStateImportController.kt:1523:private fun fs(): FileSystem = HomeStateImportController.env().files.fs
+SHARED:mesh/convoy/HomeStateImportController.kt:1526:private fun JSONObject.put(k: String, v: Boolean): JSONObject = put(k, GtOrgJson.bool(v))
+SHARED:mesh/convoy/HomeStateImportController.kt:1529:private fun JSONObject.optString(k: String, d: String = ""): String = GtOrgJson.optString(json(), k, d)
+SHARED:mesh/convoy/HomeStateImportController.kt:1531:private fun JSONObject.optString(k: String, d: String?): String? = GtOrgJson.valueText(m[k]) ?: d
+SHARED:mesh/convoy/HomeStateImportController.kt:1532:private fun JSONObject.optInt(k: String, d: Int = 0): Int = GtOrgJson.optInt(json(), k, d)
+SHARED:mesh/convoy/HomeStateImportController.kt:1533:private fun JSONObject.optBoolean(k: String, d: Boolean = false): Boolean = GtOrgJson.optBoolean(json(), k, d)
+SHARED:mesh/convoy/HomeStateImportController.kt:1534:private fun JSONObject.getString(k: String): String = GtOrgJson.valueText(m[k]) ?: throw IllegalStateException("JSONObject[\"" + k + "\"] not found.")
+SHARED:mesh/convoy/HomeStateImportController.kt:1535:private fun JSONObject.getJSONArray(k: String): JsonArray = m[k] as? JsonArray ?: throw IllegalStateException("JSONObject[\"" + k + "\"] is not a JSONArray.")
+SHARED:mesh/convoy/HomeStateImportController.kt:1536:private fun JSONObject.optJSONArray(k: String): JsonArray? = m[k] as? JsonArray
+SHARED:mesh/convoy/HomeStateImportController.kt:1537:private fun JSONObject.toString(indent: Int): String = GtOrgJson.pretty(json(), indent)
+SHARED:mesh/convoy/HomeStateImportController.kt:1540:private fun JSONArray.put(o: JSONObject): JSONArray { add(o); return this }
+SHARED:mesh/convoy/HomeStateImportController.kt:1541:private fun JSONArray.length(): Int = size
+SHARED:mesh/convoy/HomeStateImportController.kt:1542:private fun JSONArray.getJSONObject(i: Int): JSONObject = this[i]
+SHARED:mesh/convoy/HomeStateImportController.kt:1543:private fun JSONArray.optJSONObject(i: Int): JSONObject? = getOrNull(i)
+SHARED:mesh/convoy/HomeStateImportController.kt:1545:private fun liveArray(rows: JSONArray): JsonArray = JsonArray(object : AbstractList<JsonElement>() {
+SHARED:mesh/convoy/HomeStateImportController.kt:1546:    override val size: Int get() = rows.size
+SHARED:mesh/convoy/HomeStateImportController.kt:1547:    override fun get(index: Int): JsonElement = rows[index].json()
+SHARED:mesh/convoy/HomeStateImportController.kt:1550:private fun jarr(vals: List<Any>): JsonArray = JsonArray(vals.map { v ->
+SHARED:mesh/convoy/HomeStateImportController.kt:1555:private fun fileOf(p: String): Path = p.toPath()
+SHARED:mesh/convoy/HomeStateImportController.kt:1556:private fun fileOf(parent: Path, child: String): Path = parent / child
+SHARED:mesh/convoy/HomeStateImportController.kt:1557:private fun fileOf(parent: String, child: String): Path = parent.toPath() / child
+SHARED:mesh/convoy/HomeStateImportController.kt:1558:private fun Path.exists(): Boolean = try { fs().exists(this) } catch (e: Exception) { false }
+SHARED:mesh/convoy/HomeStateImportController.kt:1559:private fun Path.length(): Long = try { fs().metadataOrNull(this)?.size ?: 0L } catch (e: Exception) { 0L }
+SHARED:mesh/convoy/HomeStateImportController.kt:1560:private fun Path.delete(): Boolean = try { if (fs().exists(this)) { fs().delete(this); true } else false } catch (e: Exception) { false }
+SHARED:mesh/convoy/HomeStateImportController.kt:1561:private fun Path.mkdirs(): Boolean = try { fs().createDirectories(this); true } catch (e: Exception) { false }
+SHARED:mesh/convoy/HomeStateImportController.kt:1562:private fun Path.readText(): String = fs().read(this) { readUtf8() }
+SHARED:mesh/convoy/HomeStateImportController.kt:1563:private fun Path.writeText(t: String) { fs().write(this) { writeUtf8(t) } }
+SHARED:mesh/convoy/HomeStateImportController.kt:1564:private fun Path.listFiles(filter: (Path) -> Boolean = { true }): Array<Path>? =
+SHARED:mesh/convoy/HomeStateImportController.kt:1566:private val Path.isFile: Boolean get() = try { fs().metadataOrNull(this)?.isRegularFile == true } catch (e: Exception) { false }
+SHARED:mesh/convoy/HomeStateImportController.kt:1567:private val Path.extension: String get() = name.substringAfterLast('.', "")
+SHARED:mesh/convoy/HomeStateImportController.kt:1568:private val Path.path: String get() = toString()
+SHARED:mesh/convoy/HomeStateImportController.kt:1569:private val Path.absolutePath: String get() = toString()
+SHARED:mesh/convoy/HomeStateImportController.kt:1570:private val Path.parentFile: Path? get() = parent
+SHARED:mesh/convoy/HomeStateImportController.kt:1573:private class ObjRow(val o: GtOsmLedger.Obj) : GtQueueRow {
+SHARED:mesh/convoy/HomeStateImportController.kt:1574:    override fun optString(key: String): String = GtOrgJson.optString(o.json(), key, "")
+SHARED:mesh/convoy/HomeStateImportController.kt:1575:    override fun optBoolean(key: String): Boolean = GtOrgJson.optBoolean(o.json(), key, false)
+SHARED:mesh/convoy/HomeStateImportController.kt:1576:    override fun put(key: String, value: String) { o.put(key, value) }
+SHARED:mesh/convoy/HomeStateImportController.kt:1577:    override fun put(key: String, value: Boolean) { o.put(key, GtOrgJson.bool(value)) }
+SHARED:mesh/convoy/HomeStateImportController.kt:1578:    override fun remove(key: String) { o.remove(key) }
 SHARED:mesh/convoy/FilePickerNotice.kt:47: * Use:  val notice = rememberPickerNotice("to choose the ride file you want to import", "file")
 SHARED:mesh/convoy/FilePickerNotice.kt:51:class PickerNotice internal constructor() {
 SHARED:mesh/convoy/FilePickerNotice.kt:52:    internal var pending by mutableStateOf<(() -> Unit)?>(null)
@@ -22440,10 +22511,7 @@ SHARED-ios:ui/GtIosPanels.kt:2727:internal fun installIosMapHost(vecQueue: com.g
 SHARED-ios:ui/GtIosPanels.kt:2729:    val h = com.geeksville.mesh.grouptrack.GtMapHost
 SHARED-ios:ui/GtIosPanels.kt:2739:        val rd = IosWriteDb.reader()
 SHARED-ios:ui/GtIosPanels.kt:2750:        val c = IosWriteDb.conns(); val w = IosWriteDb.writer(); val t = IosWriteDb.tracks()
-SHARED-ios:ui/GtPhoneScale.kt:29:const val PHONE_SCALE = 0.8f
-SHARED-ios:ui/GtPhoneScale.kt:32:const val PHONE_FONT = 0.85f
-SHARED-ios:ui/GtPhoneScale.kt:35:fun GtPhoneScale(content: @Composable () -> Unit) {
-SHARED-ios:ui/GtPhoneScale.kt:37:        val d = LocalDensity.current
+SHARED-ios:ui/GtPhoneScale.kt:12:fun GtPhoneScale(content: @Composable () -> Unit) = GtPhoneDisplay(IosSettings(), safeArea = true, content)
 SHARED-ios:ui/GtIosToast.kt:30:object GtIosToast {
 SHARED-ios:ui/GtIosToast.kt:31:    val text = mutableStateOf<String?>(null)
 SHARED-ios:ui/GtIosToast.kt:32:    val serial = mutableIntStateOf(0)

@@ -1,7 +1,7 @@
 ==============================================================================
 GROUPTRACK -- NAVIGATION CROSS-REFERENCE v2 (the click tree, for the user manual)
 ==============================================================================
-Generated: 2026-12-26 21:16   branch 2.8 @ 7e16841b3   files scanned: 247   composables: 139
+Generated: 2026-12-27 17:40   branch 2.8 @ 507793ce0   files scanned: 247   composables: 139
 Clickables: 202   state-opened panels: 23   routes: 0
 Each panel shows [file last commit date]: a screenshot whose build date is OLDER than that date needs a recapture.
 

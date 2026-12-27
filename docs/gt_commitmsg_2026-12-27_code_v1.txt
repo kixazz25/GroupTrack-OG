@@ -1,0 +1,18 @@
+2.8.8: dialog density, Display size setting, trail source secondaries
+
+DIALOGDENSITY-2026-12-27: GtDialog + GtAlertDialog carry the opener's density into
+dialogs (iOS re-supplied the platform density, so dialogs ignored the phone scale).
+20 Dialog calls in 16 shared files moved to GtDialog. Verified on the iPhone 16 Pro.
+
+DISPLAYSIZE-2026-12-27: GtPhoneDisplay -- phones only (short side < 600 dp), layout at
+0.8, text 85-100% in 1% steps from Settings > Display size; slider centred over the
+map with live resize, CANCEL/DONE, "Phone setting" uses the phone's own text size.
+iOS GtPhoneScale and Android MainActivity both use it (default 85%).
+DISPLAYFIRST-2026-12-27 v2: one-time first-install message on a phone.
+
+SOURCEBACKUP-2026-12-27 v2: GtSourceBackups -- online secondary server addresses per
+trail source (grouptrack.org/config/trail_source_backups.json), refreshed at each
+import; a source's primary gets two failed attempts, then its secondaries. Nothing is
+shown to the rider unless every address fails.
+SOURCEORDER-2026-12-27 v3: test switch "address_order" in trail_sources.json
+(released "primary"; "secondary" bypasses the app list to certify the online list).
