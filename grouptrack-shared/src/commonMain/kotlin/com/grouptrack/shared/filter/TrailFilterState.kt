@@ -111,6 +111,9 @@ object TrailFilterState {
                     off = HashSet()
                     (o["off"] as? JsonArray)?.forEach { e -> (e as? JsonPrimitive)?.contentOrNull?.let { off.add(it) } }
                     style = parseStyle(o["style"] as? JsonObject)
+                    // USEFROMKEYS-2026-12-28: `use` follows the ticks -- a saved use that contradicts them is repaired here
+                    val u0 = use; use = derivedUse()
+                    if (u0 != use) log.i { "USEFROMKEYS: saved use $u0 -> $use (from the category ticks)" }
                 }
             } else {
                 reset()
@@ -169,7 +172,26 @@ object TrailFilterState {
     /** LANDAREAS-2026-11-02: the overlays -- no effect on which trails are drawn, so no regenerate(). */
     fun setAreaPublic(v: Boolean) { areaPublic = v; save() }
     fun setAreaRestricted(v: Boolean) { areaRestricted = v; save() }
-    fun setUse(v: String) { use = v.uppercase(); regenerate(); save() }
+    /** USEFROMKEYS-2026-12-28: the route builder's Motorized / Non-motorized line and a recipe change the TICKS, which the FILTER panel
+     *  shows; `use` is then derived from them. MOTORIZED: non-motorized rows off (motorized rows on if none was on); NON-MOTORIZED: the
+     *  reverse; ALL: a group that was entirely off is turned on. */
+    fun setUse(v: String) {
+        val m = motorNames(); val n = nonMotorNames()
+        when (v.uppercase()) {
+            "MOTORIZED" -> { if (m.none { isOn(it) }) off.removeAll(m.toSet()); off.addAll(n) }
+            "NON-MOTORIZED" -> { if (n.none { isOn(it) }) off.removeAll(n.toSet()); off.addAll(m) }
+            else -> { if (m.none { isOn(it) }) off.removeAll(m.toSet()); if (n.none { isOn(it) }) off.removeAll(n.toSet()) }
+        }
+        use = derivedUse(); regenerate(); save()
+    }
+
+    // USEFROMKEYS-2026-12-28: the use groups are the FILTER panel's own two columns (MapKeysPanel.kt); the Unofficial row acts on status.
+    private fun motorNames() = com.geeksville.mesh.convoy.MOTORIZED_ROWS.map { it.name }.filter { it != ROW_UNOFFICIAL }
+    private fun nonMotorNames() = com.geeksville.mesh.convoy.NON_MOTORIZED_ROWS.map { it.name }.filter { it != ROW_UNOFFICIAL }
+    private fun derivedUse(): String {
+        val m = motorNames().any { isOn(it) }; val n = nonMotorNames().any { isOn(it) }
+        return if (m && !n) "MOTORIZED" else if (n && !m) "NON-MOTORIZED" else "ALL"
+    }
 
     /** ROUTEFILTER-2026-11-03 v2 (Fred 18:31): a route build SHOWS the land-area overlays; the filter VALUES are not touched. */
     fun forRouteBuild() {
@@ -177,10 +199,10 @@ object TrailFilterState {
         log.i { "ROUTEFILTER route build: land-area overlays shown; filter values kept: land=$land use=$use off=${off.size} -> $cachedWhere" }
     }
 
-    fun toggleCategory(name: String) { if (!off.remove(name)) off.add(name); regenerate(); save() }
+    fun toggleCategory(name: String) { if (!off.remove(name)) off.add(name); use = derivedUse(); regenerate(); save() }   // USEFROMKEYS-2026-12-28
 
     /** Whole column on or off -- the header checkbox. */
-    fun setGroup(names: List<String>, on: Boolean) { if (on) off.removeAll(names.toSet()) else off.addAll(names); regenerate(); save() }
+    fun setGroup(names: List<String>, on: Boolean) { if (on) off.removeAll(names.toSet()) else off.addAll(names); use = derivedUse(); regenerate(); save() }   // USEFROMKEYS-2026-12-28
 
     fun setStyle(name: String, colour: String, dash: String?, weight: Int) { style[name] = Triple(colour, dash, weight); save() }
 

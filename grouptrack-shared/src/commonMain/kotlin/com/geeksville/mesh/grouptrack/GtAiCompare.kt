@@ -322,10 +322,10 @@ object GtAiRecipe {
         val f = com.grouptrack.shared.filter.TrailFilterState
         f.setLand(GtOrgJson.optString(fp, "land", "PUBLIC"))
         f.setRestricted(GtOrgJson.optBoolean(fp, "restricted", true))
-        f.setUse(GtOrgJson.optString(fp, "use", "ALL"))
         f.setGroup(f.off.toList(), true)
         val off = fp["off"] as? JsonArray
         if (off != null) f.setGroup((0 until off.size).map { GtOrgJson.optString(off, it) }, false)
+        f.setUse(GtOrgJson.optString(fp, "use", "ALL"))   // USEFROMKEYS-2026-12-28: after the ticks, so the recipe's use still holds
         log.i { "AIFAIL: recipe FILTER applied -- " + f.whereOrEmpty() }
     }
 }

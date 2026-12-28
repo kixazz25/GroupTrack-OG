@@ -57,9 +57,11 @@ class GtRead(private val conn: SQLiteConnection, private val dataConn: SQLiteCon
         }
         val results = mutableListOf<Map<String, String?>>()
         val nameHitIds = HashSet<String>()
+        // SEARCHFILTER-2026-12-28 (Fred 12:37): a trail the map hides is not a search result -- the same Map Keys predicate the map draws with.
+        val tf = if (table == "trails") com.grouptrack.shared.filter.TrailFilterState.whereOrEmpty() else ""
         try {
             for (r in rows(conn, "SELECT $idCol, name, geom_hash, min_lat, max_lat, min_lon, max_lon FROM $table " +
-                "WHERE name LIKE ? AND name IS NOT NULL AND TRIM(name) <> '' AND name <> 'Not Named' " +
+                "WHERE name LIKE ? AND name IS NOT NULL AND TRIM(name) <> '' AND name <> 'Not Named' " + tf + " " +
                 "ORDER BY name COLLATE NOCASE, geom_hash LIMIT ?", listOf("%$term%", limit), 7)) {
                 val id = r[0]
                 if (id != null) nameHitIds.add(id)
@@ -78,7 +80,7 @@ class GtRead(private val conn: SQLiteConnection, private val dataConn: SQLiteCon
                 }
                 for ((aid, matchedAlias) in aliasMatches) {
                     if (results.size >= limit) break
-                    val r = rows(conn, "SELECT name, geom_hash, min_lat, max_lat, min_lon, max_lon FROM $table WHERE $idCol = ? LIMIT 1", listOf(aid), 6).firstOrNull() ?: continue
+                    val r = rows(conn, "SELECT name, geom_hash, min_lat, max_lat, min_lon, max_lon FROM $table WHERE $idCol = ? " + tf + " LIMIT 1", listOf(aid), 6).firstOrNull() ?: continue
                     results.add(mapOf("id" to aid, "name" to r[0], "geom_hash" to r[1], "type" to type, "matched_via_alias" to "true", "matched_alias" to matchedAlias,
                         "min_lat" to r[2], "max_lat" to r[3], "min_lon" to r[4], "max_lon" to r[5]))
                 }
