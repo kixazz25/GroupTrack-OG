@@ -26,7 +26,7 @@ define('DB_HOST', 'convoy-tracker-db.cudtjxrtdbql.us-east-1.rds.amazonaws.com');
 define('DB_PORT', '3306');
 define('DB_NAME', 'convoy_tracker');
 define('DB_USER', 'convoy_admin');
-define('DB_PASS', 'Sports256!!!'); // Replace with your RDS password
+define('DB_PASS', 'SEE iCloud GroupTrack_private/grouptrack_rds_credentials_2026-12-28.txt'); // Replace with your RDS password
 
 // ── Connect ──────────────────────────────────────────────────────────────────
 function getDb() {
