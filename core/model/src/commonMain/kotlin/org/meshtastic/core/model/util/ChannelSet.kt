@@ -33,8 +33,7 @@ import org.meshtastic.proto.Config.LoRaConfig
 @Throws(MalformedMeshtasticUrlException::class)
 fun CommonUri.toChannelSet(): ChannelSet {
     val h = host ?: ""
-    val isCorrectHost =
-        h.equals(MESHTASTIC_HOST, ignoreCase = true) || h.equals("www.$MESHTASTIC_HOST", ignoreCase = true)
+    val isCorrectHost = isShareHost(h) // MESHURL-2026-12-28
     val segments = pathSegments
     val isCorrectPath = segments.any { it.equals("e", ignoreCase = true) }
 

@@ -43,7 +43,7 @@ class SharedContactTest {
     @Test
     fun testWwwHostIsAccepted() {
         val original = SharedContact(user = User(long_name = "Suzume"), node_num = 12345)
-        val urlStr = original.getSharedContactUrl().toString().replace("meshtastic.org", "www.meshtastic.org")
+        val urlStr = original.getSharedContactUrl().toString().replace("grouptrack.org", "www.grouptrack.org") /* MESHURL-2026-12-28 */
         val url = Uri.parse(urlStr)
         val contact = url.toSharedContact()
         assertEquals("Suzume", contact.user?.long_name)
@@ -61,7 +61,7 @@ class SharedContactTest {
     @Test(expected = MalformedMeshtasticUrlException::class)
     fun testInvalidHostThrows() {
         val original = SharedContact(user = User(long_name = "Suzume"), node_num = 12345)
-        val urlStr = original.getSharedContactUrl().toString().replace("meshtastic.org", "example.com")
+        val urlStr = original.getSharedContactUrl().toString().replace("grouptrack.org", "example.com") /* MESHURL-2026-12-28 */
         val url = Uri.parse(urlStr)
         url.toSharedContact()
     }

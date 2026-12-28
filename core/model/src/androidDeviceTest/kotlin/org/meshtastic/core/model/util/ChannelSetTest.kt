@@ -31,7 +31,7 @@ class ChannelSetTest {
         val url = Uri.parse("https://meshtastic.org/e/#CgMSAQESBggBQANIAQ")
         val cs = url.toChannelSet()
         Assert.assertEquals("LongFast", cs.primaryChannel!!.name)
-        Assert.assertEquals(url.toString(), cs.getChannelUrl(false).toString())
+        Assert.assertEquals(url.toString().replace("meshtastic.org", "grouptrack.org"), cs.getChannelUrl(false).toString()) // MESHURL-2026-12-28
     }
 
     /** validate against the host or path in a case-insensitive way */

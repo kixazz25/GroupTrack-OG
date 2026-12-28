@@ -16,17 +16,26 @@
  */
 package org.meshtastic.core.model.util
 
-/** The base domain for all Meshtastic URIs. */
+/** Upstream Meshtastic's domain -- still ACCEPTED when a link is opened (MESHURL-2026-12-28; Robert question B). */
 const val MESHTASTIC_HOST = "meshtastic.org"
+
+/** MESHURL-2026-12-28: every link this app CREATES uses our own domain (Meshtastic's request, 12-28). */
+const val GROUPTRACK_HOST = "grouptrack.org"
+
+/** True for a host whose /e/ and /v/ links this app opens: ours, and upstream Meshtastic's until Robert answers question B. */
+fun isShareHost(host: String?): Boolean {
+    val h = host?.lowercase() ?: return false
+    return h == GROUPTRACK_HOST || h == "www.$GROUPTRACK_HOST" || h == MESHTASTIC_HOST || h == "www.$MESHTASTIC_HOST"
+}
 
 /** Path segment for Shared Contact URIs. */
 const val CONTACT_SHARE_PATH = "/v/"
 
-/** Full prefix for Shared Contact URIs: https://meshtastic.org/v/# */
-const val CONTACT_URL_PREFIX = "https://$MESHTASTIC_HOST$CONTACT_SHARE_PATH#"
+/** Full prefix for Shared Contact URIs: https://grouptrack.org/v/# */
+const val CONTACT_URL_PREFIX = "https://$GROUPTRACK_HOST$CONTACT_SHARE_PATH#"
 
 /** Path segment for Channel Set URIs. */
 const val CHANNEL_SHARE_PATH = "/e/"
 
-/** Full prefix for Channel Set URIs: https://meshtastic.org/e/ */
-const val CHANNEL_URL_PREFIX = "https://$MESHTASTIC_HOST$CHANNEL_SHARE_PATH"
+/** Full prefix for Channel Set URIs: https://grouptrack.org/e/ */
+const val CHANNEL_URL_PREFIX = "https://$GROUPTRACK_HOST$CHANNEL_SHARE_PATH"

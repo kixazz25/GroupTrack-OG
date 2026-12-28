@@ -35,8 +35,7 @@ fun handleMeshtasticUri(
     onContact: (CommonUri) -> Unit = {},
 ): Boolean {
     val h = uri.host ?: ""
-    val isCorrectHost =
-        h.equals(MESHTASTIC_HOST, ignoreCase = true) || h.equals("www.$MESHTASTIC_HOST", ignoreCase = true)
+    val isCorrectHost = isShareHost(h) // MESHURL-2026-12-28
     if (!isCorrectHost) return false
 
     val segments = uri.pathSegments

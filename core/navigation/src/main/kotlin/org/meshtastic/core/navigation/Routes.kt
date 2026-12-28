@@ -18,7 +18,7 @@ package org.meshtastic.core.navigation
 
 import kotlinx.serialization.Serializable
 
-const val DEEP_LINK_BASE_URI = "meshtastic://meshtastic"
+const val DEEP_LINK_BASE_URI = "grouptrack://grouptrack" // MESHURL-2026-12-28 (was meshtastic://meshtastic; manifest changed with it)
 
 interface Route
 

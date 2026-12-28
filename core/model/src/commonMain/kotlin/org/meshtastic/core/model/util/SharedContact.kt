@@ -40,7 +40,7 @@ fun CommonUri.toSharedContact(): SharedContact {
 @Throws(MalformedMeshtasticUrlException::class)
 private fun CommonUri.checkSharedContactUrl() {
     val h = host?.lowercase() ?: ""
-    val isCorrectHost = h == MESHTASTIC_HOST || h == "www.$MESHTASTIC_HOST"
+    val isCorrectHost = isShareHost(h) // MESHURL-2026-12-28
     val segments = pathSegments
     val isCorrectPath = segments.any { it.equals("v", ignoreCase = true) }
 
