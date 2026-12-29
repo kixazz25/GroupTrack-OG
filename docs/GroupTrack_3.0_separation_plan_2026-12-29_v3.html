@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>GroupTrack 3.0 separation plan &mdash; DustyTrailRiders (v3, 2026-12-29)</title>
+<style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;line-height:1.45;color:#1b1f24}
+h1{font-size:24px}h2{font-size:19px;margin-top:28px;border-bottom:1px solid #ccd}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid #ccd;padding:5px 7px;vertical-align:top;text-align:left}th{background:#eef2f7}code{font-size:13px}.k{background:#fff7e0}</style></head><body>
+<!-- SEP30-2026-12-29 v3 (14:08, Fred: "plan is: move database, move processes, implement Kotlin screens from processes, and test the app before making any revisions"): section 3 replaced by Fred's four steps; revisions (width/difficulty, source) wait until the moved app is tested. -->
+<!-- SEP30-2026-12-29 v2 (14:07, Fred: "the data model exists and functions. it has all triggers and rules; it must be MOVED from the existing implementation, not re-created"): step 2 and the database question rewritten. -->
+<!-- SEP30-2026-12-29 v1: written 12-29 12:3x at Fred's request (12:27 "begin to review and plan how to identify and move all [3.0] features to the new model"), read only -- no code changed, nothing copied. Fred is away; nothing here is decided until he reads it. -->
+<h1>GroupTrack 3.0 separation plan &mdash; DustyTrailRiders (v3, 2026-12-29)</h1>
+<p><b>Purpose.</b> Identify every 3.0 feature inside the GroupTrack app and plan how it is copied into the new application <b>kixazz25/DustyTrailRiders</b> (private) with its own data model. Decisions it builds on (12-28 / 12-29): standalone web app with its own login, no link from the app, data in through the published GPX/.convoy exchange format; COPY, don&rsquo;t move &mdash; the app keeps its 3.0 code until the web app works and is tested (Fred 10:55); no mesh features in the web version (10:56); routes/tracks/rides carry required width + difficulty (10:09&ndash;10:19); the web trail display is the proving ground for the source filter (10:36), first creator owns a trail&rsquo;s source (10:37&ndash;10:39).</p>
+
+<h2>1. What the measurement found (12-29, branch 2.8 @ c622b16d1)</h2>
+<ul>
+<li><b>Every 3.0 screen is switched off in the shipped app.</b> <code>GtConfig.V3_FEATURES_ENABLED = false</code> (GtSettings.kt:112). Main.kt:353 hides the <i>EventRideServices</i> destination when it is false; sign-in, dashboard and the dev launcher check it too. So riders never reach the 3.0 screens &mdash; copying them out changes nothing a rider sees, and leaving them in costs nothing until removal.</li>
+<li><b>The 3.0 screens are reached only from ConvoyNavigation.kt.</b> No other file navigates to ConvoyCreateEvent, ConvoyMyRides, ConvoyInviteSend, ConvoyMyOrganizers, ConvoyDashboard, ConvoySignIn or ConvoySubscription.</li>
+<li><b>One API client</b>: <code>ConvoyApiClient.kt</code> (434 lines) &rarr; <code>https://grouptrack.org/convoy_api.php/</code> (GtConfig.API_BASE_URL). Its callers: ConvoySignInScreen (registerUser), ConvoyInviteHandler (enrollRider, downloadRide), ConvoyMyOrganizersScreen (follow / unfollow), ConvoyEnrollmentQueue (postOrganizerStatus, postFollow, getPendingInvites, deleteFollow). Known from 12-28: the app calls 12 services, the server answers 7; follows use a different path shape than the server accepts.</li>
+<li><b>Google sign-in</b> is used only by the 3.0 functions (Fred 12-28 19:35); dependency <code>play-services-auth 21.3.0</code> (libs.versions.toml:162).</li>
+<li><b>Server</b>: <code>convoy_api.php</code> (copy in docs/server/, 13,768 bytes) and beta_signup.php on the AWS web server; RDS MySQL reachable only from Fred&rsquo;s home IPs. Schema references in docs/: GroupTrack_AWS_Alignment_PhaseA_2026-09-22_v1.sql, GroupTrack_AWS_SpatialMirror_2026-09-22_v2.sql, GroupTrack_AWS_TableRules_2026-09-22_v1.sql, GroupTrack_DeviceSchemaAdditions_2026-09-22_v4.sql; the full V3 implementation doc is only in iCloud GroupTrack_private (a redacted copy back into docs/ is still owed).</li>
+</ul>
+
+<h2>2. Inventory &mdash; what goes where</h2>
+<table><tr><th>Piece</th><th>Lines</th><th>Today</th><th>Plan</th></tr>
+<tr><td>ConvoyApiClient.kt</td><td>434</td><td>app, flag-gated callers</td><td><b>COPY</b> as the reference for the web app&rsquo;s service calls; becomes the web server&rsquo;s own API</td></tr>
+<tr><td>ConvoySignInScreen.kt</td><td>398</td><td>app, Google sign-in</td><td><b>COPY</b> (reference) &mdash; the site gets its own login</td></tr>
+<tr><td>ConvoySessionManager.kt</td><td>53</td><td>launch routing after sign-in</td><td><b>COPY</b> (reference)</td></tr>
+<tr><td>ConvoySubscriptionScreen.kt</td><td>392</td><td>value panels + billing placeholder (&ldquo;Phase C: launch Google Play billing here&rdquo;)</td><td><b>COPY</b> &mdash; the paywall lives on the site (12-28)</td></tr>
+<tr><td>ConvoyDashboardScreen.kt</td><td>866</td><td>notifications / enrollments / invites</td><td><b>COPY</b> &mdash; becomes the site&rsquo;s rider/organizer home</td></tr>
+<tr><td>ConvoyCreateEventScreen.kt</td><td>412</td><td>organizer creates a ride</td><td><b>COPY</b> &mdash; organizer &ldquo;create ride&rdquo; on the site (route comes in via the exchange format; width + difficulty required)</td></tr>
+<tr><td>ConvoyMyRidesScreen.kt</td><td>150</td><td>rider&rsquo;s rides</td><td><b>COPY</b></td></tr>
+<tr><td>ConvoyInviteSendScreen.kt</td><td>92</td><td>organizer invites</td><td><b>COPY</b></td></tr>
+<tr><td>ConvoyInviteHandler.kt</td><td>184</td><td>enroll + download a ride</td><td><b>COPY</b> &mdash; ride download becomes the site&rsquo;s GPX/.convoy export</td></tr>
+<tr><td>ConvoyMyOrganizersScreen.kt</td><td>178</td><td>follow organizers</td><td><b>COPY</b></td></tr>
+<tr><td>ConvoyEnrollment.kt / ConvoyEnrollmentQueue.kt</td><td>319 / 110</td><td>enrolment + offline queue</td><td><b>COPY</b> (the queue is an app concern; the site is online)</td></tr>
+<tr><td>ConvoyBroadcastScreen.kt</td><td>98</td><td>organizer broadcast</td><td><b>COPY</b> &mdash; server endpoint missing today</td></tr>
+<tr><td>ConvoyTermsScreen.kt</td><td>46</td><td>terms</td><td><b>COPY</b> &mdash; server endpoint missing today</td></tr>
+<tr><td>ConvoyDevLaunchScreen.kt</td><td>169</td><td>dev simulator for the flag</td><td>NOT copied (app test tool)</td></tr>
+<tr class="k"><td>ConvoyFieldRadioScreen.kt</td><td>170</td><td>radio config</td><td><b>STAYS</b> &mdash; mesh, no mesh on the web (10:56)</td></tr>
+<tr class="k"><td>ConvoyEndOfRideForm / GtEndOfRideForm, ConvoyProfileStore, ConvoyRideDetailScreen, .convoy handling (ConvoyFileReceiver)</td><td>&mdash;</td><td>used by the shipped app</td><td><b>STAY</b> in the app &mdash; they are 2.8 features; the end-of-ride consent question feeds the exchange format</td></tr>
+<tr><td>docs/server/convoy_api.php</td><td>&mdash;</td><td>server copy in the app repo</td><td><b>COPY</b> to the new repo as the server&rsquo;s starting point; the app repo&rsquo;s copy is removed only with the 3.0 removal</td></tr>
+<tr><td>AWS schema docs (4 .sql files)</td><td>&mdash;</td><td>docs/</td><td>History only &mdash; the LIVE database (with its triggers and rules) is what moves (14:07)</td></tr>
+</table>
+
+<h2>3. Plan, in order &mdash; Fred 14:08</h2>
+<ol>
+<li><b>Move the database</b> &mdash; the live RDS model as it is, with every table, trigger and rule (inventory read from the database itself first).</li>
+<li><b>Move the processes</b> &mdash; the existing 3.0 processes (the server API and the app&rsquo;s 3.0 process code: sign-in, enrolment, invites, follows, rides, broadcast, terms) as they are.</li>
+<li><b>Implement the Kotlin screens from the processes</b> &mdash; the web screens are written in Kotlin over the moved processes (answers the web-stack question: Kotlin).</li>
+<li><b>Test the app before making any revisions</b> &mdash; the moved app must work as today&rsquo;s implementation does. Only after that: the 3.0 revisions (width + difficulty, one source per trail, the imported-trail display layer, exchange format details).</li>
+<li>Later, separate step: remove the 3.0 code + Google sign-in from the GroupTrack app once the web app is tested (keep .convoy handling).</li>
+</ol>
+<h2>4. Open questions for Fred</h2>
+<ol>
+<li><b>GPL and copying.</b> The app repository is the public GPLv3 fork. Files Fred wrote himself (the convoy/* 3.0 screens) are his to reuse as he likes; to keep DustyTrailRiders clearly his own and private, I propose copying them only as <i>reference</i> and writing the site&rsquo;s code fresh. (Not legal advice.) Agree?</li>
+<li><b>The server.</b> Is <code>convoy_api.php</code> the base of the site&rsquo;s API (extend it), or reference only for a new API?</li>
+<li><b>The database move.</b> The model is moved, not re-created (14:07). Where to: a new database (schema) on the same RDS instance, or a new instance? With its data or schema only? The live inventory needs a read-only query run from Fred&rsquo;s home network (RDS reachable only from his two home IPs); the RDS password change waits for Utah in January.</li>
+<li><b>Web stack</b> &mdash; DECIDED 14:08: Kotlin screens implemented from the moved processes.</li>
+<li><b>Redacted V3 implementation doc</b> back into docs/ (owed since 12-28) &mdash; needed as the design source.</li>
+</ol>
+</body></html>
