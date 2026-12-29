@@ -3,7 +3,7 @@
 <!-- RELNOTE-2026-11-17: 2.8 block opened. Items marked QUEUED are decided, not built. -->
 <!-- DOCOG-2026-11-07 (Fred 11:19): GroupTrack as a brand name is drawn as the GroupTrack OG mark; titles say GroupTrack Off Grid. -->
 <html><head><!-- DOCS287-2026-12-24: 2.8.7 section --><meta charset="utf-8">
-<title>GroupTrack Off Grid Release Notes v102 &mdash; 2.8.9</title>
+<title>GroupTrack Off Grid Release Notes v103 &mdash; 2.8.9</title>
 <style>
 body{font:14px/1.6 system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 16px;background:#fdfdfd;color:#222}
 h1{font-size:20px;border-bottom:2px solid #7bb661;padding-bottom:6px;margin-bottom:4px}
@@ -41,7 +41,7 @@ details details>summary{font-weight:500;color:#333;font-size:13.5px}
 <!-- RELNOTES v74 (2026-11-07, Fred 08:52-09:01): the two notices at the very start -- start over if not updated since Rel 2.6c (22 July 2026); every rider: import your track history. -->
 
 <!-- RELNOTES v102 (2026-12-29, MC17-2026-12-29): source code address github.com/kixazz25/GroupTrack-OG (repository renamed 12-28); the 2.8.9 section is written with the release. -->
-<p style="font:11px monospace;color:#8b949e">DOCUMENT ID: RELNOTES-2026-09-30 · Rel 2.8.9 · v102 2026-12-29</p>
+<p style="font:11px monospace;color:#8b949e">DOCUMENT ID: RELNOTES-2026-09-30 · Rel 2.8.9 · v103 2026-12-29</p>
 <!-- RELNOTES v70 (2026-11-04, Fred 14:13 "release notes start with a 2.7c section"): newest release first -- 2.7e opens the notes; 2.7d and 2.7c fold under twisties like 2.7b. No text changed. -->
 <!-- RELNOTES v71 (2026-11-04, Fred 14:19): 2.7e is the PUBLIC release, Friday 6 November 2026 -- "internal testing" removed from the 2.7e headings; 2.7c / 2.7b keep theirs (they were internal builds). -->
 <div style="border-left:4px solid #d29922;background:rgba(210,153,34,.12);border-radius:6px;padding:10px 14px;margin:12px 0">
@@ -99,9 +99,20 @@ details details>summary{font-weight:500;color:#333;font-size:13.5px}
      NOT rider-visible, deliberately out of these notes: all of today's iPad work (the vector map rendering on
      iPadOS, the tile store, the startup road, the Compose Multiplatform pipe). Nothing there reaches riders
      until 2.8b. -->
-<!-- DOCS288-2026-12-27: 2.8.8 -- the iPhone, Display size on phones, backup servers for the trail sources, Colorado CPW COTREX, the Android 16 KB libraries. Date is the build date; set it on release day. -->
-<h1 id="rn-next"><span class="gtL">GroupTrack<sup>OG&trade;</sup></span> 2.8.8 &mdash; 27 December 2026 &mdash; the iPhone, screens sized for your phone, and trail imports that ride out a server outage</h1>
+<!-- RN289-2026-12-29: 2.8.9 -- the trail filter fix (USEFROMKEYS + SEARCHFILTER, f66016722) and the Meshtastic compliance changes riders can see (MC-3/4 5c672acf0, MC-6 153bef09c, MC-7 8e1aa7394, MC-17 7c553ef4a). Date = release day. -->
+<h1 id="rn-next"><span class="gtL">GroupTrack<sup>OG&trade;</sup></span> 2.8.9 &mdash; 30 December 2026 &mdash; every trail you tick shows on the map, and the app speaks in its own name</h1>
 <details id="rn-next-overview" open>
+<summary>Overview &mdash; Android, iPhone and iPad</summary><div class="inner">
+<h3>FIX Hiking, biking and horse trails show when you tick them</h3><p>If the AI route builder or a saved recipe had last been set to motorized trails, the map went on hiding every hiking, biking and horse trail &mdash; even with their boxes ticked in FILTER. The map now follows the FILTER ticks and nothing else, and when the route builder or a recipe changes which trails it uses, it changes the ticks you see. See <a href="grouptrack_manual.html#filter">Filter</a>.</p>
+<h3>FIX Search finds only the trails your map shows</h3><p>Searching by name used to list trails that FILTER was hiding. Search now follows the same filter as the map. See <a href="grouptrack_manual.html#search">Search</a>.</p>
+<h3>CHANGE The app speaks in its own name</h3><p>The messages that ask for location, Bluetooth and notification permission now say <span class="gtL">GroupTrack<sup>OG</sup></span> Off Grid. Radios are called Meshtastic&reg; radios &mdash; it is the Meshtastic firmware on a radio, not its make, that lets it work with <span class="gtL">GroupTrack<sup>OG</sup></span>.</p>
+<h3>CHANGE Report a problem with ISSUE</h3><p>Where the app used to point you to an outside forum, it now points you to the <b>ISSUE</b> button on the screen where the problem happened.</p>
+<h3>CHANGE Shared radio-channel and contact links go to grouptrack.org</h3><p>A link the app makes to share a radio channel or a contact now starts with grouptrack.org. Opened in a web browser, it explains that the link is for the app and where to get it.</p>
+<h3>CHANGE Where the source code lives</h3><p><a href="grouptrack_manual.html#menu.help.legal">Legal &amp; licenses</a> and the documents now give the source code address as github.com/kixazz25/GroupTrack-OG.</p>
+</div></details>
+<!-- DOCS288-2026-12-27: 2.8.8 -- the iPhone, Display size on phones, backup servers for the trail sources, Colorado CPW COTREX, the Android 16 KB libraries. Date is the build date; set it on release day. -->
+<h1 id="rn-288"><span class="gtL">GroupTrack<sup>OG&trade;</sup></span> 2.8.8 &mdash; 27 December 2026 &mdash; the iPhone, screens sized for your phone, and trail imports that ride out a server outage</h1>
+<details id="rn-288-overview" open>
 <summary>Overview &mdash; Android, iPhone and iPad</summary><div class="inner">
 <h3>NEW <span class="gtL">GroupTrack<sup>OG</sup></span> on the iPhone</h3><p>The same app as on the iPad, from the App Store: the map, trails, routes, rides, recording and backups, in portrait or landscape, with your mesh radio connecting and its ride setup written from the phone. See <a href="grouptrack_manual.html#install">Install and startup</a>.</p>
 <h3>NEW Display size &mdash; for phones</h3><p>On an iPhone or an Android phone, MENU &rsaquo; Settings &rsaquo; <b>Display size</b> sets the text from 85% to 100%. The slider sits in the middle of the map and every button and panel resizes as you drag it; <b>Phone setting</b> uses your phone&rsquo;s own text size instead. See <a href="grouptrack_manual.html#menu.settings.display">Display size</a>.</p>
@@ -110,7 +121,7 @@ details details>summary{font-weight:500;color:#333;font-size:13.5px}
 <h3>NEW Trail imports ride out a server outage</h3><p>When an agency&rsquo;s trail server is down &mdash; as the National Park Service&rsquo;s was over Christmas &mdash; the import now switches to a <b>backup server</b> by itself after two failed tries and finishes, with no message. The backup addresses are kept on grouptrack.org, so we can add or change one without an app update. A source shows FAILED only when every address has failed. See <a href="grouptrack_manual.html#map.trails_state">Import trails by state</a>.</p>
 <h3>CHANGE All of Colorado&rsquo;s trails</h3><p>Colorado&rsquo;s trails now come from Colorado Parks and Wildlife&rsquo;s official Colorado Trail Explorer (COTREX): about 83,000 trails across the whole state, each sorted as OHV, hiking, biking, horse or road. Before, the app had 1,871 Front Range trails. Import Colorado again to bring them in. See <a href="grouptrack_manual.html#map.trails_state">Import trails by state</a>.</p>
 </div></details>
-<details id="rn-next-android" open>
+<details id="rn-288-android" open>
 <summary>Android riders</summary><div class="inner">
 <h3>NEW Android phones get the phone layout</h3><p>On an Android phone the screens are now laid out for a phone, with <b>Display size</b> to fit yours. This is new on Android in 2.8.8 &mdash; if a screen still does not fit, <b>REPORT ISSUE</b> on that screen tells us which. See <a href="grouptrack_manual.html#menu.settings.display">Display size</a>.</p>
 <h3>FIX Ready for the newest Android devices</h3><p>Two parts of the app were built with older tools that can crash on the newest Android phones and tablets, which use larger memory pages. Both are rebuilt with current tools.</p>
