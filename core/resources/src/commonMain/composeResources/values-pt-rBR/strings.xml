@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Filtro</string>
@@ -81,16 +82,14 @@
     <string name="qr_code">Código QR</string>
     <string name="unknown_username">Nome desconhecido</string>
     <string name="send">Enviar</string>
-    <string name="warning_not_paired">Você ainda não pareou um rádio compatível ao Meshtastic com este smartphone. Por favor pareie um dispositivo e configure seu nome de usuário.\n\nEste aplicativo open source está em desenvolvimento, caso encontre algum problema por favor publique em nosso fórum: https://github.com/orgs/meshtastic/discussions\n\nPara mais informações acesse nossa página: www.meshtastic.org.</string>
     <string name="you">Você</string>
     <string name="accept">Aceitar</string>
     <string name="cancel">Cancelar</string>
     <string name="save_changes">Salvar</string>
     <string name="new_channel_rcvd">Novo link de canal recebido</string>
-    <string name="permission_missing">Meshtastic precisa de permissões de localização ativadas para encontrar novos dispositivos via Bluetooth. Você pode desativar quando não estiver usando.</string>
+    <string name="permission_missing">GroupTrack Off Grid precisa de permissões de localização ativadas para encontrar novos dispositivos via Bluetooth. Você pode desativar quando não estiver usando.</string>
     <string name="report_bug">Informar Bug</string>
     <string name="report_a_bug">Informar um bug</string>
-    <string name="report_bug_text">Tem certeza que deseja informar um erro? Após o envio, por favor envie uma mensagem em https://github.com/orgs/meshtastic/discussions para podermos comparar o relatório com o problema encontrado.</string>
     <string name="report">Informar</string>
     <string name="pairing_completed">Pareamento concluído, iniciando serviço</string>
     <string name="pairing_failed_try_again">Pareamento falhou, favor selecionar novamente</string>
@@ -184,7 +183,7 @@
     <string name="bluetooth_disabled">O Bluetooth está desativado. Por favor, ative-o nas configurações do seu dispositivo.</string>
     <string name="open_settings">Abrir configurações</string>
     <string name="firmware_version">Versão do firmware: %1$s</string>
-    <string name="permission_missing_31">Meshtastic precisa das permissões de \"Dispositivos próximos\" habilitadas para localizar e conectar a dispositivos via Bluetooth. Você pode desativar quando não estiver em uso.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid precisa das permissões de \"Dispositivos próximos\" habilitadas para localizar e conectar a dispositivos via Bluetooth. Você pode desativar quando não estiver em uso.</string>
     <string name="direct_message">Mensagem direta</string>
     <string name="nodedb_reset">Redefinir NodeDB</string>
     <string name="delivery_confirmed">Entrega confirmada</string>
@@ -580,7 +579,7 @@
     <string name="no_network_devices">Nenhum dispositivo de rede encontrado.</string>
     <string name="no_usb_devices">Nenhum dispositivo USB Serial encontrado.</string>
     <string name="scroll_to_bottom">Rolar para o final</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Status de segurança</string>
     <string name="security_icon_secure">Seguro</string>
     <string name="security_icon_badge_warning_description">Emblema de aviso</string>
@@ -629,7 +628,7 @@
     <string name="installed_firmware_version">Instalado Atualmente</string>
     <string name="latest_stable_firmware">Último estável</string>
     <string name="latest_alpha_firmware">Último alfa</string>
-    <string name="supported_by_community">Apoiado pela Comunidade Meshtastic</string>
+    <string name="supported_by_community">Apoiado pela Comunidade GroupTrack Off Grid</string>
     <string name="firmware_edition">Edição do Firmware</string>
     <string name="recent_network_devices">Dispositivos de Rede Recentes</string>
     <string name="discovered_network_devices">Dispositivos de Rede Descobertos</string>
@@ -650,7 +649,7 @@
     <string name="notifications_for_low_battery_alerts">Notificações para alertas de bateria fraca para o dispositivo conectado.</string>
     <string name="configure_notification_permissions">Configurar permissões de notificação</string>
     <string name="phone_location">Localização do Telefone</string>
-    <string name="phone_location_description">Meshtastic usa a localização do seu telefone para habilitar vários recursos. Você pode atualizar as permissões de localização a qualquer momento a partir das configurações.</string>
+    <string name="phone_location_description">GroupTrack Off Grid usa a localização do seu telefone para habilitar vários recursos. Você pode atualizar as permissões de localização a qualquer momento a partir das configurações.</string>
     <string name="share_location">Compartilhar Localização</string>
     <string name="share_location_description">Use o GPS do seu telefone para enviar locais para seu nó em vez de usar um módulo GPS no seu nó.</string>
     <string name="distance_measurements">Medição de Distâncias</string>
@@ -668,7 +667,7 @@
         permissão especial. Por favor, habilite isso nas configurações de notificação.
     </string>
     <string name="configure_critical_alerts">Configurar Alertas Críticos</string>
-    <string name="notification_permissions_description">Meshtastic usa notificações para mantê-lo atualizado sobre novas mensagens e outros eventos importantes. Você pode atualizar suas permissões de notificação a qualquer momento nas configurações.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid usa notificações para mantê-lo atualizado sobre novas mensagens e outros eventos importantes. Você pode atualizar suas permissões de notificação a qualquer momento nas configurações.</string>
     <string name="next">Avançar</string>
     <string name="grant_permissions">Conceder Permissões</string>
     <string name="nodes_queued_for_deletion">%1$d nós na fila para exclusão:</string>

@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Фільтраваць</string>
@@ -213,7 +214,7 @@
     <string name="set_your_region">Выберыце ваш рэгіён</string>
     <string name="reply">Адказаць</string>
     <string name="export_keys">Экспартаваць ключы</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <!-- INSECURE_NO_PRECISE State (Yellow Open Lock) -->
     <!-- INSECURE_PRECISE_ONLY State (Red Open Lock) -->
     <!-- INSECURE_PRECISE_MQTT_WARNING State (Red Open Lock with Warning Badge) -->

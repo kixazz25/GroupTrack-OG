@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Scagaire</string>
     <string name="desc_node_filter_clear">Cuir scagaire na nóid in áirithe</string>
@@ -68,7 +69,6 @@
     <string name="qr_code">Cód QR</string>
     <string name="unknown_username">Ainm Úsáideora Anaithnid</string>
     <string name="send">Seol</string>
-    <string name="warning_not_paired">Níl raidió comhoiriúnach Meshtastic péireáilte leis an bhfón seo agat fós. Péireáil gléas le do thoil agus socraigh d’ainm úsáideora.\n\nTá an feidhmchlár foinse oscailte seo faoi alfa-thástáil, má aimsíonn tú fadhbanna cuir iad ar ár bhfóram: https://github.com/orgs/meshtastic/discussions\n\nLe haghaidh tuilleadh faisnéise féach ar ár leathanach gréasáin - www.meshtastic.org.</string>
     <string name="you">Tú</string>
     <string name="accept">Glac</string>
     <string name="cancel">Cealaigh</string>
@@ -76,7 +76,6 @@
     <string name="new_channel_rcvd">URL Cainéal nua faighte</string>
     <string name="report_bug">Tuairiscigh fabht</string>
     <string name="report_a_bug">Tuairiscigh fabht</string>
-    <string name="report_bug_text">An bhfuil tú cinnte gur mhaith leat fabht a thuairisciú? Tar éis tuairisciú a dhéanamh, cuir sa phost é le do thoil in https://github.com/orgs/meshtastic/discussions ionas gur féidir linn an tuarascáil a mheaitseáil leis an méid a d’aimsigh tú.</string>
     <string name="report">Tuairiscigh</string>
     <string name="pairing_completed">Péireáil críochnaithe, ag tosú seirbhís</string>
     <string name="pairing_failed_try_again">Péireáil neadaithe, le do thoil roghnaigh arís</string>

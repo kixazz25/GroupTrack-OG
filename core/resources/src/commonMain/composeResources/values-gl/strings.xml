@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Filtro</string>
     <string name="desc_node_filter_clear">quitar filtro de nodo</string>
@@ -40,7 +41,6 @@
     <string name="qr_code">Código QR</string>
     <string name="unknown_username">Nome de usuario descoñecido</string>
     <string name="send">Enviar</string>
-    <string name="warning_not_paired">Aínda non enlazaches unha radio compatible con Meshtástic neste teléfono. Por favor enlaza un dispositivo e coloca o teu nome de usuario. \n\n Esta aplicación de código aberto está en desenvolvemento. Se atopas problemas por favor publícaos no noso foro: https://github.com/orgs/meshtastic/discussions\n\nPara máis información visita a nosa páxina - www.meshtastic.org.</string>
     <string name="you">Ti</string>
     <string name="accept">Aceptar</string>
     <string name="cancel">Cancelar</string>
@@ -48,7 +48,6 @@
     <string name="new_channel_rcvd">Novo enlace de canle recibida</string>
     <string name="report_bug">Reportar erro</string>
     <string name="report_a_bug">Reporta un erro</string>
-    <string name="report_bug_text">Seguro que queres reportar un erro? Despois de reportar, por favor publica en https://github.com/orgs/meshtastic/discussions para poder unir o reporte co que atopaches.</string>
     <string name="report">Reportar</string>
     <string name="pairing_completed">Enlazado completado, comezando servizo</string>
     <string name="pairing_failed_try_again">Enlazado fallou, por favor seleccione de novo</string>

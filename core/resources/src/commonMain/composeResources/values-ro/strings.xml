@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Filtru</string>
@@ -161,7 +162,6 @@
     <string name="qr_code">Cod QR</string>
     <string name="unknown_username">Nume utilizator necunoscut</string>
     <string name="send">Trimite</string>
-    <string name="warning_not_paired">Încă nu ai asociat un radio compatibil cu Meshtastic cu acest telefon. Te rugăm să asociezi un dispozitiv și să îți setezi numele de utilizator.\n\nAceastă aplicaţie open-source este în dezvoltare, dacă întâmpinaţi probleme, vă rugăm să postaţi pe forumul nostru: https://github.com/orgs/meshtastic/discussions\n\nPentru mai multe informații, consultați pagina noastră de internet - www.meshtastic.org.</string>
     <string name="you">Tu</string>
     <string name="analytics_okay">Permiteți analiza și raportări de erori.</string>
     <string name="accept">Accept</string>
@@ -169,10 +169,9 @@
     <string name="discard_changes">Eliminați</string>
     <string name="save_changes">Salvează</string>
     <string name="new_channel_rcvd">Am primit un nou URL de canal</string>
-    <string name="permission_missing">Meshtastic necesită permisiuni de localizare activate pentru a găsi dispozitive noi prin Bluetooth. Puteți dezactiva această funcție când nu o utilizați.</string>
+    <string name="permission_missing">GroupTrack Off Grid necesită permisiuni de localizare activate pentru a găsi dispozitive noi prin Bluetooth. Puteți dezactiva această funcție când nu o utilizați.</string>
     <string name="report_bug">Raportează Bug</string>
     <string name="report_a_bug">Raportează un bug</string>
-    <string name="report_bug_text">Ești sigur că vrei să raportezi un bug? După ce ai raportat, te rog postează în https://github.com/orgs/meshtastic/discussions că să reușim să potrivim reportul tău cu ce ai găsit.</string>
     <string name="report">Raportare</string>
     <string name="pairing_completed">Conectare reușită, începem serviciul</string>
     <string name="pairing_failed_try_again">Conectare eșuată, te rog reselecteaza</string>
@@ -303,7 +302,7 @@
     <string name="bluetooth_disabled">Bluetooth este dezactivat. Vă rugăm să îl activați în setările dispozitivului.</string>
     <string name="open_settings">Deschideți setările</string>
     <string name="firmware_version">Versiune firmware: %1$s</string>
-    <string name="permission_missing_31">Meshtastic necesită permisiunea „Dispozitive din apropiere” pentru a găsi și conecta dispozitive prin Bluetooth. Puteți dezactiva această funcție când nu o utilizați.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid necesită permisiunea „Dispozitive din apropiere” pentru a găsi și conecta dispozitive prin Bluetooth. Puteți dezactiva această funcție când nu o utilizați.</string>
     <string name="direct_message">Mesaj direct</string>
     <string name="nodedb_reset">Resetare NodeDB</string>
     <string name="delivery_confirmed">Livrare confirmată</string>
@@ -614,7 +613,7 @@
     <string name="request_power_metrics">Valori putere</string>
     <string name="show_waypoints">Arată repere</string>
     <string name="node_count_template">(%1$d online / %2$d afișate / %3$d în total)</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="advanced_title">Avansate</string>
     <!-- INSECURE_NO_PRECISE State (Yellow Open Lock) -->
     <!-- INSECURE_PRECISE_ONLY State (Red Open Lock) -->

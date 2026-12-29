@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Filter</string>
     <string name="desc_node_filter_clear">wis node filter</string>
@@ -77,7 +78,6 @@
     <string name="qr_code">QR-code</string>
     <string name="unknown_username">Onbekende Gebruikersnaam</string>
     <string name="send">Verzend</string>
-    <string name="warning_not_paired">Je hebt nog geen Meshtastic compatibele radio met deze telefoon gekoppeld. Paar alstublieft een apparaat en voer je gebruikersnaam in.\n\nDeze open-source applicatie is in alpha-test, indien je een probleem vaststelt, kan je het posten op onze forum: https://github.com/orgs/meshtastic/discussions\n\nVoor meer informatie bezoek onze web pagina - www.meshtastic.org.</string>
     <string name="you">Jij</string>
     <string name="accept">Accepteer</string>
     <string name="cancel">Annuleer</string>
@@ -85,7 +85,6 @@
     <string name="new_channel_rcvd">Nieuw kanaal URL ontvangen</string>
     <string name="report_bug">Rapporteer bug</string>
     <string name="report_a_bug">Rapporteer een bug</string>
-    <string name="report_bug_text">Ben je zeker dat je een bug wil rapporteren? Na het doorsturen, graag een post in https://github.com/orgs/meshtastic/discussions zodat we het rapport kunnen toetsen aan hetgeen je ondervond.</string>
     <string name="report">Rapporteer</string>
     <string name="pairing_completed">Koppeling geslaagd, start service</string>
     <string name="pairing_failed_try_again">Koppeling mislukt, selecteer opnieuw</string>

@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Suodatus</string>
@@ -167,7 +168,6 @@
     <string name="qr_code">QR-koodi</string>
     <string name="unknown_username">Tuntematon käyttäjänimi</string>
     <string name="send">Lähetä</string>
-    <string name="warning_not_paired">Et ole vielä yhdistänyt Meshtastic -yhteensopivaa radiota tähän puhelimeen. Muodosta laitepari puhelimen kanssa ja aseta käyttäjänimesi.\n\nTämä avoimen lähdekoodin sovellus on vielä kehitysvaiheessa. Jos löydät virheen, lähetä siitä viesti foorumillemme: https://github.com/orgs/meshtastic/discussions\n\nLisätietoja saat verkkosivuiltamme - www.meshtastic.org.</string>
     <string name="you">Sinä</string>
     <string name="analytics_okay">Salli analytiikka ja virheraportit.</string>
     <string name="accept">Hyväksy</string>
@@ -175,10 +175,9 @@
     <string name="discard_changes">Hylkää</string>
     <string name="save_changes">Tallenna</string>
     <string name="new_channel_rcvd">Uusi kanavan URL-osoite vastaanotettu</string>
-    <string name="permission_missing">Meshtastic tarvitsee sijaintioikeudet, jotta se voi löytää uusia laitteita Bluetoothin kautta. Voit poistaa oikeuden käytöstä, kun et käytä sovellusta.</string>
+    <string name="permission_missing">GroupTrack Off Grid tarvitsee sijaintioikeudet, jotta se voi löytää uusia laitteita Bluetoothin kautta. Voit poistaa oikeuden käytöstä, kun et käytä sovellusta.</string>
     <string name="report_bug">Ilmoita virheestä</string>
     <string name="report_a_bug">Ilmoita virheestä</string>
-    <string name="report_bug_text">Oletko varma, että haluat raportoida virheestä? Tee tämän jälkeen julkaisu https://github.com/orgs/meshtastic/discussions osoitteessa, jotta voimme yhdistää löytämäsi virheen raporttiin.</string>
     <string name="report">Raportti</string>
     <string name="pairing_completed">Laitepari on muodostettu, käynnistettään palvelua</string>
     <string name="pairing_failed_try_again">Laiteparin muodostaminen epäonnistui, valitse uudelleen</string>
@@ -307,7 +306,7 @@
     <string name="bluetooth_disabled">Bluetooth on pois käytöstä. Ota se käyttöön laitteen asetuksista.</string>
     <string name="open_settings">Avaa asetukset</string>
     <string name="firmware_version">Firmwaren versio: %1$s</string>
-    <string name="permission_missing_31">Meshtastic tarvitsee \"lähistön laitteet\" -oikeudet, jotta se voi löytää ja yhdistää laitteisiin Bluetoothin kautta. Voit poistaa oikeuden käytöstä, kun et käytä sovellusta.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid tarvitsee \"lähistön laitteet\" -oikeudet, jotta se voi löytää ja yhdistää laitteisiin Bluetoothin kautta. Voit poistaa oikeuden käytöstä, kun et käytä sovellusta.</string>
     <string name="direct_message">Yksityisviesti</string>
     <string name="nodedb_reset">Tyhjennä NodeDB-tietokanta</string>
     <string name="delivery_confirmed">Toimitus vahvistettu</string>
@@ -826,7 +825,7 @@
     <string name="no_network_devices">Verkkolaitteita ei löytynyt.</string>
     <string name="no_usb_devices">USB-sarjalaitteita ei löytynyt.</string>
     <string name="scroll_to_bottom">Siirry loppuun</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Turvallisuustila</string>
     <string name="security_icon_secure">Suojattu</string>
     <string name="security_icon_badge_warning_description">Varoituskuvake</string>
@@ -882,7 +881,7 @@
     <string name="installed_firmware_version">Asennettu</string>
     <string name="latest_stable_firmware">Viimeisin vakaa (stable)</string>
     <string name="latest_alpha_firmware">Viimeisin epävakaa (alpha)</string>
-    <string name="supported_by_community">Meshtastic-yhteisön tukema</string>
+    <string name="supported_by_community">GroupTrack Off Grid-yhteisön tukema</string>
     <string name="firmware_edition">Laiteohjelmistoversio</string>
     <string name="recent_network_devices">Äskettäin havaitut verkkolaitteet</string>
     <string name="discovered_network_devices">Löydetyt verkkolaitteet</string>
@@ -905,7 +904,7 @@
     <string name="critical_alerts_description">Kriittiset paketit toimitetaan ilmoituksina, vaikka puhelin olisi Älä häiritse -tilassa.</string>
     <string name="configure_notification_permissions">Määritä ilmoitusten käyttöoikeudet</string>
     <string name="phone_location">Puhelimen sijainti</string>
-    <string name="phone_location_description">Meshtastic hyödyntää puhelimen sijaintia tarjotakseen erilaisia toimintoja. Voit muuttaa sijaintioikeuksia koska tahansa asetuksista.</string>
+    <string name="phone_location_description">GroupTrack Off Grid hyödyntää puhelimen sijaintia tarjotakseen erilaisia toimintoja. Voit muuttaa sijaintioikeuksia koska tahansa asetuksista.</string>
     <string name="share_location">Jaa sijainti</string>
     <string name="share_location_description">Lähetä sijaintitiedot puhelimen GPS:llä laitteen oman GPS:n sijasta.</string>
     <string name="distance_measurements">Etäisyyden mittaukset</string>
@@ -923,7 +922,7 @@
         käyttöoikeuden. Ota se käyttöön ilmoitusasetuksissa.
     </string>
     <string name="configure_critical_alerts">Määritä kriittiset hälytykset</string>
-    <string name="notification_permissions_description">Meshtastic käyttää ilmoituksia tiedottaakseen uusista viesteistä ja muista tärkeistä tapahtumista. Voit muuttaa ilmoitusasetuksia milloin tahansa.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid käyttää ilmoituksia tiedottaakseen uusista viesteistä ja muista tärkeistä tapahtumista. Voit muuttaa ilmoitusasetuksia milloin tahansa.</string>
     <string name="next">Seuraava</string>
     <string name="grant_permissions">Myönnä oikeudet</string>
     <string name="nodes_queued_for_deletion">%1$d laitetta jonossa poistettavaksi:</string>

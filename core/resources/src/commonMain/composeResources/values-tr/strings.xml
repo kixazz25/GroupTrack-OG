@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Filtre</string>
@@ -81,7 +82,6 @@
     <string name="qr_code">Karekod</string>
     <string name="unknown_username">Bilinmeyen kullanıcı adı</string>
     <string name="send">Gönder</string>
-    <string name="warning_not_paired">Telefonu, Meshtastic uyumlu bir cihaz ile eşleştirmediniz. Bir cihazla eşleştirin ve kullanıcı adınızı belirleyin.\n\nAçık kaynaklı bu uygulama şu an alfa-test aşamasında, problem fark ederseniz forumda lütfen paylaşın: https://github.com/orgs/meshtastic/discussions\n\nDaha fazla bilgi için, sitemiz: www.meshtastic.org.</string>
     <string name="you">Siz</string>
     <string name="accept">Kabul et</string>
     <string name="cancel">İptal</string>
@@ -89,7 +89,6 @@
     <string name="new_channel_rcvd">Yeni Kanal Adresi(URL) alındı</string>
     <string name="report_bug">Hata Bildir</string>
     <string name="report_a_bug">Hata Bildir</string>
-    <string name="report_bug_text">Hata bildirmek istediğinizden emin misiniz? Hata bildirdikten sonra, lütfen https://github.com/orgs/meshtastic/discussions sayfasında paylaşınız ki raporu bulgularınızla eşleştirebilelim.</string>
     <string name="report">Bildir</string>
     <string name="pairing_completed">Eşleşme tamamlandı, servis başlatılıyor</string>
     <string name="pairing_failed_try_again">Eşleşme başarısız, lütfen tekrar seçiniz</string>
@@ -535,7 +534,7 @@
     <string name="map_filter">Harita Filtresi\n</string>
     <string name="only_favorites">Sadece Favoriler</string>
     <string name="disconnect">Bağlantıyı Kes</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Güvenlik Durumu</string>
     <string name="security_icon_secure">Güvenlik</string>
     <string name="unknown">Bilinmeyen</string>
@@ -558,7 +557,7 @@
     <string name="settings">ayarlar</string>
     <string name="critical_alerts">Kritik Uyarılar</string>
     <string name="configure_critical_alerts">Kritik Uyarı Yapılandır</string>
-    <string name="notification_permissions_description">Meshtastic, yeni mesajlar ve diğer önemli etkinlikler hakkında sizi bilgilendirmek için bildirimleri kullanır. Bildirim izinlerinizi istediğiniz zaman ayarlardan güncelleyebilirsiniz.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid, yeni mesajlar ve diğer önemli etkinlikler hakkında sizi bilgilendirmek için bildirimleri kullanır. Bildirim izinlerinizi istediğiniz zaman ayarlardan güncelleyebilirsiniz.</string>
     <string name="next">Sonraki</string>
     <string name="eight_hours">8 Saat</string>
     <string name="one_day">24 Saat</string>

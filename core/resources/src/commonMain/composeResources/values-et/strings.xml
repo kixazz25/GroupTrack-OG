@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <string name="meshtastic_app_name">Kärgvõrgustik</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Kärgvõrgustik</string>
@@ -167,7 +168,6 @@
     <string name="qr_code">QR kood</string>
     <string name="unknown_username">Tundmatu kasutajanimi</string>
     <string name="send">Saada</string>
-    <string name="warning_not_paired">Ei ole veel ühendanud Meshtastic -kokku sobivat raadiot telefoniga. Seo seade selle telefoniga ja määra kasutajanimi.\n\nSee avatud lähtekoodiga programm on alpha-testi staatuses. Kui märkad vigu, saada palun sõnum meie foorumisse: https://github.com/orgs/meshtastic/discussions\n\nLisateave kodulehel - www.meshtastic.org.</string>
     <string name="you">Sina</string>
     <string name="analytics_okay">Luba analüüsi ja krahhi aruandlus.</string>
     <string name="accept">Nõustu</string>
@@ -175,10 +175,9 @@
     <string name="discard_changes">Tühista</string>
     <string name="save_changes">Salvesta</string>
     <string name="new_channel_rcvd">Uued kanalid vastu võetud</string>
-    <string name="permission_missing">Meshtastic vajab sinihambaga kaudu seadmete leidmiseks asukohalubasid. Saate need keelata, kui neid ei kasutata.</string>
+    <string name="permission_missing">GroupTrack Off Grid vajab sinihambaga kaudu seadmete leidmiseks asukohalubasid. Saate need keelata, kui neid ei kasutata.</string>
     <string name="report_bug">Teata veast</string>
     <string name="report_a_bug">Teata veast</string>
-    <string name="report_bug_text">Kas soovid kindlasti veast teatada? Saada hiljem selgitus aadressile https://github.com/orgs/meshtastic/discussions, et saaksime selgitust leituga sobitada.</string>
     <string name="report">Raport</string>
     <string name="pairing_completed">Seade on seotud, taaskäivitan</string>
     <string name="pairing_failed_try_again">Sidumine ebaõnnestus, vali palun uuesti</string>
@@ -307,7 +306,7 @@
     <string name="bluetooth_disabled">Sinihammas keelatud. Luba see sätetes.</string>
     <string name="open_settings">Ava seaded</string>
     <string name="firmware_version">Püsivara versioon: %1$s</string>
-    <string name="permission_missing_31">Meshtastic vajab seadmete leidmiseks ja nendega sinihamba ​​kaudu ühenduse loomiseks „Lähi-seadmed” luba. Saate selle keelata, kui seda ei kasutata.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid vajab seadmete leidmiseks ja nendega sinihamba ​​kaudu ühenduse loomiseks „Lähi-seadmed” luba. Saate selle keelata, kui seda ei kasutata.</string>
     <string name="direct_message">Otsesõnum</string>
     <string name="nodedb_reset">NodeDB lähtestamine</string>
     <string name="delivery_confirmed">Kohale toimetatud</string>
@@ -882,7 +881,7 @@
     <string name="installed_firmware_version">Paigaldatud</string>
     <string name="latest_stable_firmware">Viimane stabiilne</string>
     <string name="latest_alpha_firmware">Viimane alfa</string>
-    <string name="supported_by_community">Toetatud Meshtastic kommuuni poolt</string>
+    <string name="supported_by_community">Toetatud GroupTrack Off Grid kommuuni poolt</string>
     <string name="firmware_edition">Püsivara versioon</string>
     <string name="recent_network_devices">Hiljuti nähtud seadmed</string>
     <string name="discovered_network_devices">Avastatud seadmed</string>
@@ -905,7 +904,7 @@
     <string name="critical_alerts_description">Kriitilisena saadetud paketid kuvatakse ka telefoni „Ära sega” reziimis.</string>
     <string name="configure_notification_permissions">Määra märguannete load</string>
     <string name="phone_location">Telefoni asukoht</string>
-    <string name="phone_location_description">Meshtastic kasutab teie telefoni asukohta mitmete funktsioonide lubamiseks. Saate oma asukohalubasid igal ajal seadetes muuta.</string>
+    <string name="phone_location_description">GroupTrack Off Grid kasutab teie telefoni asukohta mitmete funktsioonide lubamiseks. Saate oma asukohalubasid igal ajal seadetes muuta.</string>
     <string name="share_location">Jaga asukohta</string>
     <string name="share_location_description">Kasuta asukohana oma telefoni GPS, mitte sõlme riistvaralist GPS.</string>
     <string name="distance_measurements">Kauguse mõõtmised</string>
@@ -923,7 +922,7 @@
         load. Palun luba see teavitusseadetes.
     </string>
     <string name="configure_critical_alerts">Kriitiliste hoiatuste seadistamine</string>
-    <string name="notification_permissions_description">Meshtastic kasutab märguandeid, et hoida teid kursis uute sõnumite ja muude oluliste sündmustega. Saate oma märguannete õigusi igal ajal seadetes muuta.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid kasutab märguandeid, et hoida teid kursis uute sõnumite ja muude oluliste sündmustega. Saate oma märguannete õigusi igal ajal seadetes muuta.</string>
     <string name="next">Järgmine</string>
     <string name="grant_permissions">Anna luba</string>
     <string name="nodes_queued_for_deletion">%1$d eemaldatavat sõlme nimekirjas:</string>

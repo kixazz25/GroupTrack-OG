@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Фильтр</string>
@@ -167,7 +168,6 @@
     <string name="qr_code">QR-код</string>
     <string name="unknown_username">Неизвестное имя пользователя</string>
     <string name="send">Отправить</string>
-    <string name="warning_not_paired">Вы еще не подключили к телефону устройство, совместимое с Meshtastic радио. Пожалуйста, подключите устройство и задайте имя пользователя.\n\nЭто приложение с открытым исходным кодом находится в альфа-тестировании, если вы обнаружите проблемы, пожалуйста, напишите в чате на нашем сайте.\n\nДля получения дополнительной информации посетите нашу веб-страницу - www.meshtastic.org.</string>
     <string name="you">Вы</string>
     <string name="analytics_okay">Разрешить аналитику и отчеты о сбоях.</string>
     <string name="accept">Принять</string>
@@ -175,10 +175,9 @@
     <string name="discard_changes">Отмена</string>
     <string name="save_changes">Сохранить</string>
     <string name="new_channel_rcvd">URL нового канала получен</string>
-    <string name="permission_missing">Meshtastic требуется разрешение, чтобы найти новые устройства через Bluetooth. Вы можете отключить если они не используются.</string>
+    <string name="permission_missing">GroupTrack Off Grid требуется разрешение, чтобы найти новые устройства через Bluetooth. Вы можете отключить если они не используются.</string>
     <string name="report_bug">Сообщить об ошибке</string>
     <string name="report_a_bug">Сообщить об ошибке</string>
-    <string name="report_bug_text">Вы уверены, что хотите сообщить об ошибке? После сообщения, пожалуйста, напишите в https://github.com/orgs/meshtastic/discussions, чтобы мы могли сопоставить отчет с тем, что вы нашли.</string>
     <string name="report">Отчет</string>
     <string name="pairing_completed">Сопряжение завершено, запуск сервиса</string>
     <string name="pairing_failed_try_again">Сопряжение не удалось, пожалуйста, выберите еще раз</string>
@@ -313,7 +312,7 @@
     <string name="bluetooth_disabled">Bluetooth отключен. Пожалуйста, включите его в настройках вашего устройства.</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="firmware_version">Версия прошивки: %1$s</string>
-    <string name="permission_missing_31">Meshtastic требует разрешение на поиск и подключение к устройствам через Bluetooth. Вы можете отключить его, когда он не используется.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid требует разрешение на поиск и подключение к устройствам через Bluetooth. Вы можете отключить его, когда он не используется.</string>
     <string name="direct_message">Прямое сообщение</string>
     <string name="nodedb_reset">Очистка списка нод сети</string>
     <string name="delivery_confirmed">Доставка подтверждена</string>
@@ -834,7 +833,7 @@
     <string name="no_network_devices">Сетевые устройства не найдены.</string>
     <string name="no_usb_devices">USB-устройства COM-порта не найдены.</string>
     <string name="scroll_to_bottom">Прокрутить вниз</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Статус безопасности</string>
     <string name="security_icon_secure">Безопасный</string>
     <string name="security_icon_badge_warning_description">Предупреждающий Знак</string>
@@ -890,7 +889,7 @@
     <string name="installed_firmware_version">Текущая версия:</string>
     <string name="latest_stable_firmware">Последняя стабильная</string>
     <string name="latest_alpha_firmware">Последняя альфа</string>
-    <string name="supported_by_community">Поддерживается Meshtastic Community</string>
+    <string name="supported_by_community">Поддерживается GroupTrack Off Grid Community</string>
     <string name="firmware_edition">Версия прошивки</string>
     <string name="recent_network_devices">Недавние сетевые устройства</string>
     <string name="discovered_network_devices">Найденные сетевые устройства</string>
@@ -913,7 +912,7 @@
     <string name="critical_alerts_description">Выберите пакеты, отправленные как критические; они будут игнорировать переключение сообщений и настройки «Не беспокоить» в центре уведомлений ОС.</string>
     <string name="configure_notification_permissions">Настроить права доступа для уведомлений</string>
     <string name="phone_location">Местоположение телефона</string>
-    <string name="phone_location_description">Meshtastic использует местоположение вашего телефона, чтобы включить ряд функций. Вы можете обновить права доступа к вашему местоположению в любое время из настроек.</string>
+    <string name="phone_location_description">GroupTrack Off Grid использует местоположение вашего телефона, чтобы включить ряд функций. Вы можете обновить права доступа к вашему местоположению в любое время из настроек.</string>
     <string name="share_location">Поделиться геопозицией</string>
     <string name="share_location_description">........</string>
     <string name="distance_measurements">Измерения расстояния</string>
@@ -931,7 +930,7 @@
         . Пожалуйста, включите это в настройках уведомлений.
     </string>
     <string name="configure_critical_alerts">Настроить критические оповещения</string>
-    <string name="notification_permissions_description">Meshtastic использует уведомления, чтобы держать вас в курсе новых сообщений и других важных событий. Вы можете обновить разрешения уведомлений в любое время из настроек.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid использует уведомления, чтобы держать вас в курсе новых сообщений и других важных событий. Вы можете обновить разрешения уведомлений в любое время из настроек.</string>
     <string name="next">Далее</string>
     <string name="grant_permissions">Предоставить разрешения</string>
     <string name="nodes_queued_for_deletion">%1$d нод в очереди для удаления:</string>

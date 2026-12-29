@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Filtras</string>
     <string name="desc_node_filter_clear">išvalyti įtaisų filtrą</string>
@@ -68,7 +69,6 @@
     <string name="qr_code">QR kodas</string>
     <string name="unknown_username">Nežinomas vartotojo vardas</string>
     <string name="send">Siųsti</string>
-    <string name="warning_not_paired">Su šiuo telefonu dar nėra susietas joks Meshtastic įtaisais. Prašome suporuoti įrenginį ir nustatyti savo vartotojo vardą.\n\nŠi atvirojo kodo programa yra kūrimo stadijoje, jei pastebėsite problemas, prašome pranešti mūsų forume: https://github.com/orgs/meshtastic/discussions\n\nDaugiau informacijos rasite mūsų interneto svetainėje - www.meshtastic.org.</string>
     <string name="you">Tu</string>
     <string name="accept">Priimti</string>
     <string name="cancel">Atšaukti</string>
@@ -76,7 +76,6 @@
     <string name="new_channel_rcvd">Gautas naujo kanalo URL</string>
     <string name="report_bug">Pranešti apie klaidą</string>
     <string name="report_a_bug">Pranešti apie klaidą</string>
-    <string name="report_bug_text">Ar tikrai norite pranešti apie klaidą? Po pranešimo prašome parašyti forume https://github.com/orgs/meshtastic/discussions, kad galėtume suderinti pranešimą su jūsų pastebėjimais.</string>
     <string name="report">Raportuoti</string>
     <string name="pairing_completed">Susiejimas užbaigtas, paslauga pradedama</string>
     <string name="pairing_failed_try_again">Susiejimas nepavyko, prašome pasirinkti iš naujo</string>

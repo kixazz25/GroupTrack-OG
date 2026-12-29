@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <string name="meshtastic_app_name">Nome do nó de alternativo</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Nome do nó de alternativo</string>
@@ -106,7 +107,6 @@
     <string name="qr_code">Código QR</string>
     <string name="unknown_username">Nome de utilizador desconhecido</string>
     <string name="send">Enviar</string>
-    <string name="warning_not_paired">Ainda não emparelhou um rádio compatível com Meshtastic com este telefone. Emparelhe um dispositivo e defina seu nome de usuário.\n\nEste aplicativo de código aberto está em teste alfa, se encontrar problemas, por favor reporte através do nosso forum em: https://github.com/orgs/meshtastic/discussions\n\nPara obter mais informações, consulte a nossa página web - www.meshtastic.org.</string>
     <string name="you">Você</string>
     <string name="accept">Aceitar</string>
     <string name="cancel">Cancelar</string>
@@ -114,7 +114,6 @@
     <string name="new_channel_rcvd">Novo Link Recebido do Canal</string>
     <string name="report_bug">Reportar Bug</string>
     <string name="report_a_bug">Reportar a bug</string>
-    <string name="report_bug_text">Tem certeza de que deseja reportar um bug? Após o relatório, comunique também em https://github.com/orgs/meshtastic/discussions para que possamos comparar o relatório com o que encontrou.</string>
     <string name="report">Reportar</string>
     <string name="pairing_completed">Emparelhamento concluído, a iniciar serviço</string>
     <string name="pairing_failed_try_again">Emparelhamento falhou, por favor escolha novamente</string>

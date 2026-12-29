@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Filter</string>
@@ -165,7 +166,6 @@
     <string name="qr_code">QR-kod</string>
     <string name="unknown_username">Okänt användarnamn</string>
     <string name="send">Skicka</string>
-    <string name="warning_not_paired">Du har ännu inte parat en Meshtastic-kompatibel radio med den här telefonen. Koppla ihop en enhet och ange ditt användarnamn.\n\nDetta öppna källkodsprogram (open source) är under utveckling, om du hittar problem, vänligen publicera det på vårt forum: https://github.com/orgs/meshtastic/discussions\n\nFör mer information se vår webbsida - www.meshtastic.org.</string>
     <string name="you">Du</string>
     <string name="analytics_okay">Tillåt analys och kraschrapportering.</string>
     <string name="accept">Acceptera</string>
@@ -173,10 +173,9 @@
     <string name="discard_changes">Släng</string>
     <string name="save_changes">Spara</string>
     <string name="new_channel_rcvd">Ny kanal-länk mottagen</string>
-    <string name="permission_missing">Meshtastic behöver platsbehörigheter aktiverade på telefonen för att hitta nya enheter via Bluetooth. Du kan inaktivera när den inte används.</string>
+    <string name="permission_missing">GroupTrack Off Grid behöver platsbehörigheter aktiverade på telefonen för att hitta nya enheter via Bluetooth. Du kan inaktivera när den inte används.</string>
     <string name="report_bug">Rapportera bugg</string>
     <string name="report_a_bug">Rapportera bugg</string>
-    <string name="report_bug_text">Är du säker på att du vill rapportera en bugg? Efter rapportering, vänligen posta i https://github.com/orgs/meshtastic/discussions så att vi kan matcha rapporten med buggen du hittat.</string>
     <string name="report">Rapportera</string>
     <string name="pairing_completed">Parkoppling slutförd, startar tjänst</string>
     <string name="pairing_failed_try_again">Parkoppling misslyckades, försök igen</string>
@@ -303,7 +302,7 @@
     <string name="bluetooth_disabled">Bluetooth är inaktiverat. Aktivera den i inställningarna för enheten.</string>
     <string name="open_settings">Öppna inställningar</string>
     <string name="firmware_version">Fast programversion: %1$s</string>
-    <string name="permission_missing_31">Meshtastic behöver \"Närliggande enheter\"-behörigheter aktiverade för att hitta och ansluta till enheter via Bluetooth. Du kan inaktivera när den inte används.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid behöver \"Närliggande enheter\"-behörigheter aktiverade för att hitta och ansluta till enheter via Bluetooth. Du kan inaktivera när den inte används.</string>
     <string name="direct_message">Direktmeddelande</string>
     <string name="nodedb_reset">Nollställ NodeDB</string>
     <string name="delivery_confirmed">Sändning bekräftad</string>
@@ -782,7 +781,7 @@
     <string name="no_network_devices">Inga nätverksenheter hittades.</string>
     <string name="no_usb_devices">Inga USB-seriella enheter hittades.</string>
     <string name="scroll_to_bottom">Gå till slutet</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Säkerhetsstatus</string>
     <string name="security_icon_secure">Säker</string>
     <string name="security_icon_badge_warning_description">Varningsemblem</string>
@@ -836,7 +835,7 @@
     <string name="installed_firmware_version">Installerad version</string>
     <string name="latest_stable_firmware">Senaste stabila</string>
     <string name="latest_alpha_firmware">Senaste alfa</string>
-    <string name="supported_by_community">Stöds av Meshtastic Community</string>
+    <string name="supported_by_community">Stöds av GroupTrack Off Grid Community</string>
     <string name="firmware_edition">Fast programvaruversion</string>
     <string name="recent_network_devices">Senaste nätverksenheterna</string>
     <string name="discovered_network_devices">Upptäckta nätverksenheter</string>
@@ -858,7 +857,7 @@
     <string name="notifications_for_low_battery_alerts">Aviseringar för låg batterinivå för den anslutna enheten.</string>
     <string name="configure_notification_permissions">Konfigurera aviseringsbehörigheter</string>
     <string name="phone_location">Telefonens plats</string>
-    <string name="phone_location_description">Meshtastic använder telefonens plats för att aktivera ett antal funktioner. Du kan uppdatera dina platsbehörigheter när som helst från inställningar.</string>
+    <string name="phone_location_description">GroupTrack Off Grid använder telefonens plats för att aktivera ett antal funktioner. Du kan uppdatera dina platsbehörigheter när som helst från inställningar.</string>
     <string name="share_location">Dela plats</string>
     <string name="share_location_description">Använd din telefons GPS för position istället för GPS:en på din nod.</string>
     <string name="distance_measurements">Avståndsmätning</string>
@@ -876,7 +875,7 @@
         -behörighet. Vänligen aktivera detta i aviseringsinställningarna.
     </string>
     <string name="configure_critical_alerts">Konfigurera kritiska larm</string>
-    <string name="notification_permissions_description">Meshtastic använder aviseringar för att hålla dig uppdaterad om nya meddelanden och andra viktiga händelser. Du kan uppdatera dina aviseringsbehörigheter när som helst från inställningar.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid använder aviseringar för att hålla dig uppdaterad om nya meddelanden och andra viktiga händelser. Du kan uppdatera dina aviseringsbehörigheter när som helst från inställningar.</string>
     <string name="next">Nästa</string>
     <string name="grant_permissions">Ge behörigheter</string>
     <string name="nodes_queued_for_deletion">%1$d noder köade för radering:</string>

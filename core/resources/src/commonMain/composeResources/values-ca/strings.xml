@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Filtre</string>
@@ -77,7 +78,6 @@
     <string name="qr_code">Codi QR</string>
     <string name="unknown_username">Nom d'usuari desconegut</string>
     <string name="send">Enviar</string>
-    <string name="warning_not_paired">Encara no has emparellat una ràdio compatible amb Meshtastic amb aquest telèfon. Si us plau emparella un dispositiu i configura el teu nom d'usuari. \n\nAquesta aplicació de codi obert està en desenvolupament. Si hi trobes problemes publica-ho en el nostre fòrum https://github.com/orgs/meshtastic/discussions\n\nPer a més informació visita la nostra pàgina web - www.meshtastic.org.</string>
     <string name="you">Tu</string>
     <string name="accept">Acceptar</string>
     <string name="cancel">Cancel·lar</string>
@@ -85,7 +85,6 @@
     <string name="new_channel_rcvd">Nova URL de canal rebuda</string>
     <string name="report_bug">Informar d'error</string>
     <string name="report_a_bug">Informar d'un error</string>
-    <string name="report_bug_text">Estàs segur que vols informar d'un error? Després d'informar-ne, si us plau publica en https://github.com/orgs/meshtastic/discussions de tal manera que puguem emparellar l'informe amb allò que has trobat.</string>
     <string name="report">Informe</string>
     <string name="pairing_completed">Emparellament completat, iniciar servei</string>
     <string name="pairing_failed_try_again">Emparellament fallit, si us plau selecciona un altre cop</string>
@@ -192,7 +191,7 @@
     <string name="region_frequency_plan">Regió</string>
     <string name="timeout">Temps esgotat</string>
     <string name="distance">Distància</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <!-- INSECURE_NO_PRECISE State (Yellow Open Lock) -->
     <!-- INSECURE_PRECISE_ONLY State (Red Open Lock) -->
     <!-- INSECURE_PRECISE_MQTT_WARNING State (Red Open Lock with Warning Badge) -->

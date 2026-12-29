@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Filter</string>
     <string name="desc_node_filter_clear">tøm nodefilter</string>
@@ -74,7 +75,6 @@
     <string name="qr_code">QR kode</string>
     <string name="unknown_username">Ukjent Brukernavn</string>
     <string name="send">Send</string>
-    <string name="warning_not_paired">Du har ikke paret en Meshtastic kompatibel radio med denne telefonen. Vennligst parr en enhet, og sett ditt brukernavn.\n\nDenne åpen kildekode applikasjonen er i alfa-testing, Hvis du finner problemer, vennligst post på vårt forum: https://github.com/orgs/meshtastic/discussions\n\nFor mer informasjon, se vår nettside - www.meshtastic.org.</string>
     <string name="you">Deg</string>
     <string name="accept">Godta</string>
     <string name="cancel">Avbryt</string>
@@ -82,7 +82,6 @@
     <string name="new_channel_rcvd">Ny kanal URL mottatt</string>
     <string name="report_bug">Rapporter Feil</string>
     <string name="report_a_bug">Rapporter en feil</string>
-    <string name="report_bug_text">Er du sikker på at du vil rapportere en feil? Etter rapportering, vennligst posti https://github.com/orgs/meshtastic/discussions så vi kan matche rapporten med hva du fant.</string>
     <string name="report">Rapport</string>
     <string name="pairing_completed">Paring fullført, starter tjeneste</string>
     <string name="pairing_failed_try_again">Paring feilet, vennligst velg igjen</string>

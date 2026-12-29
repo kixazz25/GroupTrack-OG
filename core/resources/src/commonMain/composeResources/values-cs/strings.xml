@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Filtr</string>
@@ -128,7 +129,6 @@
     <string name="qr_code">QR kód</string>
     <string name="unknown_username">Neznámé uživatelské jméno</string>
     <string name="send">Odeslat</string>
-    <string name="warning_not_paired">Ještě jste s tímto telefonem nespárovali rádio kompatibilní s Meshtastic. Spárujte prosím zařízení a nastavte své uživatelské jméno.\n\nTato open-source aplikace je ve vývoji, pokud narazíte na problémy, napište na naše fórum: https://github.com/orgs/meshtastic/discussions\n\nDalší informace naleznete na naší webové stránce - www. meshtastic.org.</string>
     <string name="you">Vy</string>
     <string name="analytics_okay">Povolit analýzu a hlášení pádů.</string>
     <string name="accept">Přijmout</string>
@@ -136,10 +136,9 @@
     <string name="discard_changes">Zrušit</string>
     <string name="save_changes">Uložit</string>
     <string name="new_channel_rcvd">Nová URL kanálu přijata</string>
-    <string name="permission_missing">Meshtastic potřebuje přístup k poloze pro vyhledávání zařízení přes Bluetooth. Povolení můžete kdykoli vypnout.</string>
+    <string name="permission_missing">GroupTrack Off Grid potřebuje přístup k poloze pro vyhledávání zařízení přes Bluetooth. Povolení můžete kdykoli vypnout.</string>
     <string name="report_bug">Nahlášení chyby</string>
     <string name="report_a_bug">Nahlásit chybu</string>
-    <string name="report_bug_text">Jste si jistý, že chcete nahlásit chybu? Po odeslání prosím přidejte zprávu do https://github.com/orgs/meshtastic/discussions abychom mohli přiřadit Vaši nahlášenou chybu k příspěvku.</string>
     <string name="report">Odeslat chybové hlášení</string>
     <string name="pairing_completed">Párování bylo úspěšné, spouštím službu</string>
     <string name="pairing_failed_try_again">Párování selhalo, prosím zkuste to znovu</string>
@@ -249,7 +248,7 @@
     <string name="bluetooth_disabled">Bluetooth je zakázáno. Prosím povolte jej v nastavení zařízení.</string>
     <string name="open_settings">Otevřít nastavení</string>
     <string name="firmware_version">Verze firmware: %1$s</string>
-    <string name="permission_missing_31">Meshtastic potřebuje mít povoleno oprávnění ‚Blízká zařízení‘, aby mohl vyhledávat a připojovat zařízení přes Bluetooth. Když jej nepoužíváte, můžete jej vypnout.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid potřebuje mít povoleno oprávnění ‚Blízká zařízení‘, aby mohl vyhledávat a připojovat zařízení přes Bluetooth. Když jej nepoužíváte, můžete jej vypnout.</string>
     <string name="direct_message">Přímá zpráva</string>
     <string name="nodedb_reset">Reset NodeDB</string>
     <string name="delivery_confirmed">Doručeno</string>
@@ -713,7 +712,7 @@
     <string name="disconnect">Odpojit</string>
     <string name="no_network_devices">Nebyla nalezena žádná síťová zařízení.</string>
     <string name="no_usb_devices">Nebyla nalezena žádná sériová zařízení USB.</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Stav zabezpečení</string>
     <string name="security_icon_secure">Bezpečný</string>
     <string name="unknown_channel">Neznámý kanál</string>
@@ -758,7 +757,7 @@
     <string name="installed_firmware_version">Aktuálně instalováno</string>
     <string name="latest_stable_firmware">Poslední stabilní</string>
     <string name="latest_alpha_firmware">Poslední alfa</string>
-    <string name="supported_by_community">Podporováno komunitou Meshtastic</string>
+    <string name="supported_by_community">Podporováno komunitou GroupTrack Off Grid</string>
     <string name="firmware_edition">Firmware edice</string>
     <string name="recent_network_devices">Nedávná síťová zařízení</string>
     <string name="discovered_network_devices">Nalezená síťová zařízení</string>
@@ -780,7 +779,7 @@
     <string name="critical_alerts_description">Pakety označené jako kritické budou ignorovat přepínač ztlumení i nastavení režimu Nerušit v oznamovacím centru systému.</string>
     <string name="configure_notification_permissions">Nastavit oprávnění oznámení</string>
     <string name="phone_location">Poloha telefonu</string>
-    <string name="phone_location_description">Meshtastic využívá polohu telefonu pro některé funkce. Oprávnění k poloze si můžete kdykoli upravit v nastavení.</string>
+    <string name="phone_location_description">GroupTrack Off Grid využívá polohu telefonu pro některé funkce. Oprávnění k poloze si můžete kdykoli upravit v nastavení.</string>
     <string name="share_location">Sdílet polohu</string>
     <string name="share_location_description">Použijte GPS telefonu k odesílání polohy do svého uzlu namísto použití hardwarového GPS přímo na uzlu.</string>
     <string name="distance_measurements">Měření vzdálenosti</string>
@@ -795,7 +794,7 @@
     <string name="critical_alerts">Kritická upozornění</string>
     <string name="critical_alerts_dnd_request_text">Chcete-li dostávat kritická upozornění (např. SOS) i v režimu Nerušit, povolte speciální oprávnění v nastavení oznámení.</string>
     <string name="configure_critical_alerts">Nastavit kritická upozornění</string>
-    <string name="notification_permissions_description">Meshtastic vás pomocí oznámení upozorní na nové zprávy a důležité události. Nastavení oznámení si můžete kdykoli upravit.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid vás pomocí oznámení upozorní na nové zprávy a důležité události. Nastavení oznámení si můžete kdykoli upravit.</string>
     <string name="next">Další</string>
     <string name="grant_permissions">Povolit oprávnění</string>
     <string name="nodes_queued_for_deletion">%1$d uzlů zařazeno k odstranění:</string>

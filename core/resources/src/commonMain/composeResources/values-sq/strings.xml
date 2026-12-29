@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Filtrimi</string>
     <string name="desc_node_filter_clear">pastro filtrin e nyjës</string>
@@ -69,7 +70,6 @@
     <string name="qr_code">Kodi QR</string>
     <string name="unknown_username">Emri i përdoruesit është i panjohur</string>
     <string name="send">Dërgo</string>
-    <string name="warning_not_paired">Ju ende nuk keni lidhur një paisje radio Meshtastic me këtë telefon. Ju lutem lidhni një paisje radio dhe vendosni emrin e përdoruesit.\n\nKy aplikacion është software i lire \"open-source\" dhe në variantin Alpha për testim. Nëse hasni probleme, ju lutem shkruani në çatin e faqes tonë të internetit: https://github.com/orgs/meshtastic/discussions\n\nPër më shumë informacione vizitoni faqen tonë në internet - www.meshtastic.org.</string>
     <string name="you">Ju</string>
     <string name="accept">Prano</string>
     <string name="cancel">Anullo</string>
@@ -77,7 +77,6 @@
     <string name="new_channel_rcvd">Ju keni një kanal radio të ri URL</string>
     <string name="report_bug">Raporto Bug</string>
     <string name="report_a_bug">Raporto një bug</string>
-    <string name="report_bug_text">Jeni të sigurtë që dëshironi të raportoni një bug? Pas raportimit, ju lutem postoni në https://github.com/orgs/meshtastic/discussions që të mund të lidhim raportin me atë që keni gjetur.</string>
     <string name="report">Raporto</string>
     <string name="pairing_completed">Lidhja u përfundua, duke nisur shërbimin</string>
     <string name="pairing_failed_try_again">Lidhja dështoi, ju lutem zgjidhni përsëri</string>

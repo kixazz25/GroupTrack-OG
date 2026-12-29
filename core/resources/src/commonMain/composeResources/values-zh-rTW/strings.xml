@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">過濾器</string>
@@ -167,7 +168,6 @@
     <string name="qr_code">QRCODE</string>
     <string name="unknown_username">未知的使用者名稱</string>
     <string name="send">傳送</string>
-    <string name="warning_not_paired">您尚未將手機與 Meshtastic 相容的裝置配對。請先配對裝置並設置您的使用者名稱。\n\n此開源應用程式仍在開發中，如有問題，請在我們的論壇 https://github.com/orgs/meshtastic/discussions 上面發文詢問。\n\n 也可參閱我們的網頁 - www.meshtastic.org。</string>
     <string name="you">你</string>
     <string name="analytics_okay">允許傳送分析及崩潰報告。</string>
     <string name="accept">接受</string>
@@ -175,10 +175,9 @@
     <string name="discard_changes">放棄變更</string>
     <string name="save_changes">儲存</string>
     <string name="new_channel_rcvd">收到新的頻道 URL</string>
-    <string name="permission_missing">Meshtastic需要啟用定位及藍芽才能尋找新裝置，可以選擇在不使用時停用。</string>
+    <string name="permission_missing">GroupTrack Off Grid需要啟用定位及藍芽才能尋找新裝置，可以選擇在不使用時停用。</string>
     <string name="report_bug">回報BUG</string>
     <string name="report_a_bug">回報問題</string>
-    <string name="report_bug_text">您確定要報告錯誤嗎？報告後，請在 https://github.com/orgs/meshtastic/discussions 上貼文，以便我們可以將報告與您發現的問題比對。</string>
     <string name="report">報告</string>
     <string name="pairing_completed">配對完成，開始服務</string>
     <string name="pairing_failed_try_again">配對失敗，請重新選擇</string>
@@ -304,7 +303,7 @@
     <string name="bluetooth_disabled">藍芽已關閉，請至手機設定內開啟藍芽功能。</string>
     <string name="open_settings">開啟設定</string>
     <string name="firmware_version">韌體版本：%1$s</string>
-    <string name="permission_missing_31">Meshtastic 應用程式需要啟用「鄰近裝置」權限，才能透過藍牙尋找並連接到裝置，可以選擇在不使用時停用。</string>
+    <string name="permission_missing_31">GroupTrack Off Grid 應用程式需要啟用「鄰近裝置」權限，才能透過藍牙尋找並連接到裝置，可以選擇在不使用時停用。</string>
     <string name="direct_message">直通訊息</string>
     <string name="nodedb_reset">重設節點資料庫</string>
     <string name="delivery_confirmed">已確認送達</string>
@@ -821,7 +820,7 @@
     <string name="no_network_devices">找不到網路裝置。</string>
     <string name="no_usb_devices">找不到 USB 序列裝置。</string>
     <string name="scroll_to_bottom">移至最底部</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">安全性狀態</string>
     <string name="security_icon_secure">安全性</string>
     <string name="security_icon_badge_warning_description">警告標誌</string>
@@ -877,7 +876,7 @@
     <string name="installed_firmware_version">目前已安裝</string>
     <string name="latest_stable_firmware">最新穩定版韌體</string>
     <string name="latest_alpha_firmware">最新測試版韌體</string>
-    <string name="supported_by_community">由 Meshtastic 社群協作</string>
+    <string name="supported_by_community">由 GroupTrack Off Grid 社群協作</string>
     <string name="firmware_edition">韌體版本</string>
     <string name="recent_network_devices">最近的網路裝置</string>
     <string name="discovered_network_devices">發現的網路裝置</string>
@@ -900,7 +899,7 @@
     <string name="critical_alerts_description">標記為關鍵的封包在傳送時，將忽略訊息開關及作業系統通知中心的勿擾模式設定。</string>
     <string name="configure_notification_permissions">設定通知權限</string>
     <string name="phone_location">手機定位</string>
-    <string name="phone_location_description">Meshtastic 會使用您手機的定位資訊來啟用多項功能。您隨時可以在設定中修改定位權限。</string>
+    <string name="phone_location_description">GroupTrack Off Grid 會使用您手機的定位資訊來啟用多項功能。您隨時可以在設定中修改定位權限。</string>
     <string name="share_location">分享位置</string>
     <string name="share_location_description">使用您手機的 GPS 來向節點發送位置，而不是使用節點上的 GPS 模組。</string>
     <string name="distance_measurements">距離量測</string>
@@ -918,7 +917,7 @@
         特殊權限。請在通知設定中啟用此功能。
     </string>
     <string name="configure_critical_alerts">設定緊急警示</string>
-    <string name="notification_permissions_description">Meshtastic 使用通知功能讓您隨時了解新訊息和其他重要事件。您可以隨時在設定中更新通知權限。</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid 使用通知功能讓您隨時了解新訊息和其他重要事件。您可以隨時在設定中更新通知權限。</string>
     <string name="next">繼續</string>
     <string name="grant_permissions">授予權限</string>
     <string name="nodes_queued_for_deletion">%1$d 個節點已排定移除：</string>

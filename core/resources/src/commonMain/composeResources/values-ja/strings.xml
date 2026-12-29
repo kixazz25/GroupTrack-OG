@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">絞り込み</string>
@@ -138,7 +139,6 @@
     <string name="qr_code">QRコード</string>
     <string name="unknown_username">ユーザー名不明</string>
     <string name="send">送信</string>
-    <string name="warning_not_paired">このスマートフォンはMeshtasticデバイスとペアリングされていません。デバイスとペアリングしてユーザー名を設定してください。\n\nこのオープンソースアプリケーションはアルファテスト中です。問題を発見した場合はBBSに書き込んでください。 https://github.com/orgs/meshtastic/discussions\n\n詳しくはWEBページをご覧ください。 www.meshtastic.org</string>
     <string name="you">あなた</string>
     <string name="analytics_okay">分析とクラッシュレポートを許可する。</string>
     <string name="accept">同意</string>
@@ -146,10 +146,9 @@
     <string name="discard_changes">破棄</string>
     <string name="save_changes">保存</string>
     <string name="new_channel_rcvd">新しいチャンネルURLを受信しました</string>
-    <string name="permission_missing">Meshtasticは、新規デバイスをBluetooth経由で検出するために位置情報の許可を有効にする必要があります。非使用時は無効にすることができます。</string>
+    <string name="permission_missing">GroupTrack Off Gridは、新規デバイスをBluetooth経由で検出するために位置情報の許可を有効にする必要があります。非使用時は無効にすることができます。</string>
     <string name="report_bug">バグを報告</string>
     <string name="report_a_bug">バグを報告</string>
-    <string name="report_bug_text">不具合報告として診断情報を送信しますか？送信した場合は https://github.com/orgs/meshtastic/discussions に検証できる報告を書き込んでください。</string>
     <string name="report">報告</string>
     <string name="pairing_completed">ペアリングが完了しました。サービスを開始します。</string>
     <string name="pairing_failed_try_again">ペアに設定できませんでした。もう一度選択してください。</string>
@@ -617,7 +616,7 @@
     <string name="should_update_firmware">ファームウェアの更新を推奨します。</string>
     <string name="should_update">最新の修正や機能をご利用いただくために、お使いのノードのファームウェアをアップデートしてください。\n\n最新の安定ファームウェアバージョン: %1$s</string>
     <string name="disconnect">切断</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <!-- INSECURE_NO_PRECISE State (Yellow Open Lock) -->
     <!-- INSECURE_PRECISE_ONLY State (Red Open Lock) -->
     <!-- INSECURE_PRECISE_MQTT_WARNING State (Red Open Lock with Warning Badge) -->

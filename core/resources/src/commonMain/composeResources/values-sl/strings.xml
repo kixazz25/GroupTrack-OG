@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Filter</string>
     <string name="desc_node_filter_clear">Počisti filtre vozlišča</string>
@@ -74,7 +75,6 @@
     <string name="qr_code">QR koda</string>
     <string name="unknown_username">Neznano uporabniško ime</string>
     <string name="send">Pošlji</string>
-    <string name="warning_not_paired">S tem telefonom še niste seznanili združljivega Meshtastic radia. Prosimo povežite napravo in nastavite svoje uporabniško ime. \n\nTa odprtokodna aplikacija je v alfa testiranju, če imate težave, objavite na našem spletnem klepetu.\n\nZa več informacij glejte našo spletno stran - www.meshtastic.org.</string>
     <string name="you">Jaz</string>
     <string name="accept">Sprejmi</string>
     <string name="cancel">Prekliči/zavrzi</string>
@@ -82,7 +82,6 @@
     <string name="new_channel_rcvd">Prejet je bil novi URL kanala</string>
     <string name="report_bug">Prijavi napako</string>
     <string name="report_a_bug">Prijavite napako</string>
-    <string name="report_bug_text">Ali ste prepričani, da želite prijaviti napako? Po poročanju objavite v https://github.com/orgs/meshtastic/discussions, da bomo lahko primerjali poročilo s tistim, kar ste našli.</string>
     <string name="report">Poročilo</string>
     <string name="pairing_completed">Seznanjanje zaključeno, zagon storitve</string>
     <string name="pairing_failed_try_again">Seznanjanje ni uspelo. Prosimo, izberite znova</string>

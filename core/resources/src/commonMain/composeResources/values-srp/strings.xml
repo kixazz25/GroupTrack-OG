@@ -16,6 +16,7 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="node_filter_placeholder">Филтер</string>
     <string name="desc_node_filter_clear">очисти филтер чворова</string>
@@ -123,7 +124,6 @@
     <string name="qr_code">QR код</string>
     <string name="unknown_username">Непознато корисничко име</string>
     <string name="send">Пошаљи</string>
-    <string name="warning_not_paired">Још нисте упарили Мештастик компатибилан радио са овим телефоном. Молимо вас да упарите уређај и поставите своје корисничко име.\n\nОва апликација отвореног кода је у развоју, ако нађете проблеме, молимо вас да их објавите на нашем форуму: https://github.com/orgs/meshtastic/discussions\n\nЗа више информација посетите нашу веб страницу - www.meshtastic.org.</string>
     <string name="you">Ти</string>
     <string name="accept">Прихвати</string>
     <string name="cancel">Откажи</string>
@@ -131,7 +131,6 @@
     <string name="new_channel_rcvd">Примљен нови линк канала</string>
     <string name="report_bug">Пријави грешку</string>
     <string name="report_a_bug">Пријави грешку</string>
-    <string name="report_bug_text">Да ли сте сигурни да желите да пријавите грешку? Након пријаве, молимо вас да објавите на https://github.com/orgs/meshtastic/discussions како бисмо могли да упаримо извештај са оним што сте нашли.</string>
     <string name="report">Извештај</string>
     <string name="pairing_completed">Упаривање завршено, покрећем сервис</string>
     <string name="pairing_failed_try_again">Упаривање неуспешно, молимо изабери поново</string>

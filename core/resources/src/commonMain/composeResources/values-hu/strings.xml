@@ -16,7 +16,8 @@
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC7-2026-12-29: Meshtastic app-identity text -> GroupTrack Off Grid; link strings removed (English fallback) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fallback_node_name">Meshtastic</string>
     <string name="node_filter_placeholder">Filter</string>
@@ -155,7 +156,6 @@
     <string name="qr_code">QR kód</string>
     <string name="unknown_username">Ismeretlen felhasználónév</string>
     <string name="send">Küldeni</string>
-    <string name="warning_not_paired">Még nem párosított egyetlen Meshtastic rádiót sem ehhez a telefonhoz. Kérem pároztasson egyet és állítsa be a felhasználónevet.\n\nEz a szabad forráskódú alkalmazás fejlesztés alatt áll, ha hibát talál kérem írjon a projekt fórumába: https://github.com/orgs/meshtastic/discussions\n\nBővebb információért látogasson el a projekt weboldalára - www.meshtastic.org.</string>
     <string name="you">Te</string>
     <string name="analytics_okay">Analitika és hibajelentések engedélyezése.</string>
     <string name="accept">Elfogadni</string>
@@ -163,10 +163,9 @@
     <string name="discard_changes">Elvetés</string>
     <string name="save_changes">Mentés</string>
     <string name="new_channel_rcvd">Új csatorna URL érkezett</string>
-    <string name="permission_missing">A Meshtastic helyhozzáférést igényel az új eszközök Bluetooth-os kereséséhez. Használaton kívül kikapcsolható.</string>
+    <string name="permission_missing">A GroupTrack Off Grid helyhozzáférést igényel az új eszközök Bluetooth-os kereséséhez. Használaton kívül kikapcsolható.</string>
     <string name="report_bug">Hiba jelentése</string>
     <string name="report_a_bug">Hiba jelentése</string>
-    <string name="report_bug_text">Biztosan jelenteni akarja a hibát? Bejelentés után kérem írjon a https://github.com/orgs/meshtastic/discussions fórumba, hogy így össze tudjuk hangolni a jelentést azzal, amit talált.</string>
     <string name="report">Jelentés</string>
     <string name="pairing_completed">Pároztatás befejeződött, a szolgáltatás indítása</string>
     <string name="pairing_failed_try_again">Pároztatás sikertelen, kérem próbálja meg újra.</string>
@@ -288,7 +287,7 @@
     <string name="bluetooth_disabled">A Bluetooth ki van kapcsolva. Engedélyezd az eszköz beállításaiban.</string>
     <string name="open_settings">Beállítások megnyitása</string>
     <string name="firmware_version">Firmware-verzió: %1$s</string>
-    <string name="permission_missing_31">A Meshtastic-nek engedélyezni kell a „Közeli eszközök” hozzáférést, hogy Bluetooth-on keresztül eszközöket találjon és csatlakozzon. Használaton kívül kikapcsolható.</string>
+    <string name="permission_missing_31">A GroupTrack Off Grid-nek engedélyezni kell a „Közeli eszközök” hozzáférést, hogy Bluetooth-on keresztül eszközöket találjon és csatlakozzon. Használaton kívül kikapcsolható.</string>
     <string name="direct_message">Közvetlen üzenet</string>
     <string name="nodedb_reset">NodeDB törlése</string>
     <string name="delivery_confirmed">Kézbesítés sikeres</string>
@@ -774,7 +773,7 @@
     <string name="no_network_devices">Nem található hálózati eszköz.</string>
     <string name="no_usb_devices">Nem találhatók USB-soros eszközök.</string>
     <string name="scroll_to_bottom">Görgetés az aljára</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Biztonsági állapot</string>
     <string name="security_icon_secure">Biztonságos</string>
     <string name="security_icon_badge_warning_description">Figyelmeztető jelvény</string>
@@ -826,7 +825,7 @@
     <string name="installed_firmware_version">Jelenleg telepítve</string>
     <string name="latest_stable_firmware">Legújabb stabil</string>
     <string name="latest_alpha_firmware">Legújabb alpha</string>
-    <string name="supported_by_community">Meshtastic közösség által támogatott</string>
+    <string name="supported_by_community">GroupTrack Off Grid közösség által támogatott</string>
     <string name="firmware_edition">Firmware kiadás</string>
     <string name="recent_network_devices">Legutóbbi hálózati eszközök</string>
     <string name="discovered_network_devices">Felfedezett hálózati eszközök</string>
@@ -847,7 +846,7 @@
     <string name="notifications_for_low_battery_alerts">Értesítések az alacsony akkumulátorszintű riasztásokról a csatlakoztatott eszköznél.</string>
     <string name="configure_notification_permissions">Értesítési engedélyek beállítása</string>
     <string name="phone_location">Telefon helyzete</string>
-    <string name="phone_location_description">A Meshtastic a telefonod helyzetét használja több funkció engedélyezéséhez. A helyhozzáférést bármikor módosíthatod a beállításokban.</string>
+    <string name="phone_location_description">A GroupTrack Off Grid a telefonod helyzetét használja több funkció engedélyezéséhez. A helyhozzáférést bármikor módosíthatod a beállításokban.</string>
     <string name="share_location">Helyzet megosztása</string>
     <string name="share_location_description">Használd a telefon GPS-ét a helyzet elküldéséhez a csomópontra, ahelyett, hogy a csomópont hardveres GPS-ét használnád.</string>
     <string name="distance_measurements">Távolságmérés</string>
@@ -862,7 +861,7 @@
     <string name="critical_alerts">Kritikus riasztások</string>
     <string name="critical_alerts_dnd_request_text">A kritikus riasztások – például SOS üzenetek – fogadása érdekében, még „Ne zavarj” módban is, külön engedélyt kell adni. Engedélyezd ezt az értesítési beállításoknál.    </string>
     <string name="configure_critical_alerts">Kritikus riasztások beállítása</string>
-    <string name="notification_permissions_description">A Meshtastic értesítésekkel tájékoztat az új üzenetekről és más fontos eseményekről. Az értesítési engedélyeket bármikor módosíthatod a beállításokban.</string>
+    <string name="notification_permissions_description">A GroupTrack Off Grid értesítésekkel tájékoztat az új üzenetekről és más fontos eseményekről. Az értesítési engedélyeket bármikor módosíthatod a beállításokban.</string>
     <string name="next">Tovább</string>
     <string name="grant_permissions">Engedély megadása</string>
     <string name="nodes_queued_for_deletion">%1$d csomópont vár törlésre:</string>
