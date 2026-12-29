@@ -16965,42 +16965,46 @@ SHARED:filter/TrailFilterState.kt:98:            val p = path()
 SHARED:filter/TrailFilterState.kt:99:            val size = fs.metadataOrNull(p)?.size ?: -1L
 SHARED:filter/TrailFilterState.kt:101:                val o = Json.parseToJsonElement(fs.read(p) { readUtf8() }).jsonObject
 SHARED:filter/TrailFilterState.kt:102:                val v = o.int("version", 0)
-SHARED:filter/TrailFilterState.kt:127:    private fun reset() {
-SHARED:filter/TrailFilterState.kt:134:    fun where(): String = cachedWhere
-SHARED:filter/TrailFilterState.kt:138:    fun whereOrEmpty(): String = cachedWhere ?: ""
-SHARED:filter/TrailFilterState.kt:142:    private fun regenerate() { cachedWhere = whereFor(land, restricted, use, off) }
-SHARED:filter/TrailFilterState.kt:146:    fun whereFor(land: String, restricted: Boolean, use: String, off: Set<String>): String {
-SHARED:filter/TrailFilterState.kt:147:        val sb = StringBuilder()
-SHARED:filter/TrailFilterState.kt:149:        val lands = ArrayList<String>()
-SHARED:filter/TrailFilterState.kt:156:        val cats = off.filter { it != ROW_UNOFFICIAL }
-SHARED:filter/TrailFilterState.kt:166:    fun setLand(v: String) { land = v.uppercase(); regenerate(); save() }
-SHARED:filter/TrailFilterState.kt:168:    fun setRestricted(v: Boolean) { restricted = v; regenerate(); save() }
-SHARED:filter/TrailFilterState.kt:170:    fun setAreaPublic(v: Boolean) { areaPublic = v; save() }
-SHARED:filter/TrailFilterState.kt:171:    fun setAreaRestricted(v: Boolean) { areaRestricted = v; save() }
-SHARED:filter/TrailFilterState.kt:172:    fun setUse(v: String) { use = v.uppercase(); regenerate(); save() }
-SHARED:filter/TrailFilterState.kt:175:    fun forRouteBuild() {
-SHARED:filter/TrailFilterState.kt:180:    fun toggleCategory(name: String) { if (!off.remove(name)) off.add(name); regenerate(); save() }
-SHARED:filter/TrailFilterState.kt:183:    fun setGroup(names: List<String>, on: Boolean) { if (on) off.removeAll(names.toSet()) else off.addAll(names); regenerate(); save() }
-SHARED:filter/TrailFilterState.kt:185:    fun setStyle(name: String, colour: String, dash: String?, weight: Int) { style[name] = Triple(colour, dash, weight); save() }
-SHARED:filter/TrailFilterState.kt:187:    fun isOn(name: String): Boolean = !off.contains(name)
-SHARED:filter/TrailFilterState.kt:191:    fun mergeShippedCategories(readDefaults: () -> String): List<String> = try {
-SHARED:filter/TrailFilterState.kt:192:        val shipped = Json.parseToJsonElement(readDefaults()).jsonObject["style"] as? JsonObject
-SHARED:filter/TrailFilterState.kt:195:            val added = ArrayList<String>()
-SHARED:filter/TrailFilterState.kt:207:    private val pretty = Json { prettyPrint = true; prettyPrintIndent = "  " }
-SHARED:filter/TrailFilterState.kt:209:    fun save() {
-SHARED:filter/TrailFilterState.kt:211:            val o = buildJsonObject {
-SHARED:filter/TrailFilterState.kt:220:            val text = pretty.encodeToString(JsonObject.serializer(), o)
-SHARED:filter/TrailFilterState.kt:221:            val p = path()
-SHARED:filter/TrailFilterState.kt:223:            val tmp = (p.toString() + ".tmp").toPath()
-SHARED:filter/TrailFilterState.kt:232:    fun styleJson(): String = styleObject().toString()
-SHARED:filter/TrailFilterState.kt:234:    private fun styleObject() = JsonObject(style.mapValues { (_, v) ->
-SHARED:filter/TrailFilterState.kt:238:    private fun parseStyle(s: JsonObject?): MutableMap<String, Triple<String, String?, Int>> {
-SHARED:filter/TrailFilterState.kt:239:        val out = HashMap<String, Triple<String, String?, Int>>()
-SHARED:filter/TrailFilterState.kt:242:            val e = el as? JsonObject ?: continue
-SHARED:filter/TrailFilterState.kt:243:            val d = e["d"]
-SHARED:filter/TrailFilterState.kt:250:    private fun JsonObject.str(k: String, def: String) = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content ?: def
-SHARED:filter/TrailFilterState.kt:251:    private fun JsonObject.bool(k: String, def: Boolean) = (this[k] as? JsonPrimitive)?.let { it.booleanOrNull ?: it.contentOrNull?.toBooleanStrictOrNull() } ?: def
-SHARED:filter/TrailFilterState.kt:252:    private fun JsonObject.int(k: String, def: Int) = (this[k] as? JsonPrimitive)?.let { it.intOrNull ?: it.doubleOrNull?.toInt() } ?: def
+SHARED:filter/TrailFilterState.kt:115:                    val u0 = use; use = derivedUse()
+SHARED:filter/TrailFilterState.kt:130:    private fun reset() {
+SHARED:filter/TrailFilterState.kt:137:    fun where(): String = cachedWhere
+SHARED:filter/TrailFilterState.kt:141:    fun whereOrEmpty(): String = cachedWhere ?: ""
+SHARED:filter/TrailFilterState.kt:145:    private fun regenerate() { cachedWhere = whereFor(land, restricted, use, off) }
+SHARED:filter/TrailFilterState.kt:149:    fun whereFor(land: String, restricted: Boolean, use: String, off: Set<String>): String {
+SHARED:filter/TrailFilterState.kt:150:        val sb = StringBuilder()
+SHARED:filter/TrailFilterState.kt:152:        val lands = ArrayList<String>()
+SHARED:filter/TrailFilterState.kt:159:        val cats = off.filter { it != ROW_UNOFFICIAL }
+SHARED:filter/TrailFilterState.kt:169:    fun setLand(v: String) { land = v.uppercase(); regenerate(); save() }
+SHARED:filter/TrailFilterState.kt:171:    fun setRestricted(v: Boolean) { restricted = v; regenerate(); save() }
+SHARED:filter/TrailFilterState.kt:173:    fun setAreaPublic(v: Boolean) { areaPublic = v; save() }
+SHARED:filter/TrailFilterState.kt:174:    fun setAreaRestricted(v: Boolean) { areaRestricted = v; save() }
+SHARED:filter/TrailFilterState.kt:178:    fun setUse(v: String) {
+SHARED:filter/TrailFilterState.kt:179:        val m = motorNames(); val n = nonMotorNames()
+SHARED:filter/TrailFilterState.kt:189:    private fun motorNames() = com.geeksville.mesh.convoy.MOTORIZED_ROWS.map { it.name }.filter { it != ROW_UNOFFICIAL }
+SHARED:filter/TrailFilterState.kt:190:    private fun nonMotorNames() = com.geeksville.mesh.convoy.NON_MOTORIZED_ROWS.map { it.name }.filter { it != ROW_UNOFFICIAL }
+SHARED:filter/TrailFilterState.kt:191:    private fun derivedUse(): String {
+SHARED:filter/TrailFilterState.kt:192:        val m = motorNames().any { isOn(it) }; val n = nonMotorNames().any { isOn(it) }
+SHARED:filter/TrailFilterState.kt:197:    fun forRouteBuild() {
+SHARED:filter/TrailFilterState.kt:207:    fun setStyle(name: String, colour: String, dash: String?, weight: Int) { style[name] = Triple(colour, dash, weight); save() }
+SHARED:filter/TrailFilterState.kt:209:    fun isOn(name: String): Boolean = !off.contains(name)
+SHARED:filter/TrailFilterState.kt:213:    fun mergeShippedCategories(readDefaults: () -> String): List<String> = try {
+SHARED:filter/TrailFilterState.kt:214:        val shipped = Json.parseToJsonElement(readDefaults()).jsonObject["style"] as? JsonObject
+SHARED:filter/TrailFilterState.kt:217:            val added = ArrayList<String>()
+SHARED:filter/TrailFilterState.kt:229:    private val pretty = Json { prettyPrint = true; prettyPrintIndent = "  " }
+SHARED:filter/TrailFilterState.kt:231:    fun save() {
+SHARED:filter/TrailFilterState.kt:233:            val o = buildJsonObject {
+SHARED:filter/TrailFilterState.kt:242:            val text = pretty.encodeToString(JsonObject.serializer(), o)
+SHARED:filter/TrailFilterState.kt:243:            val p = path()
+SHARED:filter/TrailFilterState.kt:245:            val tmp = (p.toString() + ".tmp").toPath()
+SHARED:filter/TrailFilterState.kt:254:    fun styleJson(): String = styleObject().toString()
+SHARED:filter/TrailFilterState.kt:256:    private fun styleObject() = JsonObject(style.mapValues { (_, v) ->
+SHARED:filter/TrailFilterState.kt:260:    private fun parseStyle(s: JsonObject?): MutableMap<String, Triple<String, String?, Int>> {
+SHARED:filter/TrailFilterState.kt:261:        val out = HashMap<String, Triple<String, String?, Int>>()
+SHARED:filter/TrailFilterState.kt:264:            val e = el as? JsonObject ?: continue
+SHARED:filter/TrailFilterState.kt:265:            val d = e["d"]
+SHARED:filter/TrailFilterState.kt:272:    private fun JsonObject.str(k: String, def: String) = (this[k] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content ?: def
+SHARED:filter/TrailFilterState.kt:273:    private fun JsonObject.bool(k: String, def: Boolean) = (this[k] as? JsonPrimitive)?.let { it.booleanOrNull ?: it.contentOrNull?.toBooleanStrictOrNull() } ?: def
+SHARED:filter/TrailFilterState.kt:274:    private fun JsonObject.int(k: String, def: Int) = (this[k] as? JsonPrimitive)?.let { it.intOrNull ?: it.doubleOrNull?.toInt() } ?: def
 SHARED:spatial/GtRead.kt:36:class GtRead(private val conn: SQLiteConnection, private val dataConn: SQLiteConnection?) {
 SHARED:spatial/GtRead.kt:37:    private val log = gtLogger("SpatialRead")
 SHARED:spatial/GtRead.kt:40:    private fun <T> stmt(c: SQLiteConnection, sql: String, args: List<Any>, body: (SQLiteStatement) -> T): T {
@@ -17012,161 +17016,162 @@ SHARED:spatial/GtRead.kt:52:    fun searchByName(type: String, term: String, lim
 SHARED:spatial/GtRead.kt:53:        val (table, idCol) = when (type) {
 SHARED:spatial/GtRead.kt:58:        val results = mutableListOf<Map<String, String?>>()
 SHARED:spatial/GtRead.kt:59:        val nameHitIds = HashSet<String>()
-SHARED:spatial/GtRead.kt:64:                val id = r[0]
-SHARED:spatial/GtRead.kt:69:            val edb = dataConn
-SHARED:spatial/GtRead.kt:71:                val singular = type.removeSuffix("s")
-SHARED:spatial/GtRead.kt:72:                val aliasMatches = LinkedHashMap<String, String?>()
-SHARED:spatial/GtRead.kt:75:                    val aid = a[0] ?: continue
-SHARED:spatial/GtRead.kt:81:                    val r = rows(conn, "SELECT name, geom_hash, min_lat, max_lat, min_lon, max_lon FROM $table WHERE $idCol = ? LIMIT 1", listOf(aid), 6).firstOrNull() ?: continue
-SHARED:spatial/GtRead.kt:92:    fun getArtifactDetail(type: String, artifactId: String): LinkedHashMap<String, String?> {
-SHARED:spatial/GtRead.kt:93:        val out = LinkedHashMap<String, String?>()
-SHARED:spatial/GtRead.kt:94:        val (table, idCol) = spatialTableFor(type) ?: return out
-SHARED:spatial/GtRead.kt:97:                val col = st.getColumnName(i)
-SHARED:spatial/GtRead.kt:99:                var v: String? = cellText(st, i)
-SHARED:spatial/GtRead.kt:104:        val (propTable, propIdCol) = propertiesTableFor(type) ?: return out
-SHARED:spatial/GtRead.kt:105:        val edb = dataConn ?: return out
-SHARED:spatial/GtRead.kt:109:                    val col = st.getColumnName(i)
-SHARED:spatial/GtRead.kt:112:                    val v = cellText(st, i) ?: continue
-SHARED:spatial/GtRead.kt:121:    fun getAliasesFor(type: String, artifactId: String): List<Map<String, String?>> {
-SHARED:spatial/GtRead.kt:122:        val edb = dataConn ?: return emptyList()
-SHARED:spatial/GtRead.kt:123:        val t = type.lowercase().removeSuffix("s")
-SHARED:spatial/GtRead.kt:130:    fun queryArtifactList(table: String, south: Double, west: Double, north: Double, east: Double): List<Map<String, String?>> {
-SHARED:spatial/GtRead.kt:131:        val idCol = when (table) { "trails" -> "trail_id"; "tracks" -> "track_id"; "waypoints" -> "waypoint_id"; "routes" -> "route_id"; else -> return emptyList() }
-SHARED:spatial/GtRead.kt:133:            val typeCol = if (table == "waypoints") ", type" else ""
-SHARED:spatial/GtRead.kt:134:            val typeFilter = if (table == "tracks") " AND (type='TRACK' OR type IS NULL)" else ""
-SHARED:spatial/GtRead.kt:141:    fun queryAllTracksForCorridor(): List<Map<String, String?>> = try {
-SHARED:spatial/GtRead.kt:147:    data class Trailhead(val waypointId: String, val name: String, val lat: Double, val lon: Double, val miles: Double)
-SHARED:spatial/GtRead.kt:149:    fun trailheadsNear(lat: Double, lon: Double, radiusMiles: Double = 0.5): List<Trailhead> {
-SHARED:spatial/GtRead.kt:150:        val dLat = radiusMiles / 69.0
-SHARED:spatial/GtRead.kt:151:        val dLon = radiusMiles / (69.0 * cos(toRadians(lat))).coerceAtLeast(0.01)
-SHARED:spatial/GtRead.kt:152:        val out = mutableListOf<Trailhead>()
-SHARED:spatial/GtRead.kt:158:                    val g = cellText(c, 2) ?: continue
-SHARED:spatial/GtRead.kt:159:                    val p = g.removePrefix("POINT(").removeSuffix(")").trim().split(" ")
-SHARED:spatial/GtRead.kt:161:                    val wLon = p[0].toDoubleOrNull() ?: continue
-SHARED:spatial/GtRead.kt:162:                    val wLat = p[1].toDoubleOrNull() ?: continue
-SHARED:spatial/GtRead.kt:163:                    val mi = haversineMiles(lat, lon, wLat, wLon).toDouble()
-SHARED:spatial/GtRead.kt:164:                    val id = cellText(c, 0) ?: continue
-SHARED:spatial/GtRead.kt:173:    fun routeUsingTrailhead(waypointId: String): String? {
-SHARED:spatial/GtRead.kt:175:            val w = rows(conn, "SELECT type, geometry FROM waypoints WHERE waypoint_id=?", listOf(waypointId), 2).firstOrNull() ?: return null
-SHARED:spatial/GtRead.kt:177:            val p = (w[1] ?: return null).removePrefix("POINT(").removeSuffix(")").trim().split(" ")
-SHARED:spatial/GtRead.kt:179:            val wLon = p[0].toDoubleOrNull() ?: return null
-SHARED:spatial/GtRead.kt:180:            val wLat = p[1].toDoubleOrNull() ?: return null
-SHARED:spatial/GtRead.kt:182:                val rid = r[0] ?: continue
-SHARED:spatial/GtRead.kt:183:                val recipe = (notesObject(rid)?.get("recipe") as? JsonObject) ?: continue
-SHARED:spatial/GtRead.kt:184:                val aLat = (recipe["anchorLat"] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.content.toDoubleOrNull() ?: Double.NaN } ?: continue
-SHARED:spatial/GtRead.kt:185:                val aLon = (recipe["anchorLon"] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.content.toDoubleOrNull() ?: Double.NaN } ?: continue
-SHARED:spatial/GtRead.kt:193:    /** The route's notes payload (route_notes, kind 'narrative') exactly as stored; the platform makes its own JSON object from it. */
-SHARED:spatial/GtRead.kt:194:    fun readRouteNotesPayload(routeId: String): String? {
-SHARED:spatial/GtRead.kt:195:        val edb = dataConn ?: return null
-SHARED:spatial/GtRead.kt:213:    fun typeNameForId(artifactId: String): String {
-SHARED:spatial/GtRead.kt:217:        fun inTable(table: String, col: String): Boolean = try {
-SHARED:spatial/GtRead.kt:234:    fun waypointRow(waypointId: String): Triple<String, String, String>? = try {
-SHARED:spatial/GtRead.kt:237:                val geom = r[2] ?: return@let null
-SHARED:spatial/GtRead.kt:243:    fun routeRow(routeId: String): Pair<String, String>? = try {
-SHARED:spatial/GtRead.kt:245:            .firstOrNull()?.let { r -> val g = r[1] ?: return@let null; (r[0] ?: "Unnamed") to g }
-SHARED:spatial/GtRead.kt:249:    fun trailRow(trailId: String): Pair<String, String>? = try {
-SHARED:spatial/GtRead.kt:251:            .firstOrNull()?.let { r -> val g = r[1] ?: return@let null; (r[0] ?: "Unnamed") to g }
-SHARED:spatial/GtRead.kt:260:    fun exportIds(type: String): List<String> = try {
-SHARED:spatial/GtRead.kt:261:        val sql = when (type) {
-SHARED:spatial/GtRead.kt:270:    fun riderTrailRows(): List<Pair<String, String>> = try {
-SHARED:spatial/GtRead.kt:272:            .mapNotNull { r -> val g = r[1] ?: return@mapNotNull null; (r[0]?.ifBlank { null } ?: "Trail") to g }
-SHARED:spatial/GtRead.kt:277:    fun backupRows(type: String): List<Pair<String, String>> = try {
-SHARED:spatial/GtRead.kt:278:        val sql = when (type) {
-SHARED:spatial/GtRead.kt:288:    fun stateTotals(): List<Int> = listOf("SELECT COUNT(*) FROM trails", "SELECT COUNT(*) FROM trails WHERE land_status='PRIVATE'",
-SHARED:spatial/GtRead.kt:293:    fun trackNameAndHash(trackId: String): Pair<String, String>? = try {
-SHARED:spatial/GtRead.kt:294:        val r = rows(conn, "SELECT name, geom_hash FROM tracks WHERE track_id=? LIMIT 1", listOf(trackId), 2).firstOrNull()
-SHARED:spatial/GtRead.kt:298:    /** NOTESMOVE-2026-11-19: the narrative object for a route, for the notes panel and the route tap. */
-SHARED:spatial/GtRead.kt:299:    fun routeNarrative(routeId: String): JsonObject? = notesObject(routeId)
-SHARED:spatial/GtRead.kt:301:    private fun notesObject(routeId: String): JsonObject? = readRouteNotesPayload(routeId)?.let { try { Json.parseToJsonElement(it).jsonObject } catch (e: Exception) { null } }
-SHARED:spatial/GtRead.kt:325:    fun routeGpx(routeId: String): Pair<String, String>? = try {
-SHARED:spatial/GtRead.kt:328:                val name = cellText(st, 0) ?: "Unnamed"
-SHARED:spatial/GtRead.kt:329:                val geom = cellText(st, 1)
-SHARED:spatial/GtRead.kt:334:                    val notes = notesObject(routeId)
-SHARED:spatial/GtRead.kt:335:                    val headline = GtOrgJson.optString(notes?.get("narrative") as? JsonObject, "headline")
-SHARED:spatial/GtRead.kt:343:    fun waypointGpx(waypointId: String): Pair<String, String>? = try {
-SHARED:spatial/GtRead.kt:346:                val name = cellText(st, 0) ?: "Unnamed"
-SHARED:spatial/GtRead.kt:347:                val type = cellText(st, 1) ?: ""
-SHARED:spatial/GtRead.kt:348:                val geom = cellText(st, 2)
-SHARED:spatial/GtRead.kt:358:    fun routeRecipeText(routeId: String): String? =
-SHARED:spatial/GtRead.kt:362:    fun routeNotesText(routeId: String): String? = notesObject(routeId)?.let { GtOrgJson.compact(it) }
-SHARED:spatial/GtRead.kt:364:    fun nextRouteNumber(base: String): Int {
-SHARED:spatial/GtRead.kt:365:        val b = base.trim().lowercase()
-SHARED:spatial/GtRead.kt:367:        var max = 0
-SHARED:spatial/GtRead.kt:368:        fun take(name: String?) {
-SHARED:spatial/GtRead.kt:369:            val n = name?.trim()?.lowercase() ?: return
-SHARED:spatial/GtRead.kt:371:            val rest = n.substring(b.length + 1)
-SHARED:spatial/GtRead.kt:404:    fun corridorGeometry(geomHash: String): List<List<Pair<Double, Double>>>? =
-SHARED:spatial/GtRead.kt:410:    fun nameForGeomHash(geomHash: String): String? {
-SHARED:spatial/GtRead.kt:411:        val h = geomHash.substringBeforeLast(".gpx").trim()
-SHARED:spatial/GtRead.kt:414:                val nm = first(conn, "SELECT name FROM " + table + " WHERE geom_hash=? LIMIT 1", listOf(h))
-SHARED:spatial/GtRead.kt:423:    private fun wktSegmentsFrom(table: String, geomHash: String): List<List<Pair<Double, Double>>>? {
-SHARED:spatial/GtRead.kt:424:        val h = geomHash.substringBeforeLast(".gpx").trim()
-SHARED:spatial/GtRead.kt:425:        val wkt = try {
-SHARED:spatial/GtRead.kt:436:    private fun parseWktSegments(wkt: String, hash: String, tag: String): List<List<Pair<Double, Double>>>? {
-SHARED:spatial/GtRead.kt:437:        val g = wkt.trim()
-SHARED:spatial/GtRead.kt:439:        val segments: List<String> = when {
-SHARED:spatial/GtRead.kt:449:        val out = segments.mapNotNull { seg ->
-SHARED:spatial/GtRead.kt:450:            val pts = seg.split(",").mapNotNull { p ->
-SHARED:spatial/GtRead.kt:451:                val parts = p.trim().split(" ")
-SHARED:spatial/GtRead.kt:456:                val lon = GtJavaParse.toDoubleOrNull(parts[0]) ?: return@mapNotNull null
-SHARED:spatial/GtRead.kt:457:                val lat = GtJavaParse.toDoubleOrNull(parts[1]) ?: return@mapNotNull null
-SHARED:spatial/GtRead.kt:465:    fun routeNameById(routeId: String): String? = try { first(conn, "SELECT name FROM routes WHERE route_id=? LIMIT 1", listOf(routeId)) } catch (e: Exception) { null }
-SHARED:spatial/GtRead.kt:466:    fun findRouteIdByHash(geomHash: String): String? = try { first(conn, "SELECT route_id FROM routes WHERE geom_hash=? LIMIT 1", listOf(geomHash)) } catch (e: Exception) { null }
-SHARED:spatial/GtRead.kt:467:    fun routeGeomHash(routeId: String): String? = try { first(conn, "SELECT geom_hash FROM routes WHERE route_id=? LIMIT 1", listOf(routeId)) } catch (e: Exception) { null }
-SHARED:spatial/GtRead.kt:468:    fun routeNameExists(name: String): Boolean {
-SHARED:spatial/GtRead.kt:469:        val needle = name.trim()
-SHARED:spatial/GtRead.kt:476:    fun trackGeometry(trackId: String): String? = try { first(conn, "SELECT geometry FROM tracks WHERE track_id=? LIMIT 1", listOf(trackId)) }
-SHARED:spatial/GtRead.kt:478:    fun trackName(trackId: String): String? = try { first(conn, "SELECT name FROM tracks WHERE track_id=? LIMIT 1", listOf(trackId)) } catch (e: Exception) { null }
-SHARED:spatial/GtRead.kt:479:    fun waypointNameAt(lat: Double, lon: Double): String? {
-SHARED:spatial/GtRead.kt:486:    fun trackIdForGpxText(text: String): String? = try {
-SHARED:spatial/GtRead.kt:487:        val coords = parseGpxTrackPoints(text)
-SHARED:spatial/GtRead.kt:506:    fun bboxForArtifact(type: String, artifactId: String): DoubleArray? {
-SHARED:spatial/GtRead.kt:507:        val (table, idCol) = spatialTableFor(type) ?: return null
-SHARED:spatial/GtRead.kt:508:        val r = rows(conn, "SELECT min_lat, min_lon, max_lat, max_lon FROM " + table +
-SHARED:spatial/GtRead.kt:510:        val s = r[0]?.toDoubleOrNull(); val w = r[1]?.toDoubleOrNull()
-SHARED:spatial/GtRead.kt:511:        val n = r[2]?.toDoubleOrNull(); val e = r[3]?.toDoubleOrNull()
-SHARED:spatial/GtRead.kt:516:    companion object {
-SHARED:spatial/GtRead.kt:517:        fun spatialTableFor(type: String): Pair<String, String>? = when (type.lowercase()) {
-SHARED:spatial/GtRead.kt:521:        fun propertiesTableFor(type: String): Pair<String, String>? = when (type.lowercase()) {
-SHARED:spatial/GtRead.kt:527:        fun parseGpxTrackPoints(gpxText: String): List<Pair<Double, Double>> {
-SHARED:spatial/GtRead.kt:528:            val coords = mutableListOf<Pair<Double, Double>>()
-SHARED:spatial/GtRead.kt:530:                val lat = m.groupValues[1].toDoubleOrNull() ?: continue
-SHARED:spatial/GtRead.kt:531:                val lon = m.groupValues[2].toDoubleOrNull() ?: continue
-SHARED:spatial/GtRead.kt:540:        fun notNamed(name: String?): String = if (name.isNullOrBlank()) "Not Named" else name
-SHARED:spatial/GtRead.kt:545:        fun toRadians(deg: Double) = deg * 0.017453292519943295
-SHARED:spatial/GtRead.kt:548:        fun haversineMiles(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {
-SHARED:spatial/GtRead.kt:549:            val r = 3958.8
-SHARED:spatial/GtRead.kt:550:            val dLat = toRadians(lat2 - lat1)
-SHARED:spatial/GtRead.kt:551:            val dLon = toRadians(lon2 - lon1)
-SHARED:spatial/GtRead.kt:557:        fun cellText(st: SQLiteStatement, i: Int): String? = when (st.getColumnType(i)) {
-SHARED:spatial/GtRead.kt:568:        fun cG(v: Double): String {
-SHARED:spatial/GtRead.kt:572:            val neg = v < 0
-SHARED:spatial/GtRead.kt:573:            val (all, pp0) = exactDigits(abs(v))
-SHARED:spatial/GtRead.kt:574:            val lead = all.indexOfFirst { it != '0' }
-SHARED:spatial/GtRead.kt:575:            val digits = all.substring(lead)
-SHARED:spatial/GtRead.kt:576:            var x = pp0 - lead - 1
-SHARED:spatial/GtRead.kt:577:            var k = digits.take(6).padEnd(6, '0').toLong()
-SHARED:spatial/GtRead.kt:578:            val rest = if (digits.length > 6) digits.substring(6) else ""
-SHARED:spatial/GtRead.kt:580:                val tail = rest.substring(1).any { it != '0' }
-SHARED:spatial/GtRead.kt:584:            val d = k.toString()
-SHARED:spatial/GtRead.kt:585:            val sb = StringBuilder()
-SHARED:spatial/GtRead.kt:588:                val m = (d.substring(0, 1) + "." + d.substring(1)).trimEnd('0').trimEnd('.')
-SHARED:spatial/GtRead.kt:591:                val ip = d.substring(0, x + 1); val fp = d.substring(x + 1).trimEnd('0')
-SHARED:spatial/GtRead.kt:600:        private fun exactDigits(a: Double): Pair<String, Int> {
-SHARED:spatial/GtRead.kt:601:            val bits = a.toRawBits()
-SHARED:spatial/GtRead.kt:602:            val eb = ((bits ushr 52) and 0x7ffL).toInt()
-SHARED:spatial/GtRead.kt:603:            var m = bits and 0xfffffffffffffL
-SHARED:spatial/GtRead.kt:604:            val e2: Int
-SHARED:spatial/GtRead.kt:606:            val base = 1_000_000_000L
-SHARED:spatial/GtRead.kt:607:            val limbs = ArrayList<Long>()
-SHARED:spatial/GtRead.kt:608:            var t = m
-SHARED:spatial/GtRead.kt:610:            fun mul(f: Long) {
-SHARED:spatial/GtRead.kt:611:                var carry = 0L
-SHARED:spatial/GtRead.kt:612:                for (i in limbs.indices) { val p = limbs[i] * f + carry; limbs[i] = p % base; carry = p / base }
-SHARED:spatial/GtRead.kt:615:            var n = if (e2 >= 0) e2 else -e2
-SHARED:spatial/GtRead.kt:617:            else { while (n >= 13) { mul(1_220_703_125L); n -= 13 }; var f = 1L; repeat(n) { f *= 5 }; if (n > 0) mul(f) }
-SHARED:spatial/GtRead.kt:618:            val sb = StringBuilder(limbs.last().toString())
-SHARED:spatial/GtRead.kt:620:            val s = sb.toString()
+SHARED:spatial/GtRead.kt:61:        val tf = if (table == "trails") com.grouptrack.shared.filter.TrailFilterState.whereOrEmpty() else ""
+SHARED:spatial/GtRead.kt:66:                val id = r[0]
+SHARED:spatial/GtRead.kt:71:            val edb = dataConn
+SHARED:spatial/GtRead.kt:73:                val singular = type.removeSuffix("s")
+SHARED:spatial/GtRead.kt:74:                val aliasMatches = LinkedHashMap<String, String?>()
+SHARED:spatial/GtRead.kt:77:                    val aid = a[0] ?: continue
+SHARED:spatial/GtRead.kt:83:                    val r = rows(conn, "SELECT name, geom_hash, min_lat, max_lat, min_lon, max_lon FROM $table WHERE $idCol = ? " + tf + " LIMIT 1", listOf(aid), 6).firstOrNull() ?: continue
+SHARED:spatial/GtRead.kt:94:    fun getArtifactDetail(type: String, artifactId: String): LinkedHashMap<String, String?> {
+SHARED:spatial/GtRead.kt:95:        val out = LinkedHashMap<String, String?>()
+SHARED:spatial/GtRead.kt:96:        val (table, idCol) = spatialTableFor(type) ?: return out
+SHARED:spatial/GtRead.kt:99:                val col = st.getColumnName(i)
+SHARED:spatial/GtRead.kt:101:                var v: String? = cellText(st, i)
+SHARED:spatial/GtRead.kt:106:        val (propTable, propIdCol) = propertiesTableFor(type) ?: return out
+SHARED:spatial/GtRead.kt:107:        val edb = dataConn ?: return out
+SHARED:spatial/GtRead.kt:111:                    val col = st.getColumnName(i)
+SHARED:spatial/GtRead.kt:114:                    val v = cellText(st, i) ?: continue
+SHARED:spatial/GtRead.kt:123:    fun getAliasesFor(type: String, artifactId: String): List<Map<String, String?>> {
+SHARED:spatial/GtRead.kt:124:        val edb = dataConn ?: return emptyList()
+SHARED:spatial/GtRead.kt:125:        val t = type.lowercase().removeSuffix("s")
+SHARED:spatial/GtRead.kt:132:    fun queryArtifactList(table: String, south: Double, west: Double, north: Double, east: Double): List<Map<String, String?>> {
+SHARED:spatial/GtRead.kt:133:        val idCol = when (table) { "trails" -> "trail_id"; "tracks" -> "track_id"; "waypoints" -> "waypoint_id"; "routes" -> "route_id"; else -> return emptyList() }
+SHARED:spatial/GtRead.kt:135:            val typeCol = if (table == "waypoints") ", type" else ""
+SHARED:spatial/GtRead.kt:136:            val typeFilter = if (table == "tracks") " AND (type='TRACK' OR type IS NULL)" else ""
+SHARED:spatial/GtRead.kt:143:    fun queryAllTracksForCorridor(): List<Map<String, String?>> = try {
+SHARED:spatial/GtRead.kt:149:    data class Trailhead(val waypointId: String, val name: String, val lat: Double, val lon: Double, val miles: Double)
+SHARED:spatial/GtRead.kt:151:    fun trailheadsNear(lat: Double, lon: Double, radiusMiles: Double = 0.5): List<Trailhead> {
+SHARED:spatial/GtRead.kt:152:        val dLat = radiusMiles / 69.0
+SHARED:spatial/GtRead.kt:153:        val dLon = radiusMiles / (69.0 * cos(toRadians(lat))).coerceAtLeast(0.01)
+SHARED:spatial/GtRead.kt:154:        val out = mutableListOf<Trailhead>()
+SHARED:spatial/GtRead.kt:160:                    val g = cellText(c, 2) ?: continue
+SHARED:spatial/GtRead.kt:161:                    val p = g.removePrefix("POINT(").removeSuffix(")").trim().split(" ")
+SHARED:spatial/GtRead.kt:163:                    val wLon = p[0].toDoubleOrNull() ?: continue
+SHARED:spatial/GtRead.kt:164:                    val wLat = p[1].toDoubleOrNull() ?: continue
+SHARED:spatial/GtRead.kt:165:                    val mi = haversineMiles(lat, lon, wLat, wLon).toDouble()
+SHARED:spatial/GtRead.kt:166:                    val id = cellText(c, 0) ?: continue
+SHARED:spatial/GtRead.kt:175:    fun routeUsingTrailhead(waypointId: String): String? {
+SHARED:spatial/GtRead.kt:177:            val w = rows(conn, "SELECT type, geometry FROM waypoints WHERE waypoint_id=?", listOf(waypointId), 2).firstOrNull() ?: return null
+SHARED:spatial/GtRead.kt:179:            val p = (w[1] ?: return null).removePrefix("POINT(").removeSuffix(")").trim().split(" ")
+SHARED:spatial/GtRead.kt:181:            val wLon = p[0].toDoubleOrNull() ?: return null
+SHARED:spatial/GtRead.kt:182:            val wLat = p[1].toDoubleOrNull() ?: return null
+SHARED:spatial/GtRead.kt:184:                val rid = r[0] ?: continue
+SHARED:spatial/GtRead.kt:185:                val recipe = (notesObject(rid)?.get("recipe") as? JsonObject) ?: continue
+SHARED:spatial/GtRead.kt:186:                val aLat = (recipe["anchorLat"] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.content.toDoubleOrNull() ?: Double.NaN } ?: continue
+SHARED:spatial/GtRead.kt:187:                val aLon = (recipe["anchorLon"] as? JsonPrimitive)?.let { it.doubleOrNull ?: it.content.toDoubleOrNull() ?: Double.NaN } ?: continue
+SHARED:spatial/GtRead.kt:195:    /** The route's notes payload (route_notes, kind 'narrative') exactly as stored; the platform makes its own JSON object from it. */
+SHARED:spatial/GtRead.kt:196:    fun readRouteNotesPayload(routeId: String): String? {
+SHARED:spatial/GtRead.kt:197:        val edb = dataConn ?: return null
+SHARED:spatial/GtRead.kt:215:    fun typeNameForId(artifactId: String): String {
+SHARED:spatial/GtRead.kt:219:        fun inTable(table: String, col: String): Boolean = try {
+SHARED:spatial/GtRead.kt:236:    fun waypointRow(waypointId: String): Triple<String, String, String>? = try {
+SHARED:spatial/GtRead.kt:239:                val geom = r[2] ?: return@let null
+SHARED:spatial/GtRead.kt:245:    fun routeRow(routeId: String): Pair<String, String>? = try {
+SHARED:spatial/GtRead.kt:247:            .firstOrNull()?.let { r -> val g = r[1] ?: return@let null; (r[0] ?: "Unnamed") to g }
+SHARED:spatial/GtRead.kt:251:    fun trailRow(trailId: String): Pair<String, String>? = try {
+SHARED:spatial/GtRead.kt:253:            .firstOrNull()?.let { r -> val g = r[1] ?: return@let null; (r[0] ?: "Unnamed") to g }
+SHARED:spatial/GtRead.kt:262:    fun exportIds(type: String): List<String> = try {
+SHARED:spatial/GtRead.kt:263:        val sql = when (type) {
+SHARED:spatial/GtRead.kt:272:    fun riderTrailRows(): List<Pair<String, String>> = try {
+SHARED:spatial/GtRead.kt:274:            .mapNotNull { r -> val g = r[1] ?: return@mapNotNull null; (r[0]?.ifBlank { null } ?: "Trail") to g }
+SHARED:spatial/GtRead.kt:279:    fun backupRows(type: String): List<Pair<String, String>> = try {
+SHARED:spatial/GtRead.kt:280:        val sql = when (type) {
+SHARED:spatial/GtRead.kt:290:    fun stateTotals(): List<Int> = listOf("SELECT COUNT(*) FROM trails", "SELECT COUNT(*) FROM trails WHERE land_status='PRIVATE'",
+SHARED:spatial/GtRead.kt:295:    fun trackNameAndHash(trackId: String): Pair<String, String>? = try {
+SHARED:spatial/GtRead.kt:296:        val r = rows(conn, "SELECT name, geom_hash FROM tracks WHERE track_id=? LIMIT 1", listOf(trackId), 2).firstOrNull()
+SHARED:spatial/GtRead.kt:300:    /** NOTESMOVE-2026-11-19: the narrative object for a route, for the notes panel and the route tap. */
+SHARED:spatial/GtRead.kt:301:    fun routeNarrative(routeId: String): JsonObject? = notesObject(routeId)
+SHARED:spatial/GtRead.kt:303:    private fun notesObject(routeId: String): JsonObject? = readRouteNotesPayload(routeId)?.let { try { Json.parseToJsonElement(it).jsonObject } catch (e: Exception) { null } }
+SHARED:spatial/GtRead.kt:327:    fun routeGpx(routeId: String): Pair<String, String>? = try {
+SHARED:spatial/GtRead.kt:330:                val name = cellText(st, 0) ?: "Unnamed"
+SHARED:spatial/GtRead.kt:331:                val geom = cellText(st, 1)
+SHARED:spatial/GtRead.kt:336:                    val notes = notesObject(routeId)
+SHARED:spatial/GtRead.kt:337:                    val headline = GtOrgJson.optString(notes?.get("narrative") as? JsonObject, "headline")
+SHARED:spatial/GtRead.kt:345:    fun waypointGpx(waypointId: String): Pair<String, String>? = try {
+SHARED:spatial/GtRead.kt:348:                val name = cellText(st, 0) ?: "Unnamed"
+SHARED:spatial/GtRead.kt:349:                val type = cellText(st, 1) ?: ""
+SHARED:spatial/GtRead.kt:350:                val geom = cellText(st, 2)
+SHARED:spatial/GtRead.kt:360:    fun routeRecipeText(routeId: String): String? =
+SHARED:spatial/GtRead.kt:364:    fun routeNotesText(routeId: String): String? = notesObject(routeId)?.let { GtOrgJson.compact(it) }
+SHARED:spatial/GtRead.kt:366:    fun nextRouteNumber(base: String): Int {
+SHARED:spatial/GtRead.kt:367:        val b = base.trim().lowercase()
+SHARED:spatial/GtRead.kt:369:        var max = 0
+SHARED:spatial/GtRead.kt:370:        fun take(name: String?) {
+SHARED:spatial/GtRead.kt:371:            val n = name?.trim()?.lowercase() ?: return
+SHARED:spatial/GtRead.kt:373:            val rest = n.substring(b.length + 1)
+SHARED:spatial/GtRead.kt:406:    fun corridorGeometry(geomHash: String): List<List<Pair<Double, Double>>>? =
+SHARED:spatial/GtRead.kt:412:    fun nameForGeomHash(geomHash: String): String? {
+SHARED:spatial/GtRead.kt:413:        val h = geomHash.substringBeforeLast(".gpx").trim()
+SHARED:spatial/GtRead.kt:416:                val nm = first(conn, "SELECT name FROM " + table + " WHERE geom_hash=? LIMIT 1", listOf(h))
+SHARED:spatial/GtRead.kt:425:    private fun wktSegmentsFrom(table: String, geomHash: String): List<List<Pair<Double, Double>>>? {
+SHARED:spatial/GtRead.kt:426:        val h = geomHash.substringBeforeLast(".gpx").trim()
+SHARED:spatial/GtRead.kt:427:        val wkt = try {
+SHARED:spatial/GtRead.kt:438:    private fun parseWktSegments(wkt: String, hash: String, tag: String): List<List<Pair<Double, Double>>>? {
+SHARED:spatial/GtRead.kt:439:        val g = wkt.trim()
+SHARED:spatial/GtRead.kt:441:        val segments: List<String> = when {
+SHARED:spatial/GtRead.kt:451:        val out = segments.mapNotNull { seg ->
+SHARED:spatial/GtRead.kt:452:            val pts = seg.split(",").mapNotNull { p ->
+SHARED:spatial/GtRead.kt:453:                val parts = p.trim().split(" ")
+SHARED:spatial/GtRead.kt:458:                val lon = GtJavaParse.toDoubleOrNull(parts[0]) ?: return@mapNotNull null
+SHARED:spatial/GtRead.kt:459:                val lat = GtJavaParse.toDoubleOrNull(parts[1]) ?: return@mapNotNull null
+SHARED:spatial/GtRead.kt:467:    fun routeNameById(routeId: String): String? = try { first(conn, "SELECT name FROM routes WHERE route_id=? LIMIT 1", listOf(routeId)) } catch (e: Exception) { null }
+SHARED:spatial/GtRead.kt:468:    fun findRouteIdByHash(geomHash: String): String? = try { first(conn, "SELECT route_id FROM routes WHERE geom_hash=? LIMIT 1", listOf(geomHash)) } catch (e: Exception) { null }
+SHARED:spatial/GtRead.kt:469:    fun routeGeomHash(routeId: String): String? = try { first(conn, "SELECT geom_hash FROM routes WHERE route_id=? LIMIT 1", listOf(routeId)) } catch (e: Exception) { null }
+SHARED:spatial/GtRead.kt:470:    fun routeNameExists(name: String): Boolean {
+SHARED:spatial/GtRead.kt:471:        val needle = name.trim()
+SHARED:spatial/GtRead.kt:478:    fun trackGeometry(trackId: String): String? = try { first(conn, "SELECT geometry FROM tracks WHERE track_id=? LIMIT 1", listOf(trackId)) }
+SHARED:spatial/GtRead.kt:480:    fun trackName(trackId: String): String? = try { first(conn, "SELECT name FROM tracks WHERE track_id=? LIMIT 1", listOf(trackId)) } catch (e: Exception) { null }
+SHARED:spatial/GtRead.kt:481:    fun waypointNameAt(lat: Double, lon: Double): String? {
+SHARED:spatial/GtRead.kt:488:    fun trackIdForGpxText(text: String): String? = try {
+SHARED:spatial/GtRead.kt:489:        val coords = parseGpxTrackPoints(text)
+SHARED:spatial/GtRead.kt:508:    fun bboxForArtifact(type: String, artifactId: String): DoubleArray? {
+SHARED:spatial/GtRead.kt:509:        val (table, idCol) = spatialTableFor(type) ?: return null
+SHARED:spatial/GtRead.kt:510:        val r = rows(conn, "SELECT min_lat, min_lon, max_lat, max_lon FROM " + table +
+SHARED:spatial/GtRead.kt:512:        val s = r[0]?.toDoubleOrNull(); val w = r[1]?.toDoubleOrNull()
+SHARED:spatial/GtRead.kt:513:        val n = r[2]?.toDoubleOrNull(); val e = r[3]?.toDoubleOrNull()
+SHARED:spatial/GtRead.kt:518:    companion object {
+SHARED:spatial/GtRead.kt:519:        fun spatialTableFor(type: String): Pair<String, String>? = when (type.lowercase()) {
+SHARED:spatial/GtRead.kt:523:        fun propertiesTableFor(type: String): Pair<String, String>? = when (type.lowercase()) {
+SHARED:spatial/GtRead.kt:529:        fun parseGpxTrackPoints(gpxText: String): List<Pair<Double, Double>> {
+SHARED:spatial/GtRead.kt:530:            val coords = mutableListOf<Pair<Double, Double>>()
+SHARED:spatial/GtRead.kt:532:                val lat = m.groupValues[1].toDoubleOrNull() ?: continue
+SHARED:spatial/GtRead.kt:533:                val lon = m.groupValues[2].toDoubleOrNull() ?: continue
+SHARED:spatial/GtRead.kt:542:        fun notNamed(name: String?): String = if (name.isNullOrBlank()) "Not Named" else name
+SHARED:spatial/GtRead.kt:547:        fun toRadians(deg: Double) = deg * 0.017453292519943295
+SHARED:spatial/GtRead.kt:550:        fun haversineMiles(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Float {
+SHARED:spatial/GtRead.kt:551:            val r = 3958.8
+SHARED:spatial/GtRead.kt:552:            val dLat = toRadians(lat2 - lat1)
+SHARED:spatial/GtRead.kt:553:            val dLon = toRadians(lon2 - lon1)
+SHARED:spatial/GtRead.kt:559:        fun cellText(st: SQLiteStatement, i: Int): String? = when (st.getColumnType(i)) {
+SHARED:spatial/GtRead.kt:570:        fun cG(v: Double): String {
+SHARED:spatial/GtRead.kt:574:            val neg = v < 0
+SHARED:spatial/GtRead.kt:575:            val (all, pp0) = exactDigits(abs(v))
+SHARED:spatial/GtRead.kt:576:            val lead = all.indexOfFirst { it != '0' }
+SHARED:spatial/GtRead.kt:577:            val digits = all.substring(lead)
+SHARED:spatial/GtRead.kt:578:            var x = pp0 - lead - 1
+SHARED:spatial/GtRead.kt:579:            var k = digits.take(6).padEnd(6, '0').toLong()
+SHARED:spatial/GtRead.kt:580:            val rest = if (digits.length > 6) digits.substring(6) else ""
+SHARED:spatial/GtRead.kt:582:                val tail = rest.substring(1).any { it != '0' }
+SHARED:spatial/GtRead.kt:586:            val d = k.toString()
+SHARED:spatial/GtRead.kt:587:            val sb = StringBuilder()
+SHARED:spatial/GtRead.kt:590:                val m = (d.substring(0, 1) + "." + d.substring(1)).trimEnd('0').trimEnd('.')
+SHARED:spatial/GtRead.kt:593:                val ip = d.substring(0, x + 1); val fp = d.substring(x + 1).trimEnd('0')
+SHARED:spatial/GtRead.kt:602:        private fun exactDigits(a: Double): Pair<String, Int> {
+SHARED:spatial/GtRead.kt:603:            val bits = a.toRawBits()
+SHARED:spatial/GtRead.kt:604:            val eb = ((bits ushr 52) and 0x7ffL).toInt()
+SHARED:spatial/GtRead.kt:605:            var m = bits and 0xfffffffffffffL
+SHARED:spatial/GtRead.kt:606:            val e2: Int
+SHARED:spatial/GtRead.kt:608:            val base = 1_000_000_000L
+SHARED:spatial/GtRead.kt:609:            val limbs = ArrayList<Long>()
+SHARED:spatial/GtRead.kt:610:            var t = m
+SHARED:spatial/GtRead.kt:612:            fun mul(f: Long) {
+SHARED:spatial/GtRead.kt:613:                var carry = 0L
+SHARED:spatial/GtRead.kt:614:                for (i in limbs.indices) { val p = limbs[i] * f + carry; limbs[i] = p % base; carry = p / base }
+SHARED:spatial/GtRead.kt:617:            var n = if (e2 >= 0) e2 else -e2
+SHARED:spatial/GtRead.kt:619:            else { while (n >= 13) { mul(1_220_703_125L); n -= 13 }; var f = 1L; repeat(n) { f *= 5 }; if (n > 0) mul(f) }
+SHARED:spatial/GtRead.kt:620:            val sb = StringBuilder(limbs.last().toString())
+SHARED:spatial/GtRead.kt:622:            val s = sb.toString()
 SHARED:spatial/GtWrite.kt:22: * ⚠ deleteTrackFromDb's GPX FILE removal stays with the platform: [deleteTrackFromDb] returns the geom hash so the caller removes the file.
 SHARED:spatial/GtWrite.kt:27:class GtWrite(private val conn: SQLiteConnection, private val dataConn: SQLiteConnection?,
 SHARED:spatial/GtWrite.kt:28:              private val newId: () -> String, private val now: () -> String) {
@@ -18930,7 +18935,7 @@ SHARED:mesh/grouptrack/GtAiCompare.kt:302:        val ps = r["pins"] as? JsonArr
 SHARED:mesh/grouptrack/GtAiCompare.kt:320:    fun applyRecipeFilter(r: JsonObject) {
 SHARED:mesh/grouptrack/GtAiCompare.kt:321:        val fp = r["filterPanel"] as? JsonObject ?: return
 SHARED:mesh/grouptrack/GtAiCompare.kt:322:        val f = com.grouptrack.shared.filter.TrailFilterState
-SHARED:mesh/grouptrack/GtAiCompare.kt:327:        val off = fp["off"] as? JsonArray
+SHARED:mesh/grouptrack/GtAiCompare.kt:326:        val off = fp["off"] as? JsonArray
 SHARED:mesh/grouptrack/GtAreaRadius.kt:23:object GtSearchZoom {
 SHARED:mesh/grouptrack/GtAreaRadius.kt:24:    private const val STORE = "grouptrack_search"
 SHARED:mesh/grouptrack/GtAreaRadius.kt:25:    private const val KEY = "fly_zoom"
