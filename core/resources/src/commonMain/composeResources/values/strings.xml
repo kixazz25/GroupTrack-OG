@@ -16,7 +16,8 @@
   -->
 
 <resources>
-    <string name="meshtastic_app_name">Meshtastic</string>
+    <!-- MC6-2026-12-29: rider-facing Meshtastic strings -> GroupTrack Off Grid / Meshtastic(R) radio (Fred 12-29 10:45) -->
+    <string name="meshtastic_app_name">GroupTrack Off Grid</string>
 
     <!-- Language tags native names (not available via .getDisplayLanguage) -->
     <string name="fr_HT" translatable="false">Kreyòl ayisyen</string>
@@ -192,7 +193,7 @@
     <string name="qr_code">QR code</string>
     <string name="unknown_username">Unknown Username</string>
     <string name="send">Send</string>
-    <string name="warning_not_paired">You haven't yet paired a Meshtastic compatible radio with this phone. Please pair a device and set your username.\n\nThis open-source application is in development, if you find problems please post on our forum: https://github.com/orgs/meshtastic/discussions.\n\nFor more information see our web page - www.meshtastic.org.</string>
+    <string name="warning_not_paired">You haven't yet paired a Meshtastic® radio with this phone. Please pair a device and set your username.\n\nIf you find a problem, use the ISSUE button on the screen where it happened.\n\nFor more information see www.grouptrack.org.</string>
     <string name="you">You</string>
     <string name="analytics_okay">Allow analytics and crash reporting.</string>
     <string name="accept">Accept</string>
@@ -200,10 +201,10 @@
     <string name="discard_changes">Discard</string>
     <string name="save_changes">Save</string>
     <string name="new_channel_rcvd">New Channel URL received</string>
-    <string name="permission_missing">Meshtastic needs location permissions enabled to find new devices via Bluetooth. You can disable when not in use.</string>
+    <string name="permission_missing">GroupTrack Off Grid needs location permissions enabled to find new devices via Bluetooth. You can disable when not in use.</string>
     <string name="report_bug">Report Bug</string>
     <string name="report_a_bug">Report a bug</string>
-    <string name="report_bug_text">Are you sure you want to report a bug? After reporting, please post in https://github.com/orgs/meshtastic/discussions so we can match up the report with what you found.</string>
+    <string name="report_bug_text">Are you sure you want to report a bug? For a GroupTrack Off Grid problem, use the ISSUE button on the screen where it happened.</string>
     <string name="report">Report</string>
     <string name="pairing_completed">Pairing completed, starting service</string>
     <string name="pairing_failed_try_again">Pairing failed, please select again</string>
@@ -334,7 +335,7 @@
     <string name="bluetooth_disabled">Bluetooth is disabled. Please enable it in your device settings.</string>
     <string name="open_settings">Open settings</string>
     <string name="firmware_version">Firmware version: %1$s</string>
-    <string name="permission_missing_31">Meshtastic needs "Nearby devices" permissions enabled to find and connect to devices via Bluetooth. You can disable when not in use.</string>
+    <string name="permission_missing_31">GroupTrack Off Grid needs "Nearby devices" permissions enabled to find and connect to devices via Bluetooth. You can disable when not in use.</string>
     <string name="direct_message">Direct Message</string>
     <string name="nodedb_reset">NodeDB reset</string>
     <string name="delivery_confirmed">Delivery confirmed</string>
@@ -854,7 +855,7 @@
     <string name="no_network_devices">No Network devices found.</string>
     <string name="no_usb_devices">No USB Serial devices found.</string>
     <string name="scroll_to_bottom">Scroll to bottom</string>
-    <string name="meshtastic">Meshtastic</string>
+    <string name="meshtastic">GroupTrack Off Grid</string>
     <string name="security_icon_description">Security Status</string>
     <string name="security_icon_secure">Secure</string>
     <string name="security_icon_badge_warning_description">Warning Badge</string>
@@ -919,7 +920,7 @@
     <string name="installed_firmware_version">Currently Installed</string>
     <string name="latest_stable_firmware">Latest stable</string>
     <string name="latest_alpha_firmware">Latest alpha</string>
-    <string name="supported_by_community">Supported by Meshtastic Community</string>
+    <string name="supported_by_community">Supported by the GroupTrack Off Grid community</string>
     <string name="firmware_edition">Firmware Edition</string>
     <string name="recent_network_devices">Recent Network Devices</string>
     <string name="discovered_network_devices">Discovered Network Devices</string>
@@ -943,11 +944,11 @@
     <string name="critical_alerts_description">Select packets sent as critical will ignore the msg switch and Do Not Disturb settings in the OS notification center.</string>
     <string name="configure_notification_permissions">Configure notification permissions</string>
     <string name="phone_location">Phone Location</string>
-    <string name="phone_location_description">Meshtastic uses your phone's location to enable a number of features. You can update your location permissions at any time from settings.</string>
+    <string name="phone_location_description">GroupTrack Off Grid uses your phone's location to enable a number of features. You can update your location permissions at any time from settings.</string>
     <string name="share_location">Share Location</string>
     <string name="share_location_description">Use your phone GPS to send locations to your node to instead of using a hardware GPS on your node.</string>
     <string name="distance_measurements">Distance Measurements</string>
-    <string name="distance_measurements_description">Display the distance between your phone and other Meshtastic nodes with positions.</string>
+    <string name="distance_measurements_description">Display the distance between your phone and other Meshtastic radios with positions.</string>
     <string name="distance_filters">Distance Filters</string>
     <string name="distance_filters_description">Filter the node list and mesh map based on proximity to your phone.</string>
     <string name="mesh_map_location">Mesh Map Location</string>
@@ -961,7 +962,7 @@
         permission. Please enable this in the notification settings.
     </string>
     <string name="configure_critical_alerts">Configure Critical Alerts</string>
-    <string name="notification_permissions_description">Meshtastic uses notifications to keep you updated on new messages and other important events. You can update your notification permissions at any time from settings.</string>
+    <string name="notification_permissions_description">GroupTrack Off Grid uses notifications to keep you updated on new messages and other important events. You can update your notification permissions at any time from settings.</string>
     <string name="next">Next</string>
     <string name="grant_permissions">Grant Permissions</string>
     <string name="nodes_queued_for_deletion">%1$d nodes queued for deletion:</string>
@@ -1024,7 +1025,7 @@
     <string name="firebase_link" translatable="false">Firebase: https://firebase.google.com/</string>
     <string name="datadog_link" translatable="false">Datadog: https://www.datadoghq.com/</string>
     <string name="for_more_information_see_our_privacy_policy">For more information, see our privacy policy.</string>
-    <string name="privacy_url" translatable="false">https://meshtastic.org/docs/legal/privacy/</string>
+    <string name="privacy_url" translatable="false">https://grouptrack.org/privacy.html</string>
     <string name="unset">Unset - 0</string>
     <string name="relayed_by">Relayed by: %1$s</string>
     <plurals name="relays">
@@ -1186,9 +1187,9 @@
     <string name="bluetooth_permission">Bluetooth</string>
     <string name="configure_bluetooth_permissions">Configure Bluetooth Permissions</string>
     <string name="connect_to_radio">Connect to Radio</string>
-    <string name="connect_to_radio_description">Scan for and connect to your Meshtastic mesh radio device.</string>
+    <string name="connect_to_radio_description">Scan for and connect to your Meshtastic radio.</string>
     <string name="bluetooth_feature_discovery">Discovery</string>
-    <string name="bluetooth_feature_discovery_description">Find and identify Meshtastic devices near you.</string>
+    <string name="bluetooth_feature_discovery_description">Find and identify Meshtastic radios near you.</string>
     <string name="bluetooth_feature_config">Configuration</string>
     <string name="bluetooth_feature_config_description">Wirelessly manage your device settings and channels.</string>
 
@@ -1211,7 +1212,7 @@
     <string name="local_stats_heap_value">%1$d / %2$d</string>
     <string name="local_stats_updated_at">%1$s</string>
     <string name="powered">Powered</string>
-    <string name="meshtastic_stats">Meshtastic Stats</string>
+    <string name="meshtastic_stats">Meshtastic radio stats</string>
     <string name="refresh">Refresh</string>
     <string name="updated">Updated</string>
 
