@@ -1,0 +1,134 @@
+GroupTrack website report -- 2026-12-30 08:31 (days on this PC's clock, UTC-0500)
+
+== 1. DAILY   (people = on the home page; Play = people who tapped Google Play; Facebook = people who arrived from Facebook, and how many of them tapped Play)
+2026-12-01  people  114  Play   4   | Facebook   0  their Play  0   featured: "Create a ride."
+2026-12-02  people  118  Play   0   | Facebook   0  their Play  0   featured: "One ride package."
+2026-12-03  people  104  Play   6   | Facebook   0  their Play  0   featured: "Open a ride in one tap."
+2026-12-04  people   99  Play   1   | Facebook   1  their Play  0   featured: "Check in. Radio set."
+2026-12-05  people   90  Play   1   | Facebook   0  their Play  0   featured: "Every map, offline."
+2026-12-06  people   97  Play   1   | Facebook   0  their Play  0   featured: "Any trail map. Yours to add."
+2026-12-07  people   96  Play   1   | Facebook   0  their Play  0   featured: "The right tool, every time."
+2026-12-08  people   86  Play  15   | Facebook   0  their Play  0   featured: "Bring your friends."
+2026-12-09  people   96  Play  18   | Facebook   0  their Play  0   featured: "One map. Now in 3D."
+2026-12-10  people   84  Play   2   | Facebook   0  their Play  0   featured: "AI plans your ride."
+2026-12-11  people  101  Play   8   | Facebook   0  their Play  0   featured: "Six routes. One tap: a ride."
+2026-12-12  people  104  Play   2   | Facebook   0  their Play  0   featured: "Ride where it's legal."
+2026-12-13  people   85  Play   0   | Facebook   0  their Play  0   featured: "Create a ride."
+2026-12-14  people  107  Play   0   | Facebook   0  their Play  0   featured: "One ride package."
+2026-12-15  people   93  Play   6   | Facebook   0  their Play  0   featured: "Open a ride in one tap."
+2026-12-16  people   76  Play   5   | Facebook   0  their Play  0   featured: "Check in. Radio set."
+2026-12-17  people  105  Play   5   | Facebook   0  their Play  0   featured: "Every map, offline."
+2026-12-18  people   97  Play  12   | Facebook   0  their Play  0   featured: "Any trail map. Yours to add."
+2026-12-19  people   89  Play   1   | Facebook   0  their Play  0   featured: "The right tool, every time."
+2026-12-20  people  105  Play  15   | Facebook   0  their Play  0   featured: "Bring your friends."
+2026-12-21  people  121  Play   7   | Facebook   0  their Play  0   featured: "One map. Now in 3D."
+2026-12-22  people  105  Play   1   | Facebook   0  their Play  0   featured: "AI plans your ride."
+2026-12-23  people   90  Play   6   | Facebook   0  their Play  0   featured: "Six routes. One tap: a ride."
+2026-12-24  people   97  Play  14   | Facebook   0  their Play  0   featured: "Ride where it's legal."
+2026-12-25  people   96  Play  12   | Facebook   0  their Play  0   featured: "Create a ride."
+2026-12-26  people  121  Play   9   | Facebook   4  their Play  3   featured: "One ride package."
+2026-12-27  people  106  Play  12   | Facebook   3  their Play  3   featured: "Open a ride in one tap."
+2026-12-28  people  112  Play   2   | Facebook   1  their Play  1   featured: "Check in. Radio set."
+2026-12-29  people  112  Play   8   | Facebook   3  their Play  2   featured: "Every map, offline."
+2026-12-30  people   34  Play   6   | Facebook   0  their Play  0   featured: "Any trail map. Yours to add."
+
+== 2. TAGLINES (since tracking began, 2026-10-03; bottom counts from 2026-10-28; auto, vignette and bottom end 2026-10-29: site v14 has one featured ad and no strip)
+  tagline                                                   auto vignette  bottom  how-it   PLAY
+  "(the rider survey)"                                         0        0       0       0      0
+  "AI plans your ride."                                        0        0       0       0      4
+  "Any trail map. Yours to add."                               0        0       0       0      0
+  "Bring your friends."                                        0        0       0       0      0
+  "Check in. Radio set."                                       0        0       0       0      4
+  "Create a ride."                                             0        0       0       0     11
+  "Every map, offline."                                        0        0       0       0      2
+  "One map. Now in 3D."                                        0        0       0       0      1
+  "One ride package."                                          0        0       0       0      1
+  "Open a ride in one tap."                                    0        0       0       0      0
+  "Ride where it's legal."                                     0        0       0       0     12
+  "Six routes. One tap: a ride."                               0        0       0       0      1
+  "The right tool, every time."                                0        0       0       0      1
+  (unknown ad -- an older cached page)                                                         8
+
+== 3. TOP PATHS (featured ad first)
+   189  (landed on a document or the Articles page) > Manual
+    60  (landed on an article) > article:what-makes-grouptrack-different
+    27  (landed on an article) > article:compare-routes
+    24  (landed on an article) > article:the-ride-package
+    23  (landed on an article) > article:unassisted-ai-route-creation
+    23  (landed on an article) > article:trails-home-state-and-rider-trails
+    23  (landed on an article) > article:group-riding-over-mesh-radio
+    20  (landed on an article) > article:routes-with-pins
+    18  (landed on an article) > article:the-words-grouptrack-uses
+    17  (landed on an article) > article:offline-maps-along-your-route
+    16  (landed on an article) > article:open-a-ride-in-one-tap
+    15  (landed on an article) > article:turn-a-track-into-a-ride
+    14  (landed on a document or the Articles page) > Quick Start
+    13  (landed on an article) > article:map-type-filter-and-key
+    13  (landed on a document or the Articles page) > Release notes
+
+== 4. FACEBOOK VISITORS -- totals and their paths
+  60 visits from Facebook, 9 tapped Google Play (15%)
+    37  (landed on an article) > article:what-makes-grouptrack-different
+     7  (landed on an article) > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different
+     6  (home page only -- no tap)
+     4  (landed on an article) > article:what-makes-grouptrack-different > PLAY (article)
+     1  (landed on an article) > article:what-makes-grouptrack-different > PLAY (nav)
+     1  (landed on an article) > article:what-makes-grouptrack-different > PLAY (article) > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different
+     1  (landed on an article) > article:what-makes-grouptrack-different > PLAY (article) > article:what-makes-grouptrack-different
+     1  (landed on an article) > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different
+     1  "The right tool, every time." > PLAY (fbpost)
+     1  "One ride package." > article:what-makes-grouptrack-different > article:the-words-grouptrack-uses > article:unassisted-ai-route-creation > article:what-makes-grouptrack-different > PLAY (nav) > article:compare-routes > Quick Start > Manual > Release notes > Manual > Quick Start > Release notes > article:compare-routes > Manual > Quick Start > Release notes > article:compare-routes > Quick Start > Manual > Manual > Manual > Manual > Manual > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:unassisted-ai-route-creation > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > article:what-makes-grouptrack-different > Quick Start > Manual > Manual
+
+== 5. DOCUMENTS  (people per day who opened each; the v14 header and Start here went live 2026-10-29)
+  day        Quick Start  Manual Release notes Articles page
+  2026-12-17           4      28             2             4
+  2026-12-18           0       4             2             6
+  2026-12-19           0       1             0             4
+  2026-12-20           6       8             6             7
+  2026-12-21           4       7             5             5
+  2026-12-22           0       6             0             2
+  2026-12-23           3      14             3             3
+  2026-12-24           3       8             0             4
+  2026-12-25           1       6             3             3
+  2026-12-26           1       1             2             4
+  2026-12-27           2       3             2             3
+  2026-12-28           0       3             0             2
+  2026-12-29           4      10             3             4
+  2026-12-30           1       6             1             2
+
+== 6. ARTICLES  (people who read each article; from Facebook = Facebook referrer, fbclid or utm_source=facebook; Play = taps on the Play buttons in that article)
+  article                                    read   from FB  Play   Facebook post type (utm_medium)
+  what-makes-grouptrack-different             142        50    17   post 1  unknown 49  
+  unassisted-ai-route-creation                 92         0     5   
+  the-ride-package                             88         0     5   
+  group-riding-over-mesh-radio                 71         0     4   
+  trails-home-state-and-rider-trails           70         0     7   
+  compare-routes                               64         0     3   
+  routes-with-pins                             37         0    10   
+  open-a-ride-in-one-tap                       34         0     7   
+  the-words-grouptrack-uses                    34         0    10   
+  offline-maps-along-your-route                33         0     8   
+  turn-a-track-into-a-ride                     30         0     6   
+  map-type-filter-and-key                      29         0     5   
+  per day:
+    2026-12-21  18 article read(s)
+    2026-12-22  6 article read(s)
+    2026-12-23  8 article read(s)
+    2026-12-24  34 article read(s)
+    2026-12-25  20 article read(s)
+    2026-12-26  36 article read(s)
+    2026-12-27  26 article read(s)
+    2026-12-28  13 article read(s)
+    2026-12-29  36 article read(s)
+    2026-12-30  4 article read(s)
+
+== 7. FACEBOOK BY GROUP AND POST  (every Facebook visit since tracking began, credited to the group and post in its link -- old posts still count; untagged = no utm_content / utm_campaign in the link)
+  group (utm_content)      visitors  Play  articles  posts   last visit
+  (untagged)                     60     9        56      1   2026-12-29
+
+  post (utm_campaign)                visitors  Play  articles  groups   last visit
+  (untagged)                               58     8        51       0   2026-12-29
+  ipad-appstore                             2     1         5       0   2026-12-26
+
+== 8. RIDER SURVEY  (grouptrack.org/survey.html, the 3-question version of 11-09; the same device sending the same answers twice counts once)
+  0 answer(s)
