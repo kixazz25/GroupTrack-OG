@@ -988,6 +988,12 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     // MAPWIRE-2026-11-19: the host's handle on the page. Everything the Android host does with
     // webViewRef it now does with this, using Android's own scripts.
     val web = remember { mutableStateOf<WKWebView?>(null) }
+    // SCREENON-2026-12-30: the screen stays on while the map is open -- Android's rule (GroupTrackScreen.kt:232-237 keepScreenOn),
+    // released when the screen closes. One rule on both platforms (Fred 12-30 10:12); devices are on USB power while riding.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = true
+        onDispose { platform.UIKit.UIApplication.sharedApplication.idleTimerDisabled = false }
+    }
     // SEARCHFIT2-2026-11-19: E.Status. GtVecServer.offline already means "stored tiles only,
     // even with internet" -- Android's VecOnline.localOnly. Nothing set it until now.
     // INETSHARE-2026-12-18: the private flag is gone -- `offline` is the shared view model's (declared after `vm`, below).
@@ -1257,7 +1263,7 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     androidx.compose.runtime.LaunchedEffect(Unit) { meshHost.packetLines().collect { line -> onMessage("pkt", line) } }
     // IOSVM-2026-12-06: cartNodes / convoyState are the shared view model's (declared after it, below); the ADMITWINDOW diagnostic is IosVmPlatform.logcat
     // RIDESHARE-2026-12-05: the silent lead's mark for the board draw -- GroupTrackScreen.kt:468's expression (CODE RULE 1: null = the lead is not silent)
-    val rideLeadMark = { com.geeksville.mesh.convoy.GtRide.leadEstimate.value?.let { com.geeksville.mesh.convoy.GtLeadMark(it.leadId, it.lat, it.lon, it.lastLat, it.lastLon, it.silentMs) } }
+    // CARTLAYER-2026-12-30: rideLeadMark retired -- the lead mark is built inside the shared GtCartLayer.
     // IOSVM-2026-12-06: the iPad's GtBoard / GtRide / GtRec installs, GtRide.start and its role host are gone -- ConvoyViewModelShared
     // installs the board, the riding layer and REC with Android's hosts, starts GtRide, and owns the role reports (vm.startRoleReports).
     val endScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -1301,7 +1307,7 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     val showLeadTrack = vm.showLeadTrack.collectAsState()
     // INETSHARE-2026-12-18: "stored maps only" is the SHARED view model's, remembered by the ride map; at start, Android's map-load rule.
     val offline = vm.isOfflineMode.collectAsState()
-    androidx.compose.runtime.LaunchedEffect(Unit) { com.geeksville.mesh.grouptrack.GtMapActions.startOffline(vm, online.value) }
+    // MAPLOADIOS-2026-12-30: GtMapActions.startOffline retired here -- the shared start-up (onMapReady below) makes the same offline choice, as Android.
     val rideStatsNow: () -> String = { vm.rideStatsReport() }   // the view model's report (preset, interval, channel use), as Android
     val mapReadyN = remember { androidx.compose.runtime.mutableIntStateOf(0) }   // Android's mapReady: +1 each time the page finishes loading
     val checkInFiles = remember { com.grouptrack.shared.platform.IosRideFiles() }
@@ -1417,7 +1423,15 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
         // restart while map_keys.json and the Map keys panel held the rider's (Fred 12-03 17:05).
         else if (name == "onMapReady") {
             js("setTrailStyles(" + TrailFilterState.styleJson() + ")")
-            mapReadyN.intValue++   // IOSVM-2026-12-06: Android's mapReady++
+            // MAPLOADIOS-2026-12-30: THE MAP-ON-LOAD -- the shared GtRideMapState.onMapPageLoaded, the call Android's onPageFinished makes, with the
+            // iPad's primitives: map JS (+ its answer), reachability, the device fix, main-thread post / delayed post, the frame holders.
+            if (com.geeksville.mesh.grouptrack.GtRideMapState.onMapPageLoaded(vm, web.value == null,
+                    { c, done -> web.value?.evaluateJavaScript(c) { r, _ -> done?.invoke(r?.toString() ?: "null") } },
+                    { com.grouptrack.shared.platform.IosReachability.online() },
+                    { com.grouptrack.shared.platform.GtIosLocation.here()?.let { com.geeksville.mesh.convoy.LatLngPoint(it[0], it[1]) } },
+                    { blk -> rideSaveScope.launch { blk() } }, { ms, blk -> rideSaveScope.launch { kotlinx.coroutines.delay(ms); blk() } },
+                    { s, w, n, e -> bounds.value = doubleArrayOf(s, w, n, e) }))
+                mapReadyN.intValue++   // IOSVM-2026-12-06: Android's mapReady++ (MAPLOADIOS: counted when the start-up ran, as Android)
             com.geeksville.mesh.grouptrack.GtSplash.mapReady.value = true   // SPLASHREADY-2026-12-23 (the iPad phase certifies it)
             // IOSVM-2026-12-06: THE MAP-TOUCH PRIMITIVE -- Android reads the WebView's touch events (MOVE / POINTER_DOWN / UP); the page's own touch
             //  events, posted through the SHIM's Android.* relay, are the same fact on the iPad. Once per page (the flag).
@@ -1722,16 +1736,8 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     // IOSVM-2026-12-06: the iPad recorder (MyCartProcess + gtRecPoints), its GtIosLocation.onPosition feed and its messaging.events feed
     // are gone -- the shared ConvoyRecorder records (ONEFEED rules), and the view model feeds the board and the riding layer, as Android.
     // BOARDB1-2026-12-03: the page arrived (or came back) -> draw the board as it stands; the board only draws on a visible change
-    androidx.compose.runtime.LaunchedEffect(web.value, convoyState.value, mapReadyN.intValue) {   // IOSVM-2026-12-06: + convoyState, as GroupTrackScreen.kt:488
-        // CARTDRAWREADY-2026-12-29: + mapReadyN -- redraw once the page has LOADED (its cart code exists), not only when the web view object appears.
-        // CARTDRAW 20:45:08 proved the first draw hit a page with no gtCarts (markers=-1) and a still board never redrew it.
-        run { val n = convoyState.value.nodes; val m = n.firstOrNull { it.isMyCart }   // CARTDRAW-2026-12-29 log only
-            com.grouptrack.shared.log.gtLogger("CARTDRAW").i { "CARTDRAW-2026-12-29 page=" + (if (web.value != null) "ready" else "none") + " nodes=" + n.size + " mine=" + (m?.let { it.latitude.toString() + "," + it.longitude } ?: "none") } }
-        val w = web.value ?: return@LaunchedEffect
-        com.geeksville.mesh.convoy.GtBoardDraw.draw(convoyState.value.nodes, com.geeksville.mesh.convoy.GtRide.offTrackIds.value, rideLeadMark(),   // RIDESHARE-2026-12-05
-            { c -> w.evaluateJavaScript(c, null) }, { m -> com.grouptrack.shared.log.gtLogger("LEADEST").i { m } })
-        w.evaluateJavaScript("(typeof gtCarts==='object'?Object.keys(gtCarts).length:-1)+''") { r, _ -> com.grouptrack.shared.log.gtLogger("CARTDRAW").i { "CARTDRAW-2026-12-29 page markers=" + r } }   // CARTDRAW-2026-12-29 log only
-    }
+    // CARTLAYER-2026-12-30: the cart draw is the SHARED GtCartLayer (board, lead estimate, page loaded) -- Android calls the same.
+    com.geeksville.mesh.convoy.GtCartLayer(vm, mapReadyN.intValue, { web.value != null }) { c -> web.value?.evaluateJavaScript(c, null) }
 
     // IOSVM-2026-12-06 (RECFOLLOW): the record screen's camera -- the SHARED GtRecFollow GroupTrackScreen calls, with the view model's values
     com.geeksville.mesh.grouptrack.GtRecFollow(
@@ -1778,13 +1784,7 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
         override fun askTrackName() { pendingTrackName.value = ""; showNameDialog.value = true }   // as Android
         override fun toast(msg: String) { say("toast", msg) }
     }
-    // RIDESHARE-2026-12-05: as GroupTrackScreen.kt:465 -- the board redraws when the silent lead's estimate changes (show() draws on a visible change)
-    val rideEstNow = com.geeksville.mesh.convoy.GtRide.leadEstimate.collectAsState().value
-    androidx.compose.runtime.LaunchedEffect(rideEstNow) {
-        val w = web.value ?: return@LaunchedEffect
-        com.geeksville.mesh.convoy.GtBoardDraw.draw(com.geeksville.mesh.convoy.GtBoard.state.nodes, com.geeksville.mesh.convoy.GtRide.offTrackIds.value, rideLeadMark(),
-            { c -> w.evaluateJavaScript(c, null) }, { m -> com.grouptrack.shared.log.gtLogger("LEADEST").i { m } })
-    }
+    // CARTLAYER-2026-12-30: the lead-estimate redraw is inside the shared GtCartLayer above.
     // RIDESHARE-2026-12-05: the lead track, the gap-polyline dots and my track -- the SHARED GtRideLayer, as GroupTrackScreen.
     // The page's answer: WKWebView returns a JS true as an NSNumber; the layer reads "true", as Android's WebView gives it.
     com.geeksville.mesh.convoy.GtRideLayer(

@@ -54,6 +54,22 @@ internal object GtIosLocation {
         get() = del?.onPosition
         set(v) { del?.onPosition = v }
 
+    // BGREC-2026-12-30: the recorder's keep-alive (ConvoyRecorder host.keepAlive -> IosRecorderHost). Android holds a wake lock and a
+    // foreground service while RECORDING and keeps the screen on (GroupTrackScreen.kt:232-237); iOS needs these instead.
+    // Requires UIBackgroundModes=location in GroupTrack-Info.plist (allowsBackgroundLocationUpdates aborts the app without it).
+    private var recordingOn = false
+    fun recording(on: Boolean) {
+        recordingOn = on
+        // SCREENON-2026-12-30: screen-on is no longer tied to recording -- the map screen keeps it on while open (Android's rule).
+        val m = mgr ?: run { log.i { "IOSLOC-BGREC-2026-12-30 recording=" + on + " (location not started yet)" }; return }
+        m.allowsBackgroundLocationUpdates = on
+        m.pausesLocationUpdatesAutomatically = !on
+        m.showsBackgroundLocationIndicator = on
+        m.activityType = if (on) platform.CoreLocation.CLActivityTypeOtherNavigation else platform.CoreLocation.CLActivityTypeOther
+        if (on) m.startUpdatingLocation()   // (re)start: covers an earlier automatic pause
+        log.i { "IOSLOC-BGREC-2026-12-30 recording=" + on + ": background updates " + on + ", auto-pause " + !on }   // SCREENONFIX-2026-12-30
+    }
+
     /** Idempotent: the first call asks for permission and starts the updates. */
     fun start() {
         if (mgr != null) return
@@ -166,6 +182,12 @@ internal object GtIosLocation {
         override fun locationManager(manager: CLLocationManager, didUpdateHeading: CLHeading) {
             headingDeg = if (didUpdateHeading.trueHeading >= 0.0) didUpdateHeading.trueHeading else -1.0
             push()
+        }
+
+        // BGREC-2026-12-30: iOS paused the updates by itself. While recording, start them again (Apple: the app must restart them).
+        override fun locationManagerDidPauseLocationUpdates(manager: CLLocationManager) {
+            log.i { "IOSLOC-BGREC-2026-12-30 iOS paused location updates -- " + (if (recordingOn) "recording: restarting" else "not recording") }
+            if (recordingOn) manager.startUpdatingLocation()
         }
 
         override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {

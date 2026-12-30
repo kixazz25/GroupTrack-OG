@@ -64,12 +64,15 @@ object GtRideMapState {
         // CODE RULE 1: bbox null = no usable frame -> the next entry centres on my cart (RIDEENTRY). The layer states are still saved.
         val bbOk = frameOk(lastViewportSouth, lastViewportWest, lastViewportNorth, lastViewportEast)
         if (!bbOk) gtLogger("ConvoyMap").w { "MAPSTARTUP-2026-10-19: frame not saved (not usable): $lastViewportSouth,$lastViewportWest,$lastViewportNorth,$lastViewportEast" }
+        // FRAMEKEEP-2026-12-30 (Fred 12-30 10:40): an unusable view no longer ERASES the saved frame -- the previous one is kept, so the
+        // page's own wide default view (or closing the app zoomed out) cannot wipe the view the rider will reopen on.
+        val keptBox = if (bbOk) null else MapStateStore.readMap(MapStateStore.rideKey()).bbox
         // GTROUTE1-2026-10-23: ONE MAP's RouteState -- GtRoute.routeState()'s body (ROUTERECOVER-2026-12-02: the rule is GtRouteDialogs.routeStateNow)
         val rs = GtRouteDialogs.routeStateNow()?.let { MapStateStore.RouteState(open = it.open, status = it.status, draftName = it.draftName) }
         // RIDEMAPLOG-2026-12-29: certification -- what this WRITE puts in the persistence JSON.
-        gtLogger("RIDEMAPSTATE").i { "RIDEMAPSTATE write: " + describe(types) + " frame=" + (if (bbOk) "" + lastViewportSouth + "," + lastViewportWest + "," + lastViewportNorth + "," + lastViewportEast else "not saved") }
+        gtLogger("RIDEMAPSTATE").i { "RIDEMAPSTATE write: " + describe(types) + " frame=" + (if (bbOk) "" + lastViewportSouth + "," + lastViewportWest + "," + lastViewportNorth + "," + lastViewportEast else (if (keptBox != null) "not usable -- previous kept" else "not saved")) }
         MapStateStore.saveMap(MapStateStore.rideKey(), MapStateStore.MapSnapshot(types, MapStateStore.PanelBoxes(),
-            if (bbOk) MapStateStore.BBox(lastViewportSouth, lastViewportWest, lastViewportNorth, lastViewportEast) else null, null, rs))
+            if (bbOk) MapStateStore.BBox(lastViewportSouth, lastViewportWest, lastViewportNorth, lastViewportEast) else keptBox, null, rs))   // FRAMEKEEP-2026-12-30
     }
 
     /**

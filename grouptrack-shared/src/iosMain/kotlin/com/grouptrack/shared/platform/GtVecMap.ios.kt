@@ -121,35 +121,7 @@ private fun gtRoot(): String =
 
 private fun gtFile(rel: String): String = gtRoot() + "/" + rel
 
-/**
- * MAPFRAME-2026-11-18: the frame the last session left, from the panel json.
- *
- * The page opens at its own hardcoded default (center [-98.5,39.5] zoom 4, vecmap_main.html:31)
- * and holds no localStorage, so only the host can reposition it. GtMapState reads the panel
- * json in SHARED code; IosFiles and IosImportPaths are already here.
- *
- * mapFrameOk is GroupTrackScreen.kt:3884 verbatim: never 0,0,0,0 (a frame the map never
- * reported), north above south, east above west, and no more than 2 degrees across -- a
- * world-size frame is not a position, it is a map that never settled.
- */
-private fun mapFrameOk(s: Double, w: Double, n: Double, e: Double): Boolean =
-    !(s == 0.0 && w == 0.0 && n == 0.0 && e == 0.0) && n > s && e > w && (n - s) <= 2.0 && (e - w) <= 2.0
-
-@OptIn(ExperimentalForeignApi::class)
-private fun restoreFrame(web: WKWebView, log: (String) -> Unit) {
-    val bb = try {
-        GtMapState(IosFiles(), IosImportPaths()).readMap(GtMapState.rideKey()).bbox
-    } catch (e: Throwable) {
-        log("panel json unreadable: " + e.message); return
-    }
-    if (bb == null) { log("no saved frame in the panel json -- the page keeps its own default"); return }
-    if (!mapFrameOk(bb.south, bb.west, bb.north, bb.east)) {
-        log("saved frame not usable: " + bb.south + "," + bb.west + "," + bb.north + "," + bb.east); return
-    }
-    // GroupTrackScreen.kt:1081 verbatim -- fitBounds takes [lats] then [lons]
-    web.evaluateJavaScript("fitBounds([" + bb.south + "," + bb.north + "],[" + bb.west + "," + bb.east + "])", null)
-    log("restored frame " + bb.south + "," + bb.west + " .. " + bb.north + "," + bb.east)
-}
+// MAPLOADIOS-2026-12-30: restoreFrame + mapFrameOk retired -- the shared start-up (GtRideMapState.onMapPageLoaded) restores the frame, as on Android.
 
 /**
  * VECSTORE-2026-11-18: the page's onViewportChanged -> the SHARED GtSpatial (on its own queue)
@@ -174,8 +146,6 @@ private class SpatialRunner(private val log: (String) -> Unit) {
     private var spatial: GtSpatial? = null
     private var opened = false
     private var seq = 0
-    // IOSFRAMEWRITE-2026-11-21: the last frame written, so a pan that ends where it began writes nothing.
-    private var lastFrame = ""
 
     fun request(args: String) {
         val v = args.trim().removePrefix("[").removeSuffix("]").split(",").mapNotNull { it.trim().toDoubleOrNull() }
@@ -193,26 +163,7 @@ private class SpatialRunner(private val log: (String) -> Unit) {
             com.geeksville.mesh.convoy.SpatialDisplayManager.processViewport(v[1], v[3], v[0], v[2], v[4].toInt(), d.first, d.second,
                 if (w0 == null) null else { js, done -> (web ?: w0).evaluateJavaScript(js) { res, _ -> done?.invoke(res?.toString() ?: "null") } })
             val ms = ((NSDate().timeIntervalSince1970 - t0) * 1000).toInt()
-            // IOSFRAMEWRITE-2026-11-21: save the frame the rider is looking at, so the next launch opens here
-            // instead of the page default (zoom 4, mid-US) where trails are below TRAILS_MIN_ZOOM.
-            // readMap -> copy -> saveMap because saveMap writes the WHOLE snapshot. Only frames
-            // mapFrameOk accepts are written, so a wide view never overwrites a usable one.
-            run {
-                val fn = v[0]; val fs = v[1]; val fe = v[2]; val fw = v[3]
-                if (mapFrameOk(fs, fw, fn, fe)) {
-                    val key = "" + fs + "," + fw + "," + fn + "," + fe
-                    if (key != lastFrame) {
-                        lastFrame = key
-                        try {
-                            val st = GtMapState(IosFiles(), IosImportPaths())
-                            val k = GtMapState.rideKey()
-                            st.saveMap(k, st.readMap(k).copy(bbox = GtBBox(fs, fw, fn, fe, v[4])))
-                        } catch (ex: Throwable) {
-                            dispatch_async(dispatch_get_main_queue()) { log("frame save failed: " + ex.message) }
-                        }
-                    }
-                }
-            }
+            // MAPLOADIOS-2026-12-30: the iPad's second frame writer retired -- the shared GtRideMapState.save writes the frame on the 400 ms settle.
             dispatch_async(dispatch_get_main_queue()) { log("app z" + v[4].toInt() + " -- SpatialDisplayManager " + ms + " ms") }
         }
     }
@@ -413,9 +364,7 @@ fun GtVecMap(
         GtVecMessages { fn, args ->
             onMessage(fn, args)
             if (fn == "onViewportChanged") runner.request(args)
-            // MAPFRAME-2026-11-18: reposition once the page exists -- before onMapReady there is
-            // no map object to move.
-            if (fn == "onMapReady") runner.web?.let { w -> restoreFrame(w) { s -> onMessage("frame", s) } }
+            // MAPLOADIOS-2026-12-30: the start-up (frame restore, RIDEENTRY, offline choice) is the shared call in GtIosPanels' onMapReady.
         }
     }
     val server = remember { GtVecServer { s -> onMessage("server", s) } }

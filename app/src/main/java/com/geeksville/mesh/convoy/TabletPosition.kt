@@ -72,12 +72,12 @@ object TabletPosition {
         }
         return try {
             val req = com.google.android.gms.location.LocationRequest.Builder(
-                com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, 3000L).build()   // every 3 s
+                com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, 1000L).build()   // every 1 s -- FEED1S-2026-12-30 (Fred 12-30: was 3 s; iOS already ~1 s)
             com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(ctx.applicationContext)
                 .requestLocationUpdates(req, cb, android.os.Looper.getMainLooper())
             callback = cb
             startGnss(ctx.applicationContext)   // GPSLAMP-2026-10-19
-            gtLogger("TABLETPOS").i { "ONEFEED-2026-10-19: feed started (fused, high accuracy, 3 s) -- listeners " + listeners.size }
+            gtLogger("TABLETPOS").i { "ONEFEED-2026-10-19: feed started (fused, high accuracy, 1 s) -- listeners " + listeners.size }
             true
         } catch (e: Exception) {
             gtLogger("TABLETPOS").e { "ONEFEED-2026-10-19: feed refused: " + e.message }

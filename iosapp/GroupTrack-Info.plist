@@ -137,5 +137,12 @@
 			</dict>
 		</dict>
 	</array>
+	<!-- BGREC-2026-12-30: recording keeps GPS running with the screen off (Android: ConvoyGpsService foreground service) -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<!-- BGBLE-2026-12-30: the radio link (Bluetooth) keeps running with the screen off -- a no-GPS iPad records from the radio -->
+		<string>bluetooth-central</string>
+	</array>
 </dict>
 </plist>

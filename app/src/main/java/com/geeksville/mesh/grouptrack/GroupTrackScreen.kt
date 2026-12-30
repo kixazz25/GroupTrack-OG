@@ -446,12 +446,8 @@ fun GroupTrackScreen(
     var mapReady by remember { mutableStateOf(0) } // increments each time map page finishes loading
 
     // ── Push node markers to Leaflet map ────────────────────────────────────
-    LaunchedEffect(convoyState, leadEstimate) {   // LEADEST-2026-10-20: + the silent lead's estimate
-        val wv = webViewRef.value ?: return@LaunchedEffect
-        // BOARDA3-2026-12-03: the carts are drawn by shared code (GtBoardDraw) -- Android hands in its page and its log, as before inside wv.post
-        val est = leadEstimate?.let { GtLeadMark(it.leadId, it.lat, it.lon, it.lastLat, it.lastLon, it.silentMs) }   // CODE RULE 1: null = the lead is not silent
-        wv.post { GtBoardDraw.draw(convoyState.nodes, offTrackIds, est, { c -> mapJs(c) }, { m -> gtLogger("LEADEST").i { m } }) }
-    }
+    // CARTLAYER-2026-12-30: the cart draw is the SHARED GtCartLayer -- board, lead estimate AND page loaded (mapReady), as the iPad.
+    com.geeksville.mesh.convoy.GtCartLayer(viewModel, mapReady, { webViewRef.value != null }) { c -> mapJs(c) }
 
     // ── Map zoom/center based on HUD mode ── RECFOLLOW-2026-12-06: FT-03 (REC-start centre), the follow (LEADVIS / ESTVIEW /
     //  GROUPFIT70) and HUDFIT MOVED AS IS to shared (GtRecFollow) -- the iPad runs the same. Android hands in its values and its page.
@@ -834,102 +830,11 @@ fun GroupTrackScreen(
                         setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
                         webViewClient = object : android.webkit.WebViewClient() {
                             override fun onPageFinished(view: android.webkit.WebView?, url: String?) {
-                            // HTMLVER-2026-08-13B: read the HTML's own version back so settings
-                            // can show it. Cheap, once per page load.
-                            mapJs("window.__htmlVersion || ''") { v ->
-                                val clean = v?.trim('"') ?: ""
-                                if (clean.isNotBlank() && clean != "null") {
-                                    ConvoyConfig.MAP_HTML_VERSION = clean
-                                    gtLogger("HtmlVer").i { "HTMLVER-2026-08-13B loaded $clean" }
-                                }
-                            }
-
-                                mapJs("setRouteMode(false)")
-                                // NOJUMP-2026-10-23: ONE MAP -- the page's own late "centre on my location" may not move the map.
-                                mapJs("window.gtNoAutoView = true;")
-                                // GTROUTE1-2026-10-23: ONE MAP's Route+ -- the page lets route taps through.
-                                mapJs("window.gtOneMapRoute = true;")
-                                // Auto-sense connectivity: use local tiles if no internet
-                                if (view == null) return   // MAPLOAD-2026-12-05: was `val ctx = view?.context ?: return` (ctx only fed the two device reads below)
-                                val hasInternet = mapHasInternet()   // MAPLOAD-2026-12-05: ConnectivityManager -> the primitive
-                                // PERSISTVIEW-2026-10-23: this map's saved type (if still a slot) and its saved offline choice.
-                                val savedView = MapStateStore.readView(MapStateStore.rideKey())
-                                if (savedView.mapType.isNotEmpty() && MapSourceManager.getSlotSources().any { it.first == savedView.mapType })
-                                    ConvoyConfig.ACTIVE_TILE_SOURCE = savedView.mapType
-                                val goLocal = !hasInternet || savedView.offline
-                                val shownType = ConvoyConfig.ACTIVE_TILE_SOURCE
-                                mainPost { viewModel.setMapTypeLabel(shownType) }   // label = tiles
-                                val tileUrl = if (!goLocal) {
-                                    ConvoyConfig.TILE_SOURCES[ConvoyConfig.ACTIVE_TILE_SOURCE] ?: return
-                                } else {
-                                    gtLogger("ConvoyMap").d { if (!hasInternet) "No internet — auto-switching to local tiles" else "PERSISTVIEW: saved choice is LOCAL" }
-                                    ConvoyConfig.LOCAL_TILE_BASE + ConvoyConfig.ACTIVE_TILE_SOURCE + "/{z}/{x}/{y}.png"
-                                }
-                                if (goLocal) {
-                                    // Auto-set offline mode so source button taps also use local tiles
-                                    mainPost {
-                                        viewModel.setLocalTiles(true)
-                                        viewModel.setOfflineMode(true)
-                                    }
-                                }
-                                mainPostDelayed(600) {   // MAPLOAD-2026-12-05: was view?.postDelayed({ ... }, 600)
-                                    mapJs("setTileUrl('$tileUrl', '${ConvoyConfig.ACTIVE_TILE_SOURCE}')")
-                                    val overlayJson = MapSourceManager.getOverlayJson(ConvoyConfig.ACTIVE_TILE_SOURCE)
-                                    if (overlayJson != "[]") {
-                                        mapJs("setOverlayLayers('${overlayJson.replace("'", "\'")}')")
-                                    }
-                                    // [Fix2] Entry restore vs GPS. Re-read FRESH (cmSeed remembered
-                                    // from first compose; stale on re-entry). bbox present = in-session
-                                    // re-entry -> restore saved frame; absent = cold launch -> GPS.
-                                    val rsEntry = MapStateStore.readMap(MapStateStore.rideKey())
-                                    val bbEntry = rsEntry.bbox
-                                    // MAPSTARTUP-2026-10-19 (Fred 10-19 14:35): the saved frame is restored ONLY when online and usable; otherwise RIDEENTRY
-                                    // below centres on my cart at z15 (the live viewport draw then fills the displayed layers for that view).
-                                    val frameUse = bbEntry != null && hasInternet && mapFrameOk(bbEntry.south, bbEntry.west, bbEntry.north, bbEntry.east)
-                                    if (bbEntry != null && !frameUse) gtLogger("ConvoyMap").i { "MAPSTARTUP-2026-10-19: saved frame NOT restored (" + (if (!hasInternet) "offline" else "not usable: ${bbEntry.south},${bbEntry.west},${bbEntry.north},${bbEntry.east}") + ") -- centring on my cart" }
-                                    if (bbEntry != null && frameUse) {
-                                        // SEED lastViewport* BEFORE draw — closes the stale window for
-                                        // other readers (route-snap, save) until onViewportChanged fires.
-                                        lastViewportSouth = bbEntry.south; lastViewportWest = bbEntry.west
-                                        lastViewportNorth = bbEntry.north; lastViewportEast = bbEntry.east
-                                        mapJs("fitBounds([${bbEntry.south},${bbEntry.north}],[${bbEntry.west},${bbEntry.east}])")
-                                        gtLogger("ConvoyMap").d { "Restored persisted frame" }
-                                        SpatialDisplayManager.drawPersistedState(MapStateStore.rideKey(), ::mapJs)   // SPATIALSHARE-2026-12-05: the map function where the WebView was
-                                    } else {
-                                        // Trails loaded on demand via TRAILS button
-                                        // Center map on device last known location
-                                        try {
-                                            val loc = lastKnownFix()   // MAPLOAD-2026-12-05: LocationManager GPS ?: NETWORK -> the primitive (throws SecurityException as before)
-                                            // RIDEENTRY-2026-10-03 (Fred): entering the ride map ALWAYS positions it. My cart from the TICK first (radio GPS
-                                            // or tablet GPS, whichever the tick is using); then Android's cached fix; else wait for the first fix
-                                            // (every 2 s, up to 2 minutes) instead of leaving the map at its default view.
-                                            val meNow = viewModel.convoyState.value.nodes.firstOrNull { it.isMyCart && it.latitude != 0.0 && it.longitude != 0.0 }
-                                            if (meNow != null) {
-                                                gtLogger("ConvoyMap").d { "RIDEENTRY: centring on my cart from the tick: ${meNow.latitude}, ${meNow.longitude}" }
-                                                mapJs("setView(${meNow.latitude}, ${meNow.longitude}, 15)")
-                                            } else if (loc != null && loc.latitude != 0.0 && loc.longitude != 0.0) {
-                                                gtLogger("ConvoyMap").d { "Centering map on device GPS: ${loc.latitude}, ${loc.longitude}" }
-                                                mapJs("setView(${loc.latitude}, ${loc.longitude}, 15)")
-                                            } else {
-                                                gtLogger("ConvoyMap").w { "RIDEENTRY: no position yet -- centring on the first fix" }
-                                                fun centreOnFirstFix(triesLeft: Int) {
-                                                    mainPostDelayed(2000) {   // MAPLOAD-2026-12-05: was wv.postDelayed({ ... }, 2000)
-                                                        val m = viewModel.convoyState.value.nodes.firstOrNull { it.isMyCart && it.latitude != 0.0 && it.longitude != 0.0 }
-                                                        if (m != null) {
-                                                            gtLogger("ConvoyMap").d { "RIDEENTRY: first fix -- centring: ${m.latitude}, ${m.longitude}" }
-                                                            mapJs("setView(${m.latitude}, ${m.longitude}, 15)")
-                                                        } else if (triesLeft > 0) {
-                                                            centreOnFirstFix(triesLeft - 1)
-                                                        }
-                                                    }
-                                                }
-                                                centreOnFirstFix(60)
-                                            }
-                                        } catch (e: SecurityException) {
-                                            gtLogger("ConvoyMap").w { "Location permission not granted — map stays at default view" }
-                                        }
-                                    }
-                                }
+                                // MAPLOADAND-2026-12-30: the map-on-load body moved to shared GtRideMapState.onMapPageLoaded (12-05 step 4b) -- the iPad runs the same.
+                                // Dropped with it (measured 12-30): the dead raster calls, the dead map-type label, the label-only ACTIVE_TILE_SOURCE restore.
+                                if (!GtRideMapState.onMapPageLoaded(viewModel, view == null, { js, d -> mapJs(js, d) }, { mapHasInternet() }, { lastKnownFix() },
+                                        { blk -> mainPost(blk) }, { ms, blk -> mainPostDelayed(ms, blk) },
+                                        { s, w, n, e -> lastViewportSouth = s; lastViewportWest = w; lastViewportNorth = n; lastViewportEast = e })) return
                                 mapReady++
                             }
                             override fun shouldInterceptRequest(view: android.webkit.WebView?, request: android.webkit.WebResourceRequest?): android.webkit.WebResourceResponse? {

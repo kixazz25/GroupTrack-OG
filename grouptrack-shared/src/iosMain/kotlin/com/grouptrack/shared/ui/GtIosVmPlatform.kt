@@ -156,5 +156,7 @@ internal object IosRecorderHost : ConvoyRecorderHost {
         IosPositionFeed.add(key) { t -> onFix(t.latitude, t.longitude, t.fix.altitudeM, if (t.hasAccuracy()) t.accuracy else null) }
     override fun stopFeed() { IosPositionFeed.remove(key) }
     // Android: wake lock + notification. iOS keeps a recording alive through location-Always (GtRecFlow asks for it); nothing to hold.
-    override fun keepAlive(state: ConvoyRecorder.State) {}
+    override fun keepAlive(state: ConvoyRecorder.State) {   // BGREC-2026-12-30: was a no-op -- GPS stopped when the screen locked
+        GtIosLocation.recording(state == ConvoyRecorder.State.RECORDING)
+    }
 }
