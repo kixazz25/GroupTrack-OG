@@ -136,17 +136,13 @@ object GtPanelChromeIos : GtPanelChrome {
 
     private val log = gtLogger("GtChromeIos")
 
-    /**
-     * IOSHELPCHROME-2026-11-20: where this host's document viewer is.
-     *
-     * CODE RULE 1 -- why nullable: this chrome is an OBJECT and outlives every composable, so before
-     * GtGroupTrackScreen has composed there is no viewer to open. Null is that real state, and a tap
-     * then is LOGGED rather than swallowed (SKIPLOUD).
-     */
-    var opener: ((String) -> Unit)? = null
+    // ISSUESHARE-2026-12-30: ISSUE is the SHARED GtIssue (GtIssueReport.kt); the iPad installs its platform pieces with the chrome.
+    init { com.geeksville.mesh.grouptrack.GtIssue.platform = IosIssuePlatform }
+
+    // HELPWINDOW-2026-12-30: the opener is retired -- HELP opens the SHARED GtHelpView / GtHelpViewer (GtHelpWindow.kt).
 
     /** IOSQLAUNCH-2026-11-25: the iPad's download queue, for QueueSummary. CODE RULE 1 -- why nullable: the
-     *  same reason as [opener] -- this chrome is an OBJECT, and before GtGroupTrackScreen composes there is
+     *  same reason the help opener had -- this chrome is an OBJECT, and before GtGroupTrackScreen composes there is
      *  no queue. Set by the screen right where it builds dlQueue. */
     var queue: GtDownloadQueue? = null
 
@@ -170,98 +166,18 @@ object GtPanelChromeIos : GtPanelChrome {
     override fun openHelp(id: String) {
         GtHelpLinks.load(IosHelpAssets())
         val link = GtHelpLinks.linkFor(id)
-        val open = opener
-        if (open == null) {
-            log.w { "IOSHELPCHROME-2026-11-20: openHelp(" + id + ") -> " + link + " -- no opener set yet" }
-            return
-        }
         log.i { "IOSHELPCHROME-2026-11-20: openHelp(" + id + ") -> " + link }
-        open(link)
+        com.geeksville.mesh.grouptrack.GtHelpView.openDoc(link)   // HELPWINDOW-2026-12-30: the shared viewer
     }
 
-    /** Drawn dim and inert: present, so its absence is a visible gap, not a missing control. */
+    // ISSUESHARE-2026-12-30: ISSUE and its report panel / CAPTURE bar are the SHARED ones (Android's), on IosIssuePlatform.
     @Composable
-    /**
-     * IOSISSUE-2026-11-20: LIVE. It sits in GtPanel's header beside HELP by the standard
-     * (GtPanel.kt:261, ISSUE-2026-10-24); only this platform half was missing. It drew dim and inert
-     * so the absence was visible -- that was deliberate, and it is no longer an absence.
-     */
-    override fun IssueButton(id: String, color: Color) {
-        Text(
-            "ISSUE",
-            color = color,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.clickable { IosIssue.start(id) },
-        )
-    }
+    override fun IssueButton(id: String, color: Color) = com.geeksville.mesh.grouptrack.GtIssueButton(id, color)
 
-    /**
-     * IOSISSUE-2026-11-20: the report panel and the CAPTURE bar. GtTheme draws this over every
-     * screen (GtPanel.kt:123), which is why ISSUE works everywhere once this exists.
-     */
     @Composable
-    override fun IssueHost() {
-        if (IosIssue.open.value) {
-            com.geeksville.mesh.grouptrack.GtAlertDialog(
-                onDismissRequest = { IosIssue.cancel() },
-                title = { Text("Report an issue \u00b7 " + IosIssue.function) },
-                text = {
-                    androidx.compose.foundation.layout.Column {
-                        Text(
-                            "Screens captured: " + IosIssue.shotCount() +
-                                ". Say what went wrong; the screens go with it.",
-                            color = Gt.dim, fontSize = 13.sp,
-                        )
-                        com.geeksville.mesh.grouptrack.GtTextField(   // IOSHELPTOP-2026-12-01: the common field (was Material's colours -- blue on blue)
-                            value = IosIssue.note.value,
-                            onValueChange = { v -> IosIssue.note.value = v },
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = "What is wrong",
-                        )
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { IosIssue.finish() }) {
-                        // The label says where it is going, as Android's two paths do.
-                        Text(if (GtIssueMode.sendsEmail.value) "SEND" else "SAVE HERE", color = Gt.accent, fontWeight = FontWeight.Bold)
-                    }
-                },
-                dismissButton = {
-                    Row {
-                        TextButton(onClick = {
-                            // Android: hide the panel so the rider can navigate, then CAPTURE.
-                            IosIssue.open.value = false
-                            IosIssue.nextPending.value = true
-                        }) { Text("+ NEXT SCREEN", color = Gt.accent) }
-                        TextButton(onClick = { IosIssue.cancel() }) { Text("CANCEL", color = Gt.accent) }
-                    }
-                },
-                containerColor = Gt.panel,
-                titleContentColor = Gt.text,
-                textContentColor = Gt.text,
-            )
-        } else if (IosIssue.nextPending.value) {
-            // The CAPTURE bar: the rider has navigated; one tap takes the next screen.
-            Row(
-                modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-            ) {
-                Text(
-                    "\u23fa  CAPTURE THIS SCREEN",
-                    color = Gt.accent,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .background(Gt.panel)
-                        .clickable { IosIssue.captureNext() }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-                TextButton(onClick = { IosIssue.cancel() }) { Text("CANCEL") }
-            }
-        }
-    }
+    override fun IssueHost() = com.geeksville.mesh.grouptrack.GtIssueHost()
 
+    // ISSUESHAREFIX-2026-12-30: restored -- gt_issueshare v1 cut these two members by mistake.
     /** The interface's own note: Android-only today, iOS draws nothing. */
     @Composable
     override fun UtahPrivatePanel() = com.geeksville.mesh.grouptrack.GtUtahPrivatePanel()   // UTAHSHARE-2026-12-02: the shared panel
@@ -780,107 +696,7 @@ internal fun installIosStateImportSeams() {
     }
 }
 
-/**
- * IOSISSUE-2026-11-20: the iPad's ISSUE report, from GtIssue.kt:86-172.
- *
- * An OBJECT, like Android's: the chrome that draws the control is an object too, and a report must
- * survive the rider navigating to another screen -- that IS the "+ NEXT SCREEN" flow.
- */
-private object IosIssue {
-    private val log = gtLogger("GtIosIssue")
-    private val capture = IosScreenCapture()
-    private val sink = IosArtifactSink()
-
-    /** the report panel is showing */
-    val open = mutableStateOf(false)
-    /** between "+ NEXT SCREEN" and CAPTURE: the rider is moving to the next screen */
-    val nextPending = mutableStateOf(false)
-    val note = mutableStateOf("")
-    var function = ""
-        private set
-    private var stamp = ""
-    private val shots = ArrayList<String>()
-
-    fun shotCount(): Int = shots.size
-
-    /** Android's stamp format, SimpleDateFormat("yyyy-MM-dd_HHmmss") (GtIssue.kt:99). */
-    private fun stampNow(): String {
-        val t = IosClock.localNow()
-        fun p(n: Int, w: Int = 2): String = n.toString().padStart(w, '0')
-        return p(t.year, 4) + "-" + p(t.month) + "-" + p(t.day) + "_" + p(t.hour) + p(t.minute) + p(t.second)
-    }
-
-    /** ISSUE pressed: a new report, the screen captured as it is (GtIssue.start). */
-    fun start(fid: String) {
-        GtIssueMode.load(IosSettings())
-        capture.clear(); shots.clear()
-        note.value = ""; function = fid
-        stamp = stampNow()
-        shoot()
-        open.value = true
-    }
-
-    /** "+ NEXT SCREEN" -> CAPTURE: the screen now showing (GtIssue.captureNext). */
-    fun captureNext() {
-        shoot()
-        nextPending.value = false
-        open.value = true
-    }
-
-    private fun shoot() {
-        val name = "issue_" + stamp + "_" + (shots.size + 1) + ".jpg"
-        val h = capture.capture(name)
-        if (h == null) log.e { "IOSISSUE-2026-11-20: no shot for " + name }
-        else shots.add(h)
-    }
-
-    /** GtIssue.details(), transcribed. */
-    private fun details(): String {
-        val b = IosBuildInfo()
-        val mode = if (GtGroupMode.on.value) "Group" else "My device"
-        return "Function: " + function + "\nApp: " + b.appVersion() + "\nMode: " + mode +
-            "\nDevice: " + b.device() +
-            "\nWhen: " + stamp.replace('_', ' ') + "\nScreens: " + shots.size +
-            "\n\nWhat is wrong:\n" + note.value.trim() + "\n"
-        // ⚠ Android appends GtRoute.issueText() for route reports (AIFAIL-2026-11-03). Those live in
-        // RouteModule.kt, app-side -- not in shared GtRoute -- so an iPad route report does not
-        // carry the recipe. Stated, not silently dropped.
-    }
-
-    /** SEND (email) or keep it here (GtIssue.finish). */
-    fun finish() {
-        val text = details()
-        // Android also writes issue_<stamp>.txt beside the shots, so the report exists even if no
-        // mail app takes it. Same here, and it goes out as an attachment too.
-        val txt = capture.let { _ ->
-            val p = IosArtifactSink().saveToMapFeatures("issue_" + stamp + ".txt", text)
-            if (p == null) log.e { "IOSISSUE-2026-11-20: could not write the report text" }
-            p
-        }
-        open.value = false
-        nextPending.value = false
-        if (GtIssueMode.sendsEmail.value) {
-            val handles = ArrayList<String>(shots)
-            if (txt != null) handles.add(txt)
-            // MAILCOMPOSE-2026-12-10: the Mail composer carries To and the subject -- neither goes in the body any more.
-            val subject = "GroupTrack issue \u00b7 " + function + " \u00b7 " + IosBuildInfo().appVersion()
-            val ok = sink.emailTo(ISSUE_TO, handles, subject, text)
-            log.i { "IOSISSUE-2026-11-20: " + (if (ok) "mail presented" else "no mail account -- nothing presented") +
-                " with " + handles.size + " file(s)" }
-        } else {
-            log.i { "IOSISSUE-2026-11-20: kept on this iPad -- " + shots.size + " screen(s)" }
-        }
-        shots.clear()
-    }
-
-    fun cancel() {
-        capture.clear(); shots.clear()
-        open.value = false; nextPending.value = false
-    }
-}
-
-/** GtIssue.TO (GtIssue.kt:67). MAILCOMPOSE-2026-12-10: set as the Mail composer's To. */
-private const val ISSUE_TO = "support@grouptrack.org"
+// ISSUESHARE-2026-12-30: IosIssue retired -- the shared GtIssue (GtIssueReport.kt) on IosIssuePlatform (GtIosIssue.kt).
 
 internal object IosProfile {   // STARTUPSTD-2026-12-03: internal -- the startup profile step uses it
     private val log = gtLogger("GtIosProfile")
@@ -907,62 +723,7 @@ internal object IosProfile {   // STARTUPSTD-2026-12-03: internal -- the startup
     )
 }
 
-/**
- * IOSHELP-2026-11-19: A.MENU > menu.help's document viewer. Its own function so
- * @OptIn(ExperimentalForeignApi::class) covers CGRectMake alone -- GtVecMap.ios.kt annotates per
- * function for the same reason, and putting it on GtGroupTrackScreen would opt the whole screen in.
- */
-@OptIn(ExperimentalForeignApi::class)
-@Composable
-internal fun IosDocView(key: String, onClose: () -> Unit) {   // STARTUPSTD-2026-12-03: internal -- startup HELP
-                // IOSHELP-2026-11-19: the document, read from the BUNDLE by file path and shown in a
-                // WKWebView -- the UIKitView + WKWebView pattern GtVecMap.ios.kt already proves.
-                // ⚠ loadFileURL, not loadHTMLString: the manual is 10.8 MB of base64 screenshots.
-                // IOSDOCFRAG-2026-11-25: the FRAGMENT is carried, as Android's GtHelpViewer.kt:53-59
-                //   (file:///android_asset/<doc>#<frag>). Every panel's HELP passes "manual#<id>", and the
-                //   manual's own script opens that section from location.hash on load. (Was dropped --
-                //   IOSHELP-2026-11-19 -- so HELP opened the manual at its top.)
-                val asset = docsAssetFor(key.substringBefore("#"))
-                val path = if (asset == null) null else iosBundleAssetPath(asset)
-                // IOSDOCCLOSE-2026-12-06: CLOSE ABOVE the page, not over it -- a UIKitView is native and paints above Compose on iOS,
-                // so a CLOSE row drawn over the WKWebView was hidden under it (the release notes opened with no way out).
-                androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(Gt.panel)) {
-                    Row(
-                        Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp),
-                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-                    ) {
-                        // DOCSCHOOSER-2026-09-02's lesson: a document must have a visible way out.
-                        TextButton(onClick = onClose) {
-                            Text("CLOSE", color = Gt.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                    if (path == null) {
-                        // CODE RULE 1: a build made before gt_iosres_2026-11-19_v2.py ran has no
-                        // documents in its bundle. Say so; do not pretend and do not throw.
-                        Text(
-                            "This document is not in this build.\n\nRun gt_iosres_2026-11-19_v2.py --apply and rebuild.",
-                            color = Gt.text, fontSize = 15.sp,
-                            modifier = Modifier.statusBarsPadding().padding(24.dp),
-                        )
-                    } else {
-                        UIKitView(
-                            factory = {
-                                val web = WKWebView(
-                                    frame = CGRectMake(0.0, 0.0, 0.0, 0.0),
-                                    configuration = WKWebViewConfiguration(),
-                                )
-                                val u = NSURL.fileURLWithPath(path)
-                                val frag = key.substringAfter("#", "")
-                                val s = u.absoluteString
-                                val at = if (frag.isEmpty() || s == null) u else (NSURL.URLWithString(s + "#" + frag) ?: u)
-                                web.loadFileURL(at, allowingReadAccessToURL = u)   // read access is the FILE, the URL carries the section
-                                web
-                            },
-                            modifier = Modifier.fillMaxWidth().weight(1f),   // IOSDOCCLOSE-2026-12-06: the rest of the height, under CLOSE
-                        )
-                    }
-                }
-}
+// HELPWINDOW-2026-12-30: IosDocView retired -- the shared GtHelpViewer draws the document through GtDocWebView (GtDocWeb.ios.kt).
 
 @Composable
 fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
@@ -1113,13 +874,7 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     // IOSHELP-2026-11-19: menu.help. Android keeps a docsView + a back stack (GroupTrackScreen.kt:397);
     // the iPad shows ONE document at a time over the map, which is all the chooser can reach.
     // LAUNCHSHARE-2026-12-01: helpOpen retired -- DocsLauncher
-    val docView = remember { mutableStateOf("") }
-    // IOSHELPCHROME-2026-11-20: hand the chrome the document viewer that already exists in this
-    // screen. A SideEffect, not a one-shot: it re-points at the LIVE state holder on every
-    // composition instead of capturing one that may be discarded.
-    androidx.compose.runtime.SideEffect {
-        GtPanelChromeIos.opener = { key -> docView.value = key }
-    }
+    // HELPWINDOW-2026-12-30: docView retired -- the open document is the SHARED GtHelpView.doc.
     // IOSSETTINGS-2026-11-19: menu.settings. GtRideSettings is SHARED and already certified on the iPad
     // (GtRideSettingsMacTest); IosSettings puts it on NSUserDefaults, suite "convoy_settings", the same
     // keys Android writes through GtSettingsAndroid. So this panel saves the rider's REAL settings.
@@ -2024,7 +1779,7 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                                     com.geeksville.mesh.grouptrack.GtStartup.afterMapOpened(IosStartupPrims)
                                     IosFileOpenInbox.ready()   // FILEOPEN-2026-12-03: files that arrived while the app was starting
                                     val d = com.geeksville.mesh.grouptrack.GtStartup.takeFirstDocument()
-                                    if (d.isNotEmpty()) docView.value = d
+                                    if (d.isNotEmpty()) com.geeksville.mesh.grouptrack.GtHelpView.openDoc(d)   // HELPWINDOW-2026-12-30
                                 }
                                 com.geeksville.mesh.grouptrack.GtMapLaunch()
                                 // IMPORTLAUNCH-2026-12-01: the running import's overlay (JOBSURF-2026-11-17), as Android Main.kt:593. Draws
@@ -2098,7 +1853,7 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                     // IOSHELP-2026-11-19: the SHARED chooser. VIDEOS opens the site through
                     // LocalUriHandler inside it and needs nothing from the host.
                     GtDocsChooser(
-                        onOpen = { key -> docView.value = key },
+                        onOpen = { key -> com.geeksville.mesh.grouptrack.GtHelpView.openDoc(key) },   // HELPWINDOW-2026-12-30
                         onClose = { com.geeksville.mesh.grouptrack.DocsLauncher.close() },
                     )
                 }
@@ -2649,10 +2404,7 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                 // ⚠ KEEP IT LAST. Anything composed after it paints over it and HELP goes dead again
                 //   on that screen only, which is exactly how this was missed for a week.
                 // IOSHELPTOP-2026-12-01: in its OWN Dialog -- a screen's dialog is a layer above the screen, so the viewer must be one too
-                if (docView.value.isNotEmpty()) com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = { docView.value = "" },
-                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-                    IosDocView(docView.value) { docView.value = "" }
-                }
+                com.geeksville.mesh.grouptrack.GtHelpViewer()   // HELPWINDOW-2026-12-30: the SHARED viewer (Android's), in its own window
             }
         }
     }

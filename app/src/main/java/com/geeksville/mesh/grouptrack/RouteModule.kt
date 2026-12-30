@@ -332,16 +332,9 @@ object GtRoute {
     private fun planText(): String = recipeText(planRecipe()) + (if (checks.value.isNotEmpty()) "\n" + checks.value else "") +
         (if (selection.value.isNotEmpty()) "\n" + selection.value else "")
 
-    /** AIFAILCHECK-2026-11-03 (Fred 06:59): what an ISSUE from the Route screens carries -- the plan on screen, else the last search. */
-    fun issueText(): String = if (planShowing())
-        "AI route plan on screen (not searched yet):\n" + planText() + "\n\n" + RouteDraftStore.lastSearchText()
-        else RouteDraftStore.lastSearchText()
-
-    /** AIFAILCHECK-2026-11-03: the recipe file an ISSUE email attaches -- the plan on screen, else the last search's record. */
-    fun issueRecipeJson(): String = if (planShowing())
-        org.json.JSONObject().put("plan", "on screen, not searched yet").put("at", java.time.Instant.now().toString())
-            .put("searched", planText()).put("recipe", planRecipe()).toString(2)
-        else RouteDraftStore.lastSearchJson()
+    // AIISSUE-2026-12-30: an ISSUE's route text and recipe are ONE COPY now (GtAiFlow.issueText / issueRecipeJson).
+    fun issueText(): String = GtAiFlow.issueText()
+    fun issueRecipeJson(): String = GtAiFlow.issueRecipeJson()
 
     /** PLANTABLE-2026-11-03 v2 (Fred 07:43): the plan's table changes FILTER directly -- the map redraws, the table is counted again. */
     private fun filterChanged() = GtAiFlow.filterChanged()   // FILTERONE-2026-12-30: the shared body

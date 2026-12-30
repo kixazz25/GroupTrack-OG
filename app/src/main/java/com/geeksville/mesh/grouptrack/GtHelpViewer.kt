@@ -20,16 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 
-/**
- * TOUCHSTD-2026-10-22 (2.7c standard 5): ONE help viewer for every screen. GtHelpView.open(id) opens the manual page the link
- * table gives for that id; GtHelpViewer() is drawn LAST in Main's overlay box, so it sits on top of whatever screen asked.
- * "" = closed (CODE RULE 1: no null).
- */
-object GtHelpView {
-    val doc = mutableStateOf("")
-    fun open(id: String) { doc.value = GtHelp.linkFor(id) }
-    fun close() { doc.value = "" }
-}
+// HELPWINDOW-2026-12-30: GtHelpView (the open document) and GtHelpViewer (the window) moved to the shared GtHelpWindow.kt,
+// same package and names -- GtHelpButton and every caller unchanged. GtHelpButton stays here until ISSUE is shared.
 
 /** The standard HELP control for a screen's top bar. */
 @Composable
@@ -45,43 +37,4 @@ fun GtHelpButton(id: String, color: Color = Gt.accent) {
 // PANELCHROME-2026-11-19: GtCloseButton moved to the shared GtPanelChrome.kt (same package, so its
 // 46 call sites are unchanged). It is 3 lines of pure Compose and belongs with the chrome it sits in.
 
-@Composable
-fun GtHelpViewer() {
-    val d = GtHelpView.doc.value
-    if (d.isEmpty()) return
-    BackHandler(enabled = true) { GtHelpView.close() }
-    val key = d.substringBefore("#")
-    val frag = d.substringAfter("#", "")
-    val url = "file:///android_asset/" + when (key) {
-        "notes" -> "grouptrack_release_notes.html"
-        "quickstart" -> "grouptrack_quickstart.html"
-        "legal" -> "grouptrack_legal.html"   // LEGALROW-2026-12-21
-        else -> "grouptrack_manual.html"
-    } + (if (frag.isNotEmpty()) "#$frag" else "")
-    // HELPTOP-2026-10-27 (Fred 12:18): its own full-screen window, so HELP is above every dialog (check-in and the rest), not under it.
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = { GtHelpView.close() },
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
-    Surface(modifier = Modifier.fillMaxSize(), color = Gt.panel) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(modifier = Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.End) {   // CLOSEX-2026-10-22: ✕ top right
-                GtCloseButton({ GtHelpView.close() })
-            }
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { ctx ->
-                    android.webkit.WebView(ctx).apply {
-                        settings.javaScriptEnabled = true
-                        settings.cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE   // as the docs viewer: never a cached asset
-                        settings.allowFileAccess = true
-                        webViewClient = android.webkit.WebViewClient()
-                        loadUrl(url)
-                    }
-                },
-                update = { wv -> if (wv.url != url) wv.loadUrl(url) }
-            )
-        }
-    }
-    }   // HELPTOP-2026-10-27: end of the help window
-}
+// HELPWINDOW-2026-12-30: GtHelpViewer() is in the shared GtHelpWindow.kt (Main.kt:772 calls it unchanged).

@@ -95,9 +95,7 @@ fun gtStartupController(onDone: () -> Unit): UIViewController =
 private fun StartupHost(onDone: () -> Unit) {
     // Before GtStartup.begin can read the install ledger or count trails (Android: MainActivity.onCreate).
     remember { installIosStateImportSeams(); installIosStartupHost(); true }   // IOSSTARTHOST-2026-12-23
-    // HELP on a startup panel opens the manual here; GtGroupTrackScreen takes the opener over once the app opens.
-    val doc = remember { mutableStateOf("") }
-    remember { GtPanelChromeIos.opener = { k -> doc.value = k }; true }
+    // HELPWINDOW-2026-12-30: HELP on a startup panel opens the SHARED viewer (drawn below) -- no opener.
     // IOSSAFEAREA-2026-12-03: the host ignores the safe area (StartupRoad.swift), so keep the panels out of the status bar
     // and the home indicator; paint the strip behind them in the panel colour.
     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()
@@ -105,8 +103,5 @@ private fun StartupHost(onDone: () -> Unit) {
         .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)) {
         GtStartupScreen(IosStartupPrims, onProceed = onDone, onExit = {})
     }
-    if (doc.value.isNotEmpty()) com.geeksville.mesh.grouptrack.GtDialog(onDismissRequest = { doc.value = "" },
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        IosDocView(doc.value) { doc.value = "" }
-    }
+    com.geeksville.mesh.grouptrack.GtHelpViewer()   // HELPWINDOW-2026-12-30: the shared viewer
 }

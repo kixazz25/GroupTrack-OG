@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
 
         super.onCreate(savedInstanceState)
+        com.geeksville.mesh.grouptrack.GtIssue.platform = com.geeksville.mesh.grouptrack.GtIssueAndroid(applicationContext)   // ISSUESHARE-2026-12-30
         com.geeksville.mesh.grouptrack.installStateImportSeams(this)   // CTRLSEAMS-2026-11-30: before anything can start an import
         // RECIPE-2026-08-12L: write today's map recipe if it is not already there.
         // Background, best effort, and it can never block a launch.

@@ -457,7 +457,7 @@ object GtRouteBatch {
         val la = num(r, "anchorLat"); val lo = num(r, "anchorLon")
         fun ll(a: Double, b: Double) = GtFmt.f(a, 5) + ", " + GtFmt.f(b, 5)
         val nm = str(r, "anchorName").takeIf { it.isNotEmpty() && it != "null" }
-            ?: (nameAt(la, lo) ?: "not recorded")
+            ?: (nameAt(la, lo) ?: "unnamed point")   // AIISSUE-2026-12-30: Android's word (RouteModule.recipeText)
         val fin = r["finish"] as? JsonObject
         val ps = r["pins"] as? JsonArray
         val pinTxt = if (ps == null || ps.isEmpty()) "none" else ps.joinToString("; ") { e ->

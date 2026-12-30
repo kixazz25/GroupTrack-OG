@@ -292,7 +292,7 @@ fun ConvoySettingsScreen(
 
             // ISSUE-2026-10-24 (Fred 11:03): where ISSUE reports go -- email to support@grouptrack.org, or saved on this tablet.
             val issueCtx = androidx.compose.ui.platform.LocalContext.current
-            LaunchedEffect(Unit) { com.geeksville.mesh.grouptrack.GtIssue.sendsEmailState.value = com.geeksville.mesh.grouptrack.GtIssue.sendsEmail(issueCtx) }
+            LaunchedEffect(Unit) { com.grouptrack.shared.settings.GtIssueMode.load(com.geeksville.mesh.grouptrack.GtSettingsAndroid(issueCtx)) }   // ISSUESHARE-2026-12-30
             val issueEmail = com.geeksville.mesh.grouptrack.GtIssue.sendsEmailState.value
             SectionLabel("Issue reports")
             Row(
@@ -309,7 +309,7 @@ fun ConvoySettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Switch(checked = issueEmail, onCheckedChange = { com.geeksville.mesh.grouptrack.GtIssue.setSendsEmail(issueCtx, it) })
+                Switch(checked = issueEmail, onCheckedChange = { com.grouptrack.shared.settings.GtIssueMode.set(com.geeksville.mesh.grouptrack.GtSettingsAndroid(issueCtx), it) })
             }
             HorizontalDivider()
 

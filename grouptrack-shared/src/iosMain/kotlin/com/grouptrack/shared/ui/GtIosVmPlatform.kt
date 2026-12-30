@@ -74,7 +74,7 @@ internal object IosPositionFeed {
     private var timer3s: platform.Foundation.NSTimer? = null   // FEED3S-2026-12-29
     private fun push3s() {   // FEED3S-2026-12-29
         val t = last() ?: return
-        gtLogger("IOSFEED").i { "IOSFEED-FEED3S-2026-12-29 push " + t.latitude + "," + t.longitude + " -> " + listeners.size + " listener(s)" }
+        // DIAGOUT-2026-12-30: 2.8.11 -- the 12-29 diagnostic log line removed (IOSFEED-FEED3S-2026-12-29)
         listeners.values.toList().forEach { it(t) }
     }
     fun last(): TabletLocation? = GtIosLocation.here()?.let { here(it[0], it[1]) }

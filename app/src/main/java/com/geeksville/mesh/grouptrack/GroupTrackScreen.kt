@@ -1516,7 +1516,7 @@ fun GroupTrackScreen(
         // SETTINGSHARE-2026-12-02: menu.settings -- the SHARED panel and the SHARED tool dialogs, Android's values
         if (SettingsLauncher.showing.value) {
             val closeSettings = { SettingsLauncher.close(); viewModel.settingsClosed() }   // option C: Android's live thresholds re-read on close
-            LaunchedEffect(Unit) { GtIssue.sendsEmailState.value = GtIssue.sendsEmail(context) }
+            LaunchedEffect(Unit) { com.grouptrack.shared.settings.GtIssueMode.load(GtSettingsAndroid(context)) }   // ISSUESHARE-2026-12-30
             androidx.compose.ui.window.Dialog(onDismissRequest = closeSettings,
                 properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
                 val rs = remember { com.grouptrack.shared.settings.GtRideSettings(GtSettingsAndroid(context),
@@ -1529,7 +1529,7 @@ fun GroupTrackScreen(
                     group = com.geeksville.mesh.convoy.GroupMode.on.value,
                     onGroup = { v -> viewModel.setGroupMode(v) },
                     issueEmail = GtIssue.sendsEmailState.value,
-                    onIssueEmail = { v -> GtIssue.setSendsEmail(context, v) },
+                    onIssueEmail = { v -> com.grouptrack.shared.settings.GtIssueMode.set(GtSettingsAndroid(context), v) },   // ISSUESHARE-2026-12-30
                     onRemoveTrailData = { GtSettingsTools.removeTrailData() },
                     onCheckTrail = { GtSettingsTools.checkTrail() },
                     onRideStats = { GtSettingsTools.rideStats { viewModel.rideStatsReport() } },

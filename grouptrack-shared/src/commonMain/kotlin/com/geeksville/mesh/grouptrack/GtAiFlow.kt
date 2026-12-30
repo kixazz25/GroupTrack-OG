@@ -200,6 +200,43 @@ object GtAiFlow {
     /** The waypoint-name lookup for recipeText. iPad: GtRead.waypointNameAt (GtRead.kt:445). */
     var waypointNameAt: (Double, Double) -> String? = { _, _ -> null }
 
+    // AIISSUE-2026-12-30 (Fred 13:10, option b -- "I hate leaving broken things behind"): what an ISSUE from the Route screens
+    // carries, ONE COPY -- Android's RouteModule.kt planShowing / planRecipe / planText / issueText / issueRecipeJson (:325-344)
+    // and RouteDraftStore.lastSearchText / lastSearchJson (:194-199), moved. The record they read is the one the shared search
+    // already writes (GtRouteBatch.recordSearchOutcome / recordSearchDetail, batch/last_ai_search.json) on both platforms.
+    /** The AI plan is on screen (its summary step), not searching. */
+    fun planShowing(): Boolean = routeMode.value && step.intValue == STEP_SUMMARY && !aiBusy.value
+    /** The recipe of the plan on screen. */
+    fun planRecipe(): JsonObject = com.geeksville.mesh.convoy.GtRouteBatch.currentRecipe(pinTrailLat.value, pinTrailLon.value,
+        pinTrailName.value, miLow.intValue, miHigh.intValue, mphLow.intValue, mphHigh.intValue, pinPoints.value,
+        if (pinIsLoop.value == false) pinEndLat.value to pinEndLon.value else null)
+    private fun planText(): String = com.geeksville.mesh.convoy.GtRouteBatch.recipeText(planRecipe(), waypointNameAt) +
+        (if (checks.value.isNotEmpty()) "\n" + checks.value else "") +
+        (if (GtAiHost.selection.value.isNotEmpty()) "\n" + GtAiHost.selection.value else "")
+    private val issueJson = kotlinx.serialization.json.Json { prettyPrint = true }
+    /** The last AI search's record as JSON (its recipe inside) -- the ISSUE email's attachment ("" when none). */
+    fun lastSearchJson(): String = runCatching { GtRoute.env.jsonRead(com.geeksville.mesh.convoy.GtRouteBatch.LAST_SEARCH) }.getOrNull() ?: ""
+    /** The last AI search as text, for an ISSUE report ("" when none is recorded). */
+    fun lastSearchText(): String {
+        val o = runCatching { GtOrgJson.parse(lastSearchJson()) as? JsonObject }.getOrNull() ?: return ""
+        fun s(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: ""
+        val routes = s("routes").toDoubleOrNull()?.toInt() ?: 0
+        return "Last AI route search (" + s("at") + "): " + routes + " route(s)\n" + s("searched")
+    }
+    /** What an ISSUE from the Route screens carries -- the plan on screen, else the last search. */
+    fun issueText(): String = if (planShowing())
+        "AI route plan on screen (not searched yet):\n" + planText() + "\n\n" + lastSearchText()
+        else lastSearchText()
+    /** The recipe file an ISSUE email attaches -- the plan on screen, else the last search's record. */
+    fun issueRecipeJson(): String = if (planShowing())
+        issueJson.encodeToString(JsonObject.serializer(), kotlinx.serialization.json.buildJsonObject {
+            put("plan", kotlinx.serialization.json.JsonPrimitive("on screen, not searched yet"))
+            put("at", kotlinx.serialization.json.JsonPrimitive(GtRoute.env.nowIso()))
+            put("searched", kotlinx.serialization.json.JsonPrimitive(planText()))
+            put("recipe", planRecipe())
+        })
+        else lastSearchJson()
+
     /** RouteModule.clearPins (:276-280) -- five lines, and every field is already shared. */
     fun clearPins() {
         pinTrailName.value = ""; pinTrailLat.value = 0.0; pinTrailLon.value = 0.0
