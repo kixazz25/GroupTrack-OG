@@ -243,7 +243,7 @@ window.fitBounds = function (lats, lons, tries, pad) {
   if (!lats || !lats.length) return;
   map.resize();
   var c = map.getContainer();
-  if (!c.clientWidth || !c.clientHeight) { tries = tries || 0; if (tries < 20) setTimeout(function () { window.fitBounds(lats, lons, tries + 1, pad); }, 150); return; }
+  if (!c.clientWidth || !c.clientHeight) { tries = tries || 0; if (tries < 67) setTimeout(function () { window.fitBounds(lats, lons, tries + 1, pad); }, 150); else console.log('FITWAIT10-2026-12-30: map still has no size after 10 s -- fitBounds dropped'); return; }
   if (lats.length === 1) { map.jumpTo({ center: [lons[0], lats[0]], zoom: 16 - GT_ZOFF }); return; }
   var s = Math.min.apply(null, lats), n = Math.max.apply(null, lats), w = Math.min.apply(null, lons), e = Math.max.apply(null, lons);
   var px = (pad && pad > 0) ? Math.round(Math.min(c.clientWidth, c.clientHeight) * pad) : 0;
