@@ -1093,7 +1093,13 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     // VIEWFILTER-2026-11-19: the checked ids per type -- Android's trailCheckedIds /
     // trackCheckedIds / waypointCheckedIds / routeCheckedIds, in one map. Null for a type means
     // "no subset", which with DS_SELECTED draws nothing and with DS_ON draws everything.
-    val checkedIds = remember { mutableStateOf<Map<String, Set<String>?>>(emptyMap()) }
+    // RIDEMAPIOS-2026-12-29: the ride map's saved state, read ONCE at open by the SHARED read Android makes (GtRideMapState.seed).
+    // RIDEMAPIOSFIX-2026-12-29: install the iPad's MapStateStore pieces FIRST (the existing installIosMapShared; Android does it at
+    // app start) -- the read below ran before GtVecMap installed them and crashed the first composition (18:56).
+    val rideSeed = remember { com.grouptrack.shared.platform.installIosMapShared(); com.geeksville.mesh.grouptrack.GtRideMapState.seed() }
+    val checkedIds = remember { mutableStateOf<Map<String, Set<String>?>>(mapOf(   // RIDEMAPIOS: seeded (was emptyMap())
+        "Trails" to com.geeksville.mesh.grouptrack.GtRideMapState.seedChecked(rideSeed, "Trails"), "Tracks" to com.geeksville.mesh.grouptrack.GtRideMapState.seedChecked(rideSeed, "Tracks"),
+        "Waypoints" to com.geeksville.mesh.grouptrack.GtRideMapState.seedChecked(rideSeed, "Waypoints"), "Routes" to com.geeksville.mesh.grouptrack.GtRideMapState.seedChecked(rideSeed, "Routes"))) }
 
     // IOSPROFILE-2026-11-19: menu.account's panel. Android navigates to a screen (onNavigateToProfile);
     // the iPad host has no navigator, so the panel is an overlay over the map, as the other panels are.
@@ -1316,10 +1322,11 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     // MAPACTIONS-2026-12-02: tilt and headingUp are the shared GtMapView now (Android's)
 
     // H.FILTER's per-type display state. 0 = OFF, 1 = ALL, 2 = SELECTED, as on Android.
-    val trails = remember { mutableIntStateOf(1) }
-    val tracks = remember { mutableIntStateOf(1) }
-    val routes = remember { mutableIntStateOf(1) }
-    val waypoints = remember { mutableIntStateOf(1) }
+    // RIDEMAPIOS-2026-12-29: seeded by the SHARED read Android makes (was 1 = ALL for every type, every launch).
+    val trails = remember { mutableIntStateOf(com.geeksville.mesh.grouptrack.GtRideMapState.seedState(rideSeed, "Trails")) }
+    val tracks = remember { mutableIntStateOf(com.geeksville.mesh.grouptrack.GtRideMapState.seedState(rideSeed, "Tracks")) }
+    val routes = remember { mutableIntStateOf(com.geeksville.mesh.grouptrack.GtRideMapState.seedState(rideSeed, "Routes")) }
+    val waypoints = remember { mutableIntStateOf(com.geeksville.mesh.grouptrack.GtRideMapState.seedState(rideSeed, "Waypoints")) }
     val hidden = remember { mutableStateOf(false) }
     // IOSHIDE-2026-11-21: the states HIDE EVERYTHING put away, so the second tap restores exactly what
     // the rider had -- Android's gtHideSaved. Empty = nothing hidden. A rider who had Tracks off
@@ -1332,6 +1339,16 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
         "Waypoints" -> waypoints
         else -> routes
     }
+    // RIDEMAPIOS-2026-12-29: the WRITE -- the SHARED save Android's saveConvoyState runs (GtRideMapState.save), with this screen's
+    // values; bounds = [s, w, n, e]. Called where Android saves: frame settle (400 ms), filter display change, select list.
+    fun rideMapSave() {
+        val b = bounds.value ?: return   // CODE RULE 1: null = the page has not reported a frame yet -- nothing to save
+        com.geeksville.mesh.grouptrack.GtRideMapState.save(trails.intValue, tracks.intValue, waypoints.intValue, routes.intValue,
+            checkedIds.value["Trails"], checkedIds.value["Tracks"], checkedIds.value["Waypoints"], checkedIds.value["Routes"],
+            b[0], b[1], b[2], b[3])
+    }
+    val rideSaveScope = rememberCoroutineScope()
+    val rideSaveJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }   // the pending frame-settle save (Android's viewportSaveRunnable)
 
     /**
      * FITONE-2026-11-19: THE fit, called by BOTH paths.
@@ -1387,6 +1404,8 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
             if (v.size >= 5) zoom.intValue = v[4].toInt()   // IOSREADOUT-2026-11-19
             // VERTEXDROP-2026-11-23: GtRouteLaunch.vp is Android's GtRoute.vp -- S, W, N, E, zoom.
             if (v.size >= 5) com.geeksville.mesh.grouptrack.GtRouteLaunch.vp = doubleArrayOf(v[1], v[3], v[0], v[2], v[4])
+            // RIDEMAPIOS-2026-12-29: Android's viewport-settle save -- removeCallbacks + postDelayed(400) (GroupTrackScreen.kt:736 / :1064).
+            rideSaveJob[0]?.cancel(); rideSaveJob[0] = rideSaveScope.launch { kotlinx.coroutines.delay(400); rideMapSave() }
         }
         // VERTEXDROP-2026-11-23: THE ROUTE GESTURE. vec_spatial.js:262 sends it now that the dead
         // gtOneMapRoute gate is gone. The body is Android's (GtRouteLaunch.onTap) and MainScope()
@@ -1505,7 +1524,7 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     val trailFilterOpen = remember { mutableStateOf(false) }
     val filter = GtFilterBridge(
         state = { t -> slot(t).intValue },
-        setState = { t, v -> slot(t).intValue = v; js(viewportJs); onMessage("setDisplay", t + "=" + v) },
+        setState = { t, v -> slot(t).intValue = v; rideMapSave(); js(viewportJs); onMessage("setDisplay", t + "=" + v) },   // RIDEMAPIOS: Android gtSetDisplay saves here
         // SELECTWIRE-2026-11-19: gtEditDisplay (GroupTrackScreen.kt:2367-2405) transcribed.
         openSelect = { typeName ->
             if (typeName == "Trails") {
@@ -1703,10 +1722,15 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
     // IOSVM-2026-12-06: the iPad recorder (MyCartProcess + gtRecPoints), its GtIosLocation.onPosition feed and its messaging.events feed
     // are gone -- the shared ConvoyRecorder records (ONEFEED rules), and the view model feeds the board and the riding layer, as Android.
     // BOARDB1-2026-12-03: the page arrived (or came back) -> draw the board as it stands; the board only draws on a visible change
-    androidx.compose.runtime.LaunchedEffect(web.value, convoyState.value) {   // IOSVM-2026-12-06: + convoyState, as GroupTrackScreen.kt:488
+    androidx.compose.runtime.LaunchedEffect(web.value, convoyState.value, mapReadyN.intValue) {   // IOSVM-2026-12-06: + convoyState, as GroupTrackScreen.kt:488
+        // CARTDRAWREADY-2026-12-29: + mapReadyN -- redraw once the page has LOADED (its cart code exists), not only when the web view object appears.
+        // CARTDRAW 20:45:08 proved the first draw hit a page with no gtCarts (markers=-1) and a still board never redrew it.
+        run { val n = convoyState.value.nodes; val m = n.firstOrNull { it.isMyCart }   // CARTDRAW-2026-12-29 log only
+            com.grouptrack.shared.log.gtLogger("CARTDRAW").i { "CARTDRAW-2026-12-29 page=" + (if (web.value != null) "ready" else "none") + " nodes=" + n.size + " mine=" + (m?.let { it.latitude.toString() + "," + it.longitude } ?: "none") } }
         val w = web.value ?: return@LaunchedEffect
         com.geeksville.mesh.convoy.GtBoardDraw.draw(convoyState.value.nodes, com.geeksville.mesh.convoy.GtRide.offTrackIds.value, rideLeadMark(),   // RIDESHARE-2026-12-05
             { c -> w.evaluateJavaScript(c, null) }, { m -> com.grouptrack.shared.log.gtLogger("LEADEST").i { m } })
+        w.evaluateJavaScript("(typeof gtCarts==='object'?Object.keys(gtCarts).length:-1)+''") { r, _ -> com.grouptrack.shared.log.gtLogger("CARTDRAW").i { "CARTDRAW-2026-12-29 page markers=" + r } }   // CARTDRAW-2026-12-29 log only
     }
 
     // IOSVM-2026-12-06 (RECFOLLOW): the record screen's camera -- the SHARED GtRecFollow GroupTrackScreen calls, with the view model's values
@@ -2111,18 +2135,21 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                             // straight to the map's checked ids and the type becomes SELECTED.
                             checkedIds.value = checkedIds.value + (activeListType.value to selectedIds.value)
                             slot(activeListType.value).intValue = 2   // DS_SELECTED
+                            rideMapSave()   // RIDEMAPIOS: Android gtApplyList saves here
                             js(viewportJs)
                         },
                         onSelectAll = {
                             selectedIds.value = artifactList.value.mapNotNull { it["id"] }.toSet()
                             checkedIds.value = checkedIds.value + (activeListType.value to null)
                             slot(activeListType.value).intValue = 1   // DS_ON -- all of the type, not a subset
+                            rideMapSave()   // RIDEMAPIOS: Android gtApplyList saves here
                             js(viewportJs)
                         },
                         onDeselectAll = {
                             selectedIds.value = emptySet()
                             checkedIds.value = checkedIds.value + (activeListType.value to emptySet())
                             slot(activeListType.value).intValue = 2   // DS_SELECTED with nothing ticked = nothing drawn
+                            rideMapSave()   // RIDEMAPIOS: Android gtApplyList saves here
                             js(viewportJs)
                         },
                         onOpenDetail = { ty, id -> activeListType.value = ""; detailType.value = ty; detailId.value = id },

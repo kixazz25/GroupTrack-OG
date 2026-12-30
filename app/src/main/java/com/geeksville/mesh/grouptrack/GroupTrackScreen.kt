@@ -183,6 +183,10 @@ fun GroupTrackScreen(
     }
     var pendingTrackName by viewModel.pendingTrackName
     val context = LocalContext.current
+    // GTS4C1-2026-12-29 (step 4c-1): the screen's thread hops, the exact Android call each replaces (mainPost existed, MAPLOAD 4b-2d).
+    // GTS4C1B-2026-12-29: rider messages use the EXISTING shared toast GtRouteLaunch.toast -- no screen-only primitive (Fred 17:31/17:33).
+    fun mainPost(block: () -> Unit) { android.os.Handler(android.os.Looper.getMainLooper()).post { block() } }
+    fun mainPostDelayed(ms: Long, block: () -> Unit) { android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ block() }, ms) }
     // PLANGATE-2026-08-12C: live internet state for the PLAN button.
     //
     // The planning map cannot serve offline tiles, so opening it without a
@@ -204,10 +208,10 @@ fun GroupTrackScreen(
         hasInternet = probe()
         val cb = object : android.net.ConnectivityManager.NetworkCallback() {
             override fun onAvailable(n: android.net.Network) {
-                android.os.Handler(android.os.Looper.getMainLooper()).post { hasInternet = probe() }
+                mainPost { hasInternet = probe() }
             }
             override fun onLost(n: android.net.Network) {
-                android.os.Handler(android.os.Looper.getMainLooper()).post { hasInternet = probe() }
+                mainPost { hasInternet = probe() }
             }
         }
         try { cm?.registerDefaultNetworkCallback(cb) } catch (e: Exception) {
@@ -222,7 +226,7 @@ fun GroupTrackScreen(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            android.widget.Toast.makeText(context, "Location: Allow all the time — granted", android.widget.Toast.LENGTH_SHORT).show()
+            GtRouteLaunch.toast("Location: Allow all the time — granted")
         }
     }
     // Keep screen on while Convoy is active — prevents GPS dropout during recording
@@ -264,11 +268,11 @@ fun GroupTrackScreen(
     remember { TrailFilterState.load(); true }
         var showMapSettings by remember { mutableStateOf(false) }
         // Spatial DB display states — per-map state from MapStateStore (independent of planning map)
-        val cmSeed = remember { MapStateStore.readMap(MapStateStore.rideKey()) }
-        var trailState by viewModel.rideMapState("trailState") { cmSeed.types["Trails"]?.state ?: DS_OFF }   // RIDEMAPSTATE-2026-10-05
-        var trackState by viewModel.rideMapState("trackState") { cmSeed.types["Tracks"]?.state ?: DS_OFF }   // RIDEMAPSTATE-2026-10-05
-        var waypointState by viewModel.rideMapState("waypointState") { cmSeed.types["Waypoints"]?.state ?: DS_OFF }   // RIDEMAPSTATE-2026-10-05
-        var routeState by viewModel.rideMapState("routeState") { cmSeed.types["Routes"]?.state ?: DS_OFF }   // RIDEMAPSTATE-2026-10-05
+        val cmSeed = remember { GtRideMapState.seed() }   // RIDEMAPSHARE-2026-12-29: the shared seed (was MapStateStore.readMap(rideKey()), same read)
+        var trailState by viewModel.rideMapState("trailState") { GtRideMapState.seedState(cmSeed, "Trails") }   // RIDEMAPSTATE-2026-10-05
+        var trackState by viewModel.rideMapState("trackState") { GtRideMapState.seedState(cmSeed, "Tracks") }   // RIDEMAPSTATE-2026-10-05
+        var waypointState by viewModel.rideMapState("waypointState") { GtRideMapState.seedState(cmSeed, "Waypoints") }   // RIDEMAPSTATE-2026-10-05
+        var routeState by viewModel.rideMapState("routeState") { GtRideMapState.seedState(cmSeed, "Routes") }   // RIDEMAPSTATE-2026-10-05
         var searchResults by remember { mutableStateOf(emptyList<ArtifactResult>()) }
         var pendingDetailId by viewModel.rideMapState<String?>("pendingDetailId") { null }   // RIDEMAPSTATE-2026-10-05
         var pendingDetailType by viewModel.rideMapState<String?>("pendingDetailType") { null }   // RIDEMAPSTATE-2026-10-05
@@ -298,10 +302,10 @@ fun GroupTrackScreen(
         var artifactList by remember { mutableStateOf<List<Map<String, String?>>>(emptyList()) }
         var selectedArtifactIds by remember { mutableStateOf<Set<String>>(emptySet()) }
         var activeListType by remember { mutableStateOf<String?>(null) }
-        var trailCheckedIds by viewModel.rideMapState("trailCheckedIds") { MapStateStore.checkedIdsFor(cmSeed, "Trails") }   // RIDEMAPSTATE-2026-10-05
-        var trackCheckedIds by viewModel.rideMapState("trackCheckedIds") { MapStateStore.checkedIdsFor(cmSeed, "Tracks") }   // RIDEMAPSTATE-2026-10-05
-        var waypointCheckedIds by viewModel.rideMapState("waypointCheckedIds") { MapStateStore.checkedIdsFor(cmSeed, "Waypoints") }   // RIDEMAPSTATE-2026-10-05
-        var routeCheckedIds by viewModel.rideMapState("routeCheckedIds") { MapStateStore.checkedIdsFor(cmSeed, "Routes") }   // RIDEMAPSTATE-2026-10-05
+        var trailCheckedIds by viewModel.rideMapState("trailCheckedIds") { GtRideMapState.seedChecked(cmSeed, "Trails") }   // RIDEMAPSTATE-2026-10-05
+        var trackCheckedIds by viewModel.rideMapState("trackCheckedIds") { GtRideMapState.seedChecked(cmSeed, "Tracks") }   // RIDEMAPSTATE-2026-10-05
+        var waypointCheckedIds by viewModel.rideMapState("waypointCheckedIds") { GtRideMapState.seedChecked(cmSeed, "Waypoints") }   // RIDEMAPSTATE-2026-10-05
+        var routeCheckedIds by viewModel.rideMapState("routeCheckedIds") { GtRideMapState.seedChecked(cmSeed, "Routes") }   // RIDEMAPSTATE-2026-10-05
         // TRACKRULES-2026-10-19 (Fred 10-19 08:39): the ONE displayed route the tracks are laid on = exactly one SELECTED route. Routes off, all on,
         // or several selected -> null: the rules use any saved route both points lie on (then trails, then straight).
         LaunchedEffect(routeState, routeCheckedIds) {
@@ -315,38 +319,10 @@ fun GroupTrackScreen(
         // per-item checked status). Geometry is refreshed by the viewport query separately.
         // Convoy map has no download checkboxes -> default PanelBoxes.
         fun saveConvoyState() {
-            // [convoy-savestate-reset 2026-08-01] The JSON write is the proof the panel
-            // refreshed. Route mode is forced OFF here, riding along with that event --
-            // convoy has no per-entry hook (persistent composable, page loads once), so
-            // this is the repeating event that exists. WRITE-ONLY: never read back.
-            // NOTE: no JS reset here -- webViewRef is declared below this fun and cannot
-            // be forward-referenced. The planner's entry reset covers the trip back.
-            // [Fix1] Mirror planning: SELECTED rows from persistent per-type checked-id set
-            // (NOT activeListType-gated artifactList) -> no clobber of non-active types.
-            fun rowsFor(type: String): List<MapStateStore.Row> {
-                val checkedIds = when (type) {
-                    "Trails" -> trailCheckedIds
-                    "Tracks" -> trackCheckedIds
-                    "Waypoints" -> waypointCheckedIds
-                    "Routes" -> routeCheckedIds
-                    else -> null
-                } ?: return emptyList()
-                return checkedIds.map { id -> MapStateStore.Row(id, "", true) }
-            }
-            val types = mapOf(
-                "Trails" to MapStateStore.TypeState(trailState, rowsFor("Trails")),
-                "Tracks" to MapStateStore.TypeState(trackState, rowsFor("Tracks")),
-                "Waypoints" to MapStateStore.TypeState(waypointState, rowsFor("Waypoints")),
-                "Routes" to MapStateStore.TypeState(routeState, rowsFor("Routes"))
-            )
-            // [Fix1] Save the current frame (lastViewport* = the frame at save time, during
-            // active use) so drawPersistedState can restore it on re-entry.
-            // MAPSTARTUP-2026-10-19: never save a frame the map has not reported yet (0,0,0,0 -> the tester's z0) or a world-size one.
-            // CODE RULE 1: bbox null = no usable frame -> the next entry centres on my cart (RIDEENTRY). The layer states are still saved.
-            val bbOk = mapFrameOk(lastViewportSouth, lastViewportWest, lastViewportNorth, lastViewportEast)
-            if (!bbOk) gtLogger("ConvoyMap").w { "MAPSTARTUP-2026-10-19: frame not saved (not usable): $lastViewportSouth,$lastViewportWest,$lastViewportNorth,$lastViewportEast" }
-            MapStateStore.saveMap(MapStateStore.rideKey(), MapStateStore.MapSnapshot(types, MapStateStore.PanelBoxes(), if (bbOk) MapStateStore.BBox(lastViewportSouth, lastViewportWest, lastViewportNorth, lastViewportEast) else null, null,
-                com.geeksville.mesh.grouptrack.GtRoute.routeState()))   // GTROUTE1-2026-10-23: ONE MAP's RouteState (was null)
+            // RIDEMAPSHARE-2026-12-29: the body moved AS IS to shared GtRideMapState.save -- the iPad calls the same save.
+            GtRideMapState.save(trailState, trackState, waypointState, routeState,
+                trailCheckedIds, trackCheckedIds, waypointCheckedIds, routeCheckedIds,
+                lastViewportSouth, lastViewportWest, lastViewportNorth, lastViewportEast)
         }
     // [viewport-save 2026-08-13] debounced viewport-settle save (mirror planning MVS:260-261/540) —
     // convoy previously never persisted the frame on pan/zoom; this writes the current bbox on settle.
@@ -442,8 +418,6 @@ fun GroupTrackScreen(
             ?: lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER)
         return loc?.let { LatLngPoint(it.latitude, it.longitude) }
     }
-    fun mainPost(block: () -> Unit) { android.os.Handler(android.os.Looper.getMainLooper()).post { block() } }
-    fun mainPostDelayed(ms: Long, block: () -> Unit) { android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ block() }, ms) }
     // VECONLINE-2026-10-31 (Fred 08:04): OFFLINE MODE = stored maps only on the vector map; redraw its tiles when it flips
     LaunchedEffect(isOfflineMode) {
         VecOnline.localOnly = isOfflineMode
@@ -579,7 +553,7 @@ fun GroupTrackScreen(
                     TextButton(onClick = {
                         viewModel.startDownload(context, pending)
                         coroutineScope.launch { convoyMenuSheetState.hide() }
-                        android.widget.Toast.makeText(context, "Downloading map tiles — keep app open", android.widget.Toast.LENGTH_LONG).show()
+                        GtRouteLaunch.toast("Downloading map tiles — keep app open")
                     }) {
                         Text("DOWNLOAD")
                     }
@@ -696,7 +670,7 @@ fun GroupTrackScreen(
     LaunchedEffect(downloadState) {
         if (downloadState is ConvoyViewModel.DownloadState.Complete) {
             val summary = (downloadState as ConvoyViewModel.DownloadState.Complete).summary
-            android.widget.Toast.makeText(context, "Map download complete — ${summary.downloaded} tiles", android.widget.Toast.LENGTH_LONG).show()
+            GtRouteLaunch.toast("Map download complete — ${summary.downloaded} tiles")
             // Tile download complete — user controls online/offline via switch
         }
     }
@@ -720,7 +694,7 @@ fun GroupTrackScreen(
                             com.geeksville.mesh.grouptrack.GtRoute.onPinTap(context, lat, lon)
                         }
                         override fun onMapLongPress(lat: Double, lon: Double) {
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 // WAYPOINT-TRACE-2026-07-31
                                 gtLogger("ConvoyTap").d { "onMapLongPress [UPDATE :571] lat=$lat lon=$lon" }
                                 pendingWaypoint = Pair(lat, lon)
@@ -756,7 +730,7 @@ fun GroupTrackScreen(
                         }
 
                         override fun onAreaSelected(north: Double, south: Double, east: Double, west: Double) {
-                            if (com.geeksville.mesh.grouptrack.GtArea.take(north, south, east, west) { r -> android.os.Handler(android.os.Looper.getMainLooper()).post { r() } }) return   /* AREADL-2026-11-25 */   // GTAREA2-2026-10-23: a function was waiting
+                            if (com.geeksville.mesh.grouptrack.GtArea.take(north, south, east, west) { r -> mainPost { r() } }) return   /* AREADL-2026-11-25 */   // GTAREA2-2026-10-23: a function was waiting
                             gtLogger("ConvoyDownload").i { "onAreaSelected N=$north S=$south E=$east W=$west zoom=${ConvoyConfig.DOWNLOAD_ZOOM_MIN}-${ConvoyConfig.DOWNLOAD_ZOOM}" }
                             val estimate = ConvoyTileCalculator.quickEstimate(north, south, east, west)
                             gtLogger("ConvoyDownload").i { "estimate tiles=${estimate.tileCount} mb=${estimate.estimatedMB}" }
@@ -771,7 +745,7 @@ fun GroupTrackScreen(
                                 sourceName    = ConvoyConfig.ACTIVE_TILE_SOURCE,
                                 sourceUrl     = ConvoyConfig.TILE_SOURCES[ConvoyConfig.ACTIVE_TILE_SOURCE] ?: ""
                             )
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 viewModel.setPendingDownload(pending)
                             }
                         }
@@ -783,13 +757,13 @@ fun GroupTrackScreen(
                         // screen, so there is no flag to suppress against.
                         override fun onRouteModeOffRequested() {
                             // RMBADGE-2026-10-01 (Fred): the red ROUTE+ badge was tapped -- the ride map is never in route mode.
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 mapJs("window.__routeMode=false;setRouteMode(false)")
                             }
                         }
                         override fun onRouteTap(id: String) {
                             gtLogger("RouteTap").d { "CONVOY bridge id=$id" }
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 // HOME1C-2026-10-23 (Fred 21:32): ONE MAP -- a route WITH a narrative opens it first (description, BUILD FROM RECIPE,
                                 // ROUTE DETAILS -> the card), the planner's rule (MVS 1730); a route without one opens the card, as before.
                                 if (routeHasDescription(id)) {  // ROUTEDESC-2026-10-23: something to READ, not only stats
@@ -804,7 +778,7 @@ fun GroupTrackScreen(
                         // one moment the map can take it. \u26a0 On BOTH interface
                         // objects -- a method on one is invisible to the other.
                         override fun onMapReady(n: Double, s: Double, e: Double, w: Double) {
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 com.geeksville.mesh.grouptrack.GtSplash.mapReady.value = true   // SPLASHREADY-2026-12-23
                                 mapJs(
                                     "setTrailStyles(" + TrailFilterState.styleJson() + ")")
@@ -814,7 +788,7 @@ fun GroupTrackScreen(
                             // WPTTAP-2026-09-30 (Fred): mirrors onTrailTap. There are TWO bridge objects in this file
                             // (reuse and create); this method is on both, or it is invisible to one of them.
                             gtLogger("WaypointTap").d { "CONVOY bridge id=$id" }
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 pendingDetailType = "Waypoints"
                                 pendingDetailId = id
                             }
@@ -824,7 +798,7 @@ fun GroupTrackScreen(
                             // are TWO bridge objects in this file -- reuse and create
                             // -- and a method on one is invisible to the other.
                             gtLogger("TrailTap").d { "CONVOY(reuse) bridge id=$id" }
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 pendingDetailType = "Trails"
                                 pendingDetailId = id
                             }
@@ -835,7 +809,7 @@ fun GroupTrackScreen(
                         override fun onTrackTap(id: String) {
                             // [2026-07-02] track tap -> open the shared ArtifactDetailPanel (metrics + SAVE MAPS).
                             gtLogger("TrackTap").d { "CONVOY(reuse :652) bridge id=$id" }
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                            mainPost {
                                 gtLogger("TrackTap").d { "CONVOY(reuse) post -> setting state id=$id" }
                                 pendingDetailType = "Tracks"
                                 pendingDetailId = id
@@ -1043,7 +1017,7 @@ fun GroupTrackScreen(
                                 com.geeksville.mesh.grouptrack.GtRoute.onPinTap(context, lat, lon)
                             }
                             override fun onMapLongPress(lat: Double, lon: Double) {
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     // WAYPOINT-TRACE-2026-07-31
                                     gtLogger("ConvoyTap").d { "onMapLongPress [FACTORY :788] lat=$lat lon=$lon" }
                                     pendingWaypoint = Pair(lat, lon)
@@ -1099,7 +1073,7 @@ fun GroupTrackScreen(
                             }
 
                             override fun onAreaSelected(north: Double, south: Double, east: Double, west: Double) {
-                                if (com.geeksville.mesh.grouptrack.GtArea.take(north, south, east, west) { r -> android.os.Handler(android.os.Looper.getMainLooper()).post { r() } }) return   /* AREADL-2026-11-25 */   // GTAREA2-2026-10-23: a function was waiting
+                                if (com.geeksville.mesh.grouptrack.GtArea.take(north, south, east, west) { r -> mainPost { r() } }) return   /* AREADL-2026-11-25 */   // GTAREA2-2026-10-23: a function was waiting
                                 gtLogger("ConvoyDownload").i { "onAreaSelected N=$north S=$south E=$east W=$west zoom=${ConvoyConfig.DOWNLOAD_ZOOM_MIN}-${ConvoyConfig.DOWNLOAD_ZOOM}" }
                             val estimate = ConvoyTileCalculator.quickEstimate(north, south, east, west)
                             gtLogger("ConvoyDownload").i { "estimate tiles=${estimate.tileCount} mb=${estimate.estimatedMB}" }
@@ -1114,14 +1088,14 @@ fun GroupTrackScreen(
                                     sourceName    = ConvoyConfig.ACTIVE_TILE_SOURCE,
                                     sourceUrl     = ConvoyConfig.TILE_SOURCES[ConvoyConfig.ACTIVE_TILE_SOURCE] ?: ""
                                 )
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     viewModel.setPendingDownload(pending)
                                 }
                             }
                             override fun onMapBoundsReady(north: Double, south: Double, east: Double, west: Double) {
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                    val wv = webViewRef.value ?: return@post
-                                    if (!ConvoyConfig.SHOW_DOWNLOADED_ON_OPEN) return@post
+                                mainPost {
+                                    val wv = webViewRef.value ?: return@mainPost
+                                    if (!ConvoyConfig.SHOW_DOWNLOADED_ON_OPEN) return@mainPost
                                     val tilesDir = java.io.File(ConvoyConfig.TILE_DIR, "SAT/18")
                                     Thread {
                                         val bounds = mutableListOf<String>()
@@ -1144,7 +1118,7 @@ fun GroupTrackScreen(
                                             }
                                         }
                                         val json = "[${bounds.joinToString(",")}]"
-                                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                        mainPost {
                                             mapJs("showDownloadedAreas($json)")
                                         }
                                     }.start()
@@ -1155,13 +1129,13 @@ fun GroupTrackScreen(
                             // the other -- the failure this codebase keeps recording.
                             override fun onRouteModeOffRequested() {
                                 // RMBADGE-2026-10-01 (Fred): the red ROUTE+ badge was tapped -- the ride map is never in route mode.
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     mapJs("window.__routeMode=false;setRouteMode(false)")
                                 }
                             }
                             override fun onRouteTap(id: String) {
                                 gtLogger("RouteTap").d { "CONVOY bridge id=$id" }
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     // HOME1C-2026-10-23 (Fred 21:32): ONE MAP -- a route WITH a narrative opens it first (description, BUILD FROM RECIPE,
                                     // ROUTE DETAILS -> the card), the planner's rule (MVS 1730); a route without one opens the card, as before.
                                     if (routeHasDescription(id)) {  // ROUTEDESC-2026-10-23: something to READ, not only stats
@@ -1174,7 +1148,7 @@ fun GroupTrackScreen(
                             }
                             // STYLEONREADY-2026-09-11: the second interface object.
                             override fun onMapReady(n: Double, s: Double, e: Double, w: Double) {
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     com.geeksville.mesh.grouptrack.GtSplash.mapReady.value = true   // SPLASHREADY-2026-12-23
                                     mapJs(
                                         "setTrailStyles(" + TrailFilterState.styleJson() + ")")
@@ -1184,7 +1158,7 @@ fun GroupTrackScreen(
                                 // WPTTAP-2026-09-30 (Fred): mirrors onTrailTap. There are TWO bridge objects in this file
                                 // (reuse and create); this method is on both, or it is invisible to one of them.
                                 gtLogger("WaypointTap").d { "CONVOY bridge id=$id" }
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     pendingDetailType = "Waypoints"
                                     pendingDetailId = id
                                 }
@@ -1192,7 +1166,7 @@ fun GroupTrackScreen(
                             override fun onTrailTap(id: String) {
                                 // CONVOYTRAILTAP-2026-09-03: the create-path bridge.
                                 gtLogger("TrailTap").d { "CONVOY(create) bridge id=$id" }
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     pendingDetailType = "Trails"
                                     pendingDetailId = id
                                 }
@@ -1203,7 +1177,7 @@ fun GroupTrackScreen(
                             override fun onTrackTap(id: String) {
                                 // [2026-07-02] track tap -> open the shared ArtifactDetailPanel (metrics + SAVE MAPS).
                                 gtLogger("TrackTap").d { "CONVOY(create :916) bridge id=$id" }
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                mainPost {
                                     gtLogger("TrackTap").d { "CONVOY(create) post -> setting state id=$id" }
                                     pendingDetailType = "Tracks"
                                     pendingDetailId = id
@@ -1414,7 +1388,7 @@ fun GroupTrackScreen(
                                         try {
                                             SpatialDbManager.init(context)
                                             SpatialDbManager.insertWaypoint(nm, wLat, wLon, ty)
-                                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                            mainPost {
                                                 mapJs("try{var b=map.getBounds();Android.onViewportChanged(b.getNorth(),b.getSouth(),b.getEast(),b.getWest(),map.getZoom())}catch(e){}")
                                             }
                                         } catch (e: Exception) {
@@ -1482,7 +1456,7 @@ fun GroupTrackScreen(
             override fun resumeRecording() = viewModel.resumeRecording(context)
             override fun stopRecording() = viewModel.stopRecording()
             override fun askTrackName() { pendingTrackName = ""; showNameDialog = true }
-            override fun toast(msg: String) { android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show() }
+            override fun toast(msg: String) { GtRouteLaunch.toast(msg) }
         }
         GtLeadDialog(recHost)
 
@@ -1926,9 +1900,9 @@ fun GroupTrackScreen(
                             "(function(){try{var b=map.getBounds();return b.getSouth()+','+b.getWest()+','+b.getNorth()+','+b.getEast();}catch(e){return '';}})()"
                         ) { raw ->
                             val parts = (raw?.trim('"') ?: "").split(",")
-                            if (parts.size != 4) { android.widget.Toast.makeText(context, "Map not ready", android.widget.Toast.LENGTH_SHORT).show(); return@mapJs }
+                            if (parts.size != 4) { GtRouteLaunch.toast("Map not ready"); return@mapJs }
                             val s = parts[0].toDoubleOrNull(); val w = parts[1].toDoubleOrNull(); val n = parts[2].toDoubleOrNull(); val e = parts[3].toDoubleOrNull()
-                            if (s == null || w == null || n == null || e == null) { android.widget.Toast.makeText(context, "Map not ready", android.widget.Toast.LENGTH_SHORT).show(); return@mapJs }
+                            if (s == null || w == null || n == null || e == null) { GtRouteLaunch.toast("Map not ready"); return@mapJs }
                             kotlinx.coroutines.MainScope().launch {
                                 val list = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                                     SpatialDbManager.init(context)
@@ -1946,7 +1920,7 @@ fun GroupTrackScreen(
                                     }
                                     activeListType = typeName
                                 } else {
-                                    android.widget.Toast.makeText(context, "No $typeName in current view", android.widget.Toast.LENGTH_SHORT).show()
+                                    GtRouteLaunch.toast("No $typeName in current view")
                                 }
                             }
                         }
@@ -2210,7 +2184,7 @@ fun GroupTrackScreen(
                 viewModel.toggleCartActive(id, cs)
                 if (removing) mapJs("removeMarker('$id')")   // as the old REMOVE did
             },
-            toast = { m -> android.widget.Toast.makeText(context, m, android.widget.Toast.LENGTH_LONG).show() },
+            toast = { m -> GtRouteLaunch.toast(m) },
             help = { id -> GtHelpButton(id) },
         )
 
@@ -2263,8 +2237,8 @@ fun GroupTrackScreen(
         if (com.geeksville.mesh.grouptrack.RouteClearLauncher.showing.value)
             com.geeksville.mesh.grouptrack.GtRouteClearScreen { com.geeksville.mesh.grouptrack.RouteClearLauncher.close() }
         fun gtStartRoute(method: Int) {   // ROUTESTART-2026-10-22
-            if (!planPosKnown) android.widget.Toast.makeText(context, "Waiting for your position \u2014 route building opens once GPS or Wi-Fi location is available.", android.widget.Toast.LENGTH_LONG).show()
-            else if (!hasInternet) android.widget.Toast.makeText(context, "Route building needs internet access", android.widget.Toast.LENGTH_LONG).show()
+            if (!planPosKnown) GtRouteLaunch.toast("Waiting for your position \u2014 route building opens once GPS or Wi-Fi location is available.")
+            else if (!hasInternet) GtRouteLaunch.toast("Route building needs internet access")
             else { com.geeksville.mesh.grouptrack.RouteStart.method = method; onNavigateToMapViewer() }
         }
         // GTAI5-2026-10-23: ONE MAP's search bridge, hoisted from the launch layer call so Route+ (the AI trailhead step) shares it.
@@ -2333,7 +2307,7 @@ fun GroupTrackScreen(
                 com.geeksville.mesh.grouptrack.GtRecipes.routeRecipe.value = ""
                 com.geeksville.mesh.grouptrack.GtOpenModule.closeTick.intValue++
                 try { com.geeksville.mesh.grouptrack.GtRoute.buildFromRecipeJson(context, org.json.JSONObject(rcvRoute), true) }
-                catch (e: Exception) { android.widget.Toast.makeText(context, "Could not open the route recipe: ${e.message}", android.widget.Toast.LENGTH_LONG).show() }
+                catch (e: Exception) { GtRouteLaunch.toast("Could not open the route recipe: ${e.message}") }
             }
         }
         // GTROUTE1-2026-10-23: the in-progress picker's "+ Plan a new route" -> the Route panel.
@@ -2366,7 +2340,7 @@ fun GroupTrackScreen(
                         com.geeksville.mesh.grouptrack.GtRideStatsAndroid(context, viewModel.rideStatsReport(), viewModel.rideStatsJson(),
                             viewModel.leadTrackWritten(),
                             com.geeksville.mesh.convoy.ConvoyTrackOps.tracksDir().listFiles { f -> f.name.endsWith(".gpx", ignoreCase = true) }
-                                ?.maxByOrNull { it.lastModified() })) { m -> android.widget.Toast.makeText(context, m, android.widget.Toast.LENGTH_LONG).show() }
+                                ?.maxByOrNull { it.lastModified() })) { m -> GtRouteLaunch.toast(m) }
                 },   // GTRIDES: My rides -- Send / Edit / Delete
                 // MAPMOVE-2026-10-23: "map.features" (the original Map Features panel) came off the Map menu.
                 // GTAREA2-2026-10-23: the three area functions -- start a box for the one picked.
@@ -2547,4 +2521,4 @@ private fun GpsOutlinedText(text: String, color: Color, sizeSp: Int, weight: Fon
 /** MAPSTARTUP-2026-10-19: a saved ride-map frame worth restoring -- not 0,0,0,0, north > south, east > west, no more than 2 degrees
  *  tall or wide (a ride area, not a world view). */
 private fun mapFrameOk(s: Double, w: Double, n: Double, e: Double): Boolean =
-    !(s == 0.0 && w == 0.0 && n == 0.0 && e == 0.0) && n > s && e > w && (n - s) <= 2.0 && (e - w) <= 2.0
+    GtRideMapState.frameOk(s, w, n, e)   // RIDEMAPSHARE-2026-12-29: the rule moved as is to shared code

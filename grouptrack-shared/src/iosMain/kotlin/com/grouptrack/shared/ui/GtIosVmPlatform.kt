@@ -62,9 +62,21 @@ internal object IosPositionFeed {
         GtIosLocation.start()   // idempotent -- the iPad's startup already started it
         listeners[key] = l
         GtIosLocation.onPosition = { lat, lon, _ -> val t = here(lat, lon); listeners.values.toList().forEach { it(t) } }
+        // FEED3S-2026-12-29: Android's feed hands its listeners a fix every 3 s, moving or not (TabletPosition, 3000L). Same contract here:
+        // while anyone listens, the fix GtIosLocation holds goes to them every 3 s. None held yet = nothing sent (as Android).
+        if (timer3s == null) timer3s = platform.Foundation.NSTimer.scheduledTimerWithTimeInterval(3.0, true) { _ -> push3s() }
         return true
     }
-    fun remove(key: Any) { listeners.remove(key) }
+    fun remove(key: Any) {
+        listeners.remove(key)
+        if (listeners.isEmpty()) { timer3s?.invalidate(); timer3s = null }   // FEED3S-2026-12-29: no listeners, no pushes (Android stops its request)
+    }
+    private var timer3s: platform.Foundation.NSTimer? = null   // FEED3S-2026-12-29
+    private fun push3s() {   // FEED3S-2026-12-29
+        val t = last() ?: return
+        gtLogger("IOSFEED").i { "IOSFEED-FEED3S-2026-12-29 push " + t.latitude + "," + t.longitude + " -> " + listeners.size + " listener(s)" }
+        listeners.values.toList().forEach { it(t) }
+    }
     fun last(): TabletLocation? = GtIosLocation.here()?.let { here(it[0], it[1]) }
 }
 

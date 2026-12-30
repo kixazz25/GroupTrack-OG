@@ -332,6 +332,7 @@ open class ConvoyViewModelShared(
         phoneLocationListener = listener
 
 
+        gtLogger("ConvoyVM").i { "STARTGPS-CENTREMELOG-2026-12-29 at startup: last known=" + (platform.lastKnownGps()?.let { it.latitude.toString() + "," + it.longitude } ?: "none") }   // CENTREMELOG-2026-12-29 log only
         if (platform.addTabletListener(listener)) gtLogger("ConvoyVM").i { "ONEFEED-2026-10-19: my cart listens to the position feed" }
         else { gtLogger("ConvoyVM").e { "ONEFEED-2026-10-19: the position feed did not start (permission?)" }; phoneLocationListener = null }
     }

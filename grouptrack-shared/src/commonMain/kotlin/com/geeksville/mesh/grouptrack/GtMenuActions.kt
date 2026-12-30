@@ -63,6 +63,7 @@ object GtMenuActions {
             val me = vm.convoyState.value.nodes.firstOrNull { it.isMyCart && it.latitude != 0.0 && it.longitude != 0.0 }
             val here = if (me != null) Pair(me.latitude, me.longitude)
                 else com.geeksville.mesh.convoy.HomeStateImportController.lastFix()?.let { Pair(it[0], it[1]) }   // the device's last fix
+            com.grouptrack.shared.log.gtLogger("CENTREME").i { "CENTREMELOG-2026-12-29 centre on me: my cart=" + (me?.let { it.latitude.toString() + "," + it.longitude } ?: "none") + " device fix=" + (com.geeksville.mesh.convoy.HomeStateImportController.lastFix()?.let { it[0].toString() + "," + it[1] } ?: "none") + " -> " + (here?.let { it.first.toString() + "," + it.second } ?: "No position yet") }   // CENTREMELOG-2026-12-29 log only
             GtMapActions.centreMe(here) { m -> GtRouteLaunch.toast(m) }   // MAPACTIONS-2026-12-02
             // CENTREME-2026-11-22 (Fred 11:59): pressed while RECORDING it also switches to MY CART, so centring and panning then
             // run under my-cart's rules (setHudMode only intercepts GROUP, so MY_CART passes through).

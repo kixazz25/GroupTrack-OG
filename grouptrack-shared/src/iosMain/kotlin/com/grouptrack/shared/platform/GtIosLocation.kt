@@ -62,6 +62,7 @@ internal object GtIosLocation {
         m.delegate = d
         m.desiredAccuracy = kCLLocationAccuracyBest
         m.requestWhenInUseAuthorization()
+        log.i { "IOSLOC-CENTREMELOG-2026-12-29 startup: permission=" + CLLocationManager.authorizationStatus() + " our fix=" + (if (d.fixed) d.lat.toString() + "," + d.lon else "none") + " iOS cached=" + (m.location?.coordinate?.useContents { latitude.toString() + "," + longitude } ?: "none") }   // CENTREMELOG-2026-12-29 log only
         m.startUpdatingLocation()
         // The simulator has no magnetometer, so this is usually false there -- course still works.
         if (CLLocationManager.headingAvailable()) m.startUpdatingHeading()
@@ -157,6 +158,7 @@ internal object GtIosLocation {
             fixMs = (loc.timestamp.timeIntervalSince1970 * 1000.0).toLong()                    // BOARDB1-2026-12-03
             // IOSPOSFEED-2026-11-21: a POSITION arrived. Deliberately here and NOT in push(), which also
             // runs for heading updates -- that would re-feed the same position on every compass tick.
+            log.i { "IOSLOC-CENTREMELOG-2026-12-29 device fix " + lat + "," + lon + " acc=" + accuracy.toInt() + "m listener=" + (onPosition != null) }   // CENTREMELOG-2026-12-29 log only
             onPosition?.invoke(lat, lon, altitude)
             push()
         }
