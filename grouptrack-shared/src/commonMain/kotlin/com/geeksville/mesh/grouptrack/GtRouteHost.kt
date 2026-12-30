@@ -128,7 +128,13 @@ fun GtRouteToolbarHost(
     modifier: Modifier = Modifier,
     onSaveRequested: () -> Unit = { GtRouteSave.openSave() },        // ROUTESAVE-2026-12-02
     onSaveCompleted: () -> Unit = { GtRouteSave.saveCompleted() },
+    backHandler: @Composable (Boolean, () -> Unit) -> Unit,   // TOOLBARGATE-2026-12-30: the platform back key (Android's BackHandler; the iPad has none) -- required, as GtRouteDialogsLayer's
 ) {
+    // TOOLBARGATE-2026-12-30 (Fred 11:46, b): THE GATE IS SHARED -- Android's RouteModule.kt:564, moved. The toolbar shows while route
+    // mode is on and the AI flow is closed (the AI flow has its own screens). The back key does not drop a route being built; the
+    // toolbar X always leaves (the 10-22 stranding fix).
+    if (!GtRouteLaunch.routeMode.value || GtAiFlow.step.intValue != GtAiFlow.STEP_NONE) return
+    backHandler(true) { GtRouteLaunch.toast("Use X on the route panel to leave route building.") }
     val chrome = LocalGtPanelChrome.current
     val L = GtRouteLaunch
     ConvoyRouteToolbar(

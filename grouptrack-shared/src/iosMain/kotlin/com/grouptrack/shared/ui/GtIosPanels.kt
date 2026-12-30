@@ -1489,14 +1489,7 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
                             com.grouptrack.shared.route.GtRoute.TRAILHEAD_CHECK_M, "")
                     }
                 }
-                // CODE RULE 1 -- why THIS one is permissive while the shared default is blocking:
-                // Android also tests layersNow()[0] == 0 (the whole trails layer switched off). The
-                // iPad cannot read that slot here yet, so this says "the layer is on" and lets
-                // shownTrailMetersAt be the only gate -- and that one is wired and does the real
-                // check against what the map is showing. The answer therefore matches Android in
-                // every case EXCEPT trails-layer-entirely-off, where the iPad will report the
-                // distance notice instead of the layer notice. Flagged, not hidden.
-                com.geeksville.mesh.grouptrack.GtAiFlow.trailsShown = { trails.intValue != 0 }   // AIHOST-2026-12-02: Android's layersNow()[0] != DS_OFF
+                // TRAILSSHOWNONE-2026-12-30: GtAiFlow.trailsShown is shared now -- it reads GtAiHost.trailsLayerOff, which this screen sets from its trails slot.
                 kotlinx.coroutines.MainScope().launch { com.geeksville.mesh.grouptrack.GtAiFlow.onPinTap(c[0], c[1]) }
             }
         }
@@ -2351,10 +2344,7 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                 com.geeksville.mesh.grouptrack.GtAiHost.selOnMain = true
                 com.geeksville.mesh.grouptrack.GtAiHost.trailsShow = { on -> trails.intValue = if (on) 1 else 0; js(viewportJs) }
                 com.geeksville.mesh.grouptrack.GtAiHost.trailsLayerOff = { trails.intValue == 0 }
-                com.geeksville.mesh.grouptrack.GtAiFlow.filterChanged = {
-                    js(viewportJs)
-                    com.geeksville.mesh.grouptrack.GtAiFlow.refreshSelection()
-                }
+                // FILTERONE-2026-12-30: GtAiFlow.filterChanged is shared now (Android's trailsTick redraw) -- nothing to set.
                 com.geeksville.mesh.grouptrack.GtAiFlow.waypointNameAt = { la, lo -> IosWriteDb.reader()?.waypointNameAt(la, lo) }
                 com.geeksville.mesh.grouptrack.GtAiFlow.trace = { a, b -> onMessage("route", a + ": " + b) }
                 com.geeksville.mesh.grouptrack.GtAiFlow.findRides = {
@@ -2394,20 +2384,13 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                     }
                 })
 
-                // ROUTETOOLBAR-2026-11-23: THE ROUTE+ PANEL, drawn while route mode is on -- the
-                // same shared panel Android's GtRouteHost composes (RouteModule.kt:1138).
-                // ⚠ help is passed the REAL control, never {} -- that empty default is what left the
-                //   iPad with headerless panels on 11-21/11-22.
-                // ⚠ SAVE / DISCARD / EXIT and the in-progress picker are process (GtRouteHost's
-                //   saveCompleted and its dialogs) and are not on the iPad yet; each says so rather
-                //   than doing nothing silently.
-                if (com.geeksville.mesh.grouptrack.GtAiFlow.routeMode.value) {
-                    // ROUTEHOST-2026-12-02: Android's toolbar host, shared -- every callback is GtRouteDialogs'.
-                    // The iPad keeps only its save dialog's opener (IOSSAVE-2026-11-24).
-                    com.geeksville.mesh.grouptrack.GtRouteToolbarHost(   // ROUTESAVE-2026-12-02: SAVE / SAVE COMPLETED are shared
-                        modifier = Modifier.padding(top = 110.dp),
-                    )
-                }
+                // ROUTETOOLBAR-2026-11-23: THE ROUTE+ PANEL -- the same shared panel Android's GtRouteHost composes.
+                // TOOLBARGATE-2026-12-30: the gate (route mode on, AI flow closed) is in GtRouteToolbarHost, shared -- the iPad
+                //   no longer draws the toolbar over the AI flow's screens. No back key on the iPad.
+                com.geeksville.mesh.grouptrack.GtRouteToolbarHost(   // ROUTESAVE-2026-12-02: SAVE / SAVE COMPLETED are shared
+                    modifier = Modifier.padding(top = 110.dp),
+                    backHandler = { _, _ -> },
+                )
                 // ROUTEHOST-2026-12-02: the in-progress picker, Discard and the work-in-progress notes -- shared, outside
                 // the route-mode gate because the picker opens BEFORE a route is building (the row, with drafts saved).
                 com.geeksville.mesh.grouptrack.GtRouteDialogsLayer(

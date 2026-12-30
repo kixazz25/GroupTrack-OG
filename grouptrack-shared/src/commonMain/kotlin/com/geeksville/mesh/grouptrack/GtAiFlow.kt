@@ -187,8 +187,7 @@ object GtAiFlow {
      *  It is a diagnostic log, so a host that does nothing with it loses nothing load-bearing. */
     var trace: (String, String) -> Unit = { _, _ -> }
 
-    /** RouteModule.openCompare. The compare table is Android-only (AiCompareTable.kt, 0 iPad
-     *  call sites) -- Build C. Until then the iPad's wiring SAYS so rather than doing nothing. */
+    /** RouteModule.openCompare -- FILTERONE-2026-12-30: the compare table is shared (GtAiCompare.kt) since 12-02; both hosts set this to GtAiCompare.openCompare. */
     var openCompare: () -> Unit = {}
 
     /** Android's notice / noticeFilter / noticeAllLand (RouteModule.kt:115-117) as ONE seam,
@@ -300,12 +299,12 @@ object GtAiFlow {
         GtAiHost.searchDone(made, lowUsed, err, summary, mLo, mHi, pins)   // AIHOST-2026-12-02: the shared finish
     }
 
-    // TRAILTABLE-2026-11-24: the plan's trail table state, and the ONE host act a FILTER change
-    // needs -- the redraw. Android: GtOpenModule.trailsTick++ then refreshSelection. iPad:
-    // js(viewportJs) then refreshSelection. CODE RULE 1: the default does nothing, which means an
-    // unwired host changes the filter and does not redraw -- visibly stale, not silently wrong.
+    // TRAILTABLE-2026-11-24: the plan's trail table state.
     val selTable = mutableStateOf(com.grouptrack.shared.route.GtRoute.SelTable())
-    var filterChanged: () -> Unit = {}
+    // FILTERONE-2026-12-30 (Fred 11:53): a FILTER change's redraw is ONE COPY -- Android's (RouteModule.kt:489), moved. trailsTick is
+    // read by the shared launch layer (GroupTrack.kt:157), which calls its FILTER host's trailsChanged (the viewport re-send) on
+    // BOTH platforms; then the plan's selection is re-counted. Was a seam each host set (the iPad re-sent its viewport itself).
+    fun filterChanged() { GtOpenModule.trailsTick.intValue++; refreshSelection() }
 
     // AIPIN-2026-11-24: THE AI PIN TAP, shared so the iPad can receive it. vec_spatial.js:180
     // and :264 already send it on BOTH platforms, gated on window.__pinSelect, and the 11-19
@@ -321,7 +320,9 @@ object GtAiFlow {
      *  check by doing nothing, which is the failure that cannot be seen. */
     var pinBusy: () -> Boolean = { false }
     var nearestTrailheadAt: suspend (Double, Double) -> Pair<String, DoubleArray>? = { _, _ -> null }
-    var trailsShown: () -> Boolean = { false }
+    // TRAILSSHOWNONE-2026-12-30 (Fred): ONE COPY -- Android's (RouteModule.kt:520), moved: trails are shown unless the trails layer is
+    // off. GtAiHost.trailsLayerOff stays the host's seam (it reads that platform's layer slot).
+    fun trailsShown(): Boolean = !GtAiHost.trailsLayerOff()
     var shownTrailMetersAt: suspend (Double, Double) -> Double? = { _, _ -> null }
     var hiddenTrailMetersAt: suspend (Double, Double) -> Double? = { _, _ -> null }
 

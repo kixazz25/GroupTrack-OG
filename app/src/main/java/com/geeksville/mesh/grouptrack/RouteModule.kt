@@ -198,7 +198,6 @@ object GtRoute {
     var compareHid = false                 // the table (not the rider) hid everything -- only then does exit restore it
     var compareOffGrid = BooleanArray(0)   // off-grid areas (Available, Downloading) before the table; empty = none
 
-    fun aiActive(): Boolean = aiStep.intValue != PIN_STEP_NONE
 
     /** AIAREA-2026-12-02 (Fred 10:03, 10:06): the planning area and the trails reachable from the trailhead are drawn ONLY in
      *  FULL AUTO, and only after YES to the loop question -- the box is the right shape for a loop; a point-to-point end could
@@ -345,7 +344,7 @@ object GtRoute {
         else RouteDraftStore.lastSearchJson()
 
     /** PLANTABLE-2026-11-03 v2 (Fred 07:43): the plan's table changes FILTER directly -- the map redraws, the table is counted again. */
-    private fun filterChanged() { GtOpenModule.trailsTick.intValue++; refreshSelection() }
+    private fun filterChanged() = GtAiFlow.filterChanged()   // FILTERONE-2026-12-30: the shared body
     fun toggleType(t: String) { com.geeksville.mesh.convoy.TrailFilterState.toggleCategory(t); filterChanged() }
     fun toggleUse(label: String) {
         val f = com.geeksville.mesh.convoy.TrailFilterState
@@ -487,7 +486,7 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     // crosses as the already-shared GtRoute.PinFeasibility -- field for field Android's own
     // RouteExplorer.PinFeasibility (RouteExplorer.kt:91), so nothing is converted by hand twice.
     // TRAILTABLE-2026-11-24: the redraw half of a FILTER change, as Android has always done it.
-    GtAiFlow.filterChanged = { GtOpenModule.trailsTick.intValue++; R.refreshSelection() }
+    // FILTERONE-2026-12-30: GtAiFlow.filterChanged is shared now (GtAiFlow.kt) -- nothing to set.
     // AIHOST-2026-12-02: the AI flow is ONE COPY (GtAiHost.kt). This host supplies only what is its own: the search body
     //  (AIHOST-7), the compare table (AIHOST-6), its database, its Trails switch, its portrait lock and the pin tap's lookups.
     // AIPORT2-2026-12-02 / AIHOST7: THE SEARCH IS ONE COPY -- GtAiFlow.runSearch, the iPad's since 11-24 (its own coroutine: it outlives this composable)
@@ -512,11 +511,13 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     GtAiHost.trailsLayerOff = { R.layersNow().getOrElse(0) { 0 } == 0 }   // 0 = DS_OFF (the planner's trailState == DS_OFF)
     GtAiHost.lockPortrait = { on -> (ctx as? android.app.Activity)?.requestedOrientation =
         if (on) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-    // OWNER1202-2026-12-02: the pin tap's five seams -- Android's own lookups (gpNearestTrailhead, nearestShownTrailMeters)
+    // OWNER1202-2026-12-02: the pin tap's five seams -- Android's own lookups (nearestShownTrailMeters)
+    // TRAILHEADONE-2026-12-30 (Fred 11:50): the nearest trailhead is the SHARED rule (GtRead.trailheadsNear, nearest first) -- the
+    //   iPad's call; Android's own three helpers and its copy of the radius are deleted.
     GtAiFlow.nearestTrailheadAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         SpatialDbManager.init(ctx)
-        gpNearestTrailhead(la, lo, TRAILHEAD_SELECT_MI)?.let { h -> (h["name"] ?: "Trailhead") to (gpParsePointWkt(h["geometry"]) ?: doubleArrayOf(0.0, 0.0)) } } }
-    GtAiFlow.trailsShown = { !GtAiHost.trailsLayerOff() }
+        SpatialDbManager.trailheadsNear(la, lo, GtAiFlow.TRAILHEAD_SELECT_MI).firstOrNull()?.let { th -> th.name to doubleArrayOf(th.lat, th.lon) } } }
+    // TRAILSSHOWNONE-2026-12-30: GtAiFlow.trailsShown is shared now (GtAiFlow.kt) -- nothing to set.
     GtAiFlow.shownTrailMetersAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         SpatialDbManager.getSpatialDb()?.let { com.geeksville.mesh.convoy.RouteExplorer.nearestShownTrailMeters(it, la, lo) } } }
     GtAiFlow.hiddenTrailMetersAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -561,16 +562,11 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     // AIHOST-2026-12-02: the AI flow's map effects are in GtAiLayer (GtAiHost.kt), shared.
 
     // ── the toolbar: LOCKED to the launched method (one mode; the other is not shown) ──
-    if (R.routeMode.value && !R.aiActive()) {   // GTAI3-2026-10-23: the AI flow has its own screens
-        // The back button does not drop a route being built; the toolbar X always leaves (the 10-22 stranding fix).
-        androidx.activity.compose.BackHandler(enabled = true) {
-            android.widget.Toast.makeText(ctx, "Use X on the route panel to leave route building.", android.widget.Toast.LENGTH_SHORT).show()
-        }
-        // ROUTEHOST-2026-12-02: the toolbar and every callback are shared (GtRouteHost.kt); this host passes its save dialog.
-        GtRouteToolbarHost(   // ROUTESAVE-2026-12-02: SAVE and SAVE COMPLETED are GtRouteSave's
-            modifier = toolbarModifier,   // GTROUTE1D-2026-10-23
-        )
-    }
+    // TOOLBARGATE-2026-12-30: the gate (route mode on, AI flow closed) and the back-key notice are in GtRouteToolbarHost, shared.
+    GtRouteToolbarHost(   // ROUTESAVE-2026-12-02: SAVE and SAVE COMPLETED are GtRouteSave's
+        modifier = toolbarModifier,   // GTROUTE1D-2026-10-23
+        backHandler = { enabled, onBack -> androidx.activity.compose.BackHandler(enabled = enabled) { onBack() } },
+    )
 
     // AIHOST-2026-12-02: the AI flow's effects, screens, the poor-area pop-up and the notice -- ONE COPY (GtAiHost.kt).
     GtAiLayer(
@@ -628,38 +624,7 @@ private const val AI_REACH_FACTOR = 3.0
 private const val AI_RETRY_FLOOR = 10
 private const val PIN_MAX = GtAiFlow.PIN_MAX   // AIBUILD-2026-11-24
 private const val PIN_REMOVE_MI = 0.15
-private const val TRAILHEAD_SELECT_MI = 0.062
-
-private fun gpMilesBetween(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-    val dLat = (lat2 - lat1) * 69.0
-    val dLon = (lon2 - lon1) * 69.0 * kotlin.math.cos(Math.toRadians((lat1 + lat2) / 2.0))
-    return kotlin.math.sqrt(dLat * dLat + dLon * dLon)
-}
-
-private fun gpParsePointWkt(wkt: String?): DoubleArray? {
-    if (wkt.isNullOrBlank()) return null
-    val m = Regex("-?\\d+\\.?\\d*").findAll(wkt).map { it.value }.toList()
-    if (m.size < 2) return null
-    val lon = m[0].toDoubleOrNull() ?: return null
-    val lat = m[1].toDoubleOrNull() ?: return null
-    return doubleArrayOf(lat, lon)
-}
-
-/** null = no trailhead within [withinMi] (the planner's; its default radius is dropped -- the one caller passes it). */
-private fun gpNearestTrailhead(lat: Double, lon: Double, withinMi: Double): Map<String, String?>? {
-    val dLat = withinMi / 69.0
-    val dLon = withinMi / (69.0 * kotlin.math.max(0.2, kotlin.math.cos(Math.toRadians(lat))))
-    val found = SpatialDbManager.queryWaypointsByViewport(lat - dLat, lon - dLon, lat + dLat, lon + dLon, 200)
-    var best: Map<String, String?>? = null
-    var bestMi = withinMi
-    for (w in found) {
-        if ((w["type"] ?: "") != "trailhead") continue
-        val p = gpParsePointWkt(w["geometry"]) ?: continue
-        val mi = gpMilesBetween(lat, lon, p[0], p[1])
-        if (mi <= bestMi) { bestMi = mi; best = w }
-    }
-    return best
-}
+// TRAILHEADONE-2026-12-30: TRAILHEAD_SELECT_MI and gpMilesBetween / gpParsePointWkt / gpNearestTrailhead removed -- the shared rule is used.
 
 // RECIPEPICK-2026-12-18: rememberRecipeFile (the system file picker for a recipe .json) retired -- Route > Build from a recipe lists the
 // saved routes that carry a recipe (grouptrack-shared GtRecipePick.kt). A SENT recipe file opens through GtFileOpen, unchanged.
