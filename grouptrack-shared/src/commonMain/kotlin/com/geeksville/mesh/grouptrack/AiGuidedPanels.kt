@@ -54,8 +54,9 @@ fun GtGuidedSummaryPanel(
     onStartOver: () -> Unit,
     /** AICANCEL-2026-10-08: leave the AI flow completely. Required -- one caller, wired. */
     onCancelBuild: () -> Unit,
-    /** AIFAIL-2026-11-03 v3 (Fred 06:51): see / change FILTER before searching. Required -- one caller, wired. */
-    onFilter: () -> Unit,
+    /** PLANFILTER-2026-12-31 (Fred 11:16, T17): false while no trail is searched -- CONTINUE TO COMPARE is then off. Required -- one
+     *  caller, wired. (SEE / CHANGE FILTER is removed: every FILTER value is in the table.) */
+    continueEnabled: Boolean,
     /** PLANTABLE-2026-11-03 (Fred 07:39-07:41): the trail table under the plan. Required -- one caller, wired. */
     details: @Composable () -> Unit,
     /** SEAMRULE-2026-11-19: the HOST passes the HELP control -- GtHelpButton needs LocalView for the
@@ -122,12 +123,12 @@ fun GtGuidedSummaryPanel(
                     // ⭐ says where it goes: the compare table, not a vague "proceed"
                     // PLANTABLE-2026-11-03: the buttons in two rows
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Box(Modifier.weight(1f)) { GpButton("CONTINUE TO COMPARE", primary = true, onClick = onProceed) }
-                        Box(Modifier.weight(1f)) { GpButton("SEE / CHANGE FILTER", primary = false, onClick = onFilter) }   // AIFAIL-2026-11-03 v3
+                        // PLANFILTER-2026-12-31: off (not highlighted, no action) while no trail is searched
+                        Box(Modifier.weight(1f)) { GpButton("CONTINUE TO COMPARE", primary = continueEnabled, onClick = { if (continueEnabled) onProceed() }) }
+                        Box(Modifier.weight(1f)) { GpButton("START OVER", primary = false, onClick = onStartOver) }
                     }
                     Spacer(Modifier.height(7.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        Box(Modifier.weight(1f)) { GpButton("START OVER", primary = false, onClick = onStartOver) }
                         Box(Modifier.weight(1f)) { GpButton("CANCEL AI BUILD", primary = false, onClick = onCancelBuild) }   // AICANCEL-2026-10-08
                     }
                 }

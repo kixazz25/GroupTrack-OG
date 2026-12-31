@@ -166,12 +166,14 @@ object TrailFilterState {
     }
 
     // ── the panel's changes ─────────────────────────────────────────────
-    fun setLand(v: String) { land = v.uppercase(); regenerate(); save() }
+    // FILTERLOG-2026-12-31: one line per change -- what changed and the filter that results
+    private fun changed(what: String) { log.i { "FILTER changed: $what -> land=$land restricted=$restricted use=$use off=${off.sorted()} -> $cachedWhere" } }
+    fun setLand(v: String) { land = v.uppercase(); regenerate(); save(); changed("land $v") }
     /** LANDDISPLAY-2026-11-02 */
-    fun setRestricted(v: Boolean) { restricted = v; regenerate(); save() }
+    fun setRestricted(v: Boolean) { restricted = v; regenerate(); save(); changed("restricted $v") }
     /** LANDAREAS-2026-11-02: the overlays -- no effect on which trails are drawn, so no regenerate(). */
-    fun setAreaPublic(v: Boolean) { areaPublic = v; save() }
-    fun setAreaRestricted(v: Boolean) { areaRestricted = v; save() }
+    fun setAreaPublic(v: Boolean) { areaPublic = v; save(); changed("public land areas $v") }
+    fun setAreaRestricted(v: Boolean) { areaRestricted = v; save(); changed("restricted areas $v") }
     /** USEFROMKEYS-2026-12-28: the route builder's Motorized / Non-motorized line and a recipe change the TICKS, which the FILTER panel
      *  shows; `use` is then derived from them. MOTORIZED: non-motorized rows off (motorized rows on if none was on); NON-MOTORIZED: the
      *  reverse; ALL: a group that was entirely off is turned on. */
@@ -182,7 +184,7 @@ object TrailFilterState {
             "NON-MOTORIZED" -> { if (n.none { isOn(it) }) off.removeAll(n.toSet()); off.addAll(m) }
             else -> { if (m.none { isOn(it) }) off.removeAll(m.toSet()); if (n.none { isOn(it) }) off.removeAll(n.toSet()) }
         }
-        use = derivedUse(); regenerate(); save()
+        use = derivedUse(); regenerate(); save(); changed("use $v")
     }
 
     // USEFROMKEYS-2026-12-28: the use groups are the FILTER panel's own two columns (MapKeysPanel.kt); the Unofficial row acts on status.
@@ -199,10 +201,10 @@ object TrailFilterState {
         log.i { "ROUTEFILTER route build: land-area overlays shown; filter values kept: land=$land use=$use off=${off.size} -> $cachedWhere" }
     }
 
-    fun toggleCategory(name: String) { if (!off.remove(name)) off.add(name); use = derivedUse(); regenerate(); save() }   // USEFROMKEYS-2026-12-28
+    fun toggleCategory(name: String) { if (!off.remove(name)) off.add(name); use = derivedUse(); regenerate(); save(); changed("$name " + (if (isOn(name)) "on" else "off")) }   // USEFROMKEYS-2026-12-28
 
     /** Whole column on or off -- the header checkbox. */
-    fun setGroup(names: List<String>, on: Boolean) { if (on) off.removeAll(names.toSet()) else off.addAll(names); use = derivedUse(); regenerate(); save() }   // USEFROMKEYS-2026-12-28
+    fun setGroup(names: List<String>, on: Boolean) { if (on) off.removeAll(names.toSet()) else off.addAll(names); use = derivedUse(); regenerate(); save(); changed("group $names " + (if (on) "on" else "off")) }   // USEFROMKEYS-2026-12-28
 
     fun setStyle(name: String, colour: String, dash: String?, weight: Int) { style[name] = Triple(colour, dash, weight); save() }
 

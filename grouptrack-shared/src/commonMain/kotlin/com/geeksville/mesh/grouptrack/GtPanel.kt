@@ -86,6 +86,18 @@ fun GtStdHelpIssueClose(helpId: String, onClose: () -> Unit) {
     GtCloseButton(onClose)   // PANELX-2026-10-22: DONE -> ✕, as every screen
 }
 
+/** HELPISSUEAI-2026-12-31 (AI unit part B): HELP + ISSUE -- the panel standard's pair through the platform chrome (PANELCHROME
+ *  11-19), with the look of Android's GtHelpButton (the master): HELP as a 15 sp bold text button, then ISSUE, both in [color]. */
+@Composable
+fun GtHelpIssue(id: String, color: Color) {
+    val chrome = LocalGtPanelChrome.current
+    androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.compose.material3.TextButton(onClick = { chrome.openHelp(id) }) {
+            Text("HELP", color = color, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+        chrome.IssueButton(id, color)
+    }
+}
+
 object Gt {
     val panel: Color get() = GtScheme.current.value.panel
     val text: Color get() = GtScheme.current.value.panelText

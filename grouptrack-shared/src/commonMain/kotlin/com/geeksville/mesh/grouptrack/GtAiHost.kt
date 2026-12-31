@@ -69,14 +69,11 @@ object GtAiHost {
     // TRAILSOFFOK-2026-12-31: trailsLayerOff removed -- its only reader (GtAiFlow.trailsShown) is gone (T10 a).
     /** Android's portrait lock for the guided flow (WELCOME on, NONE off). The iPad has none. */
     var lockPortrait: (Boolean) -> Unit = { _ -> }
-    /** Open the FILTER panel (Android and iPad: GtOpenModule.req = "filter"). */
-    var openFilter: () -> Unit = { GtOpenModule.req.value = "filter" }
 
     // ---- STATE, moved from RouteModule (Android keeps its names as delegating getters) ----
     val feas = mutableStateOf<Engine.PinFeasibility?>(null)   // null = not assessed yet (CODE RULE 1, the planner's)
     val askWarn = mutableStateOf("")            // AIPERIMCOUNT-2026-11-11 v6: the poor-area pop-up ("" = none)
     val notice = mutableStateOf("")            // "" = none (CODE RULE 1)
-    val noticeFilter = mutableStateOf(false)   // AIFAIL-2026-11-03: OPEN FILTER beside OK
     val noticeAllLand = mutableStateOf(false)  // AIFAIL-2026-11-03 v4: SHOW ALL LAND AND SEARCH AGAIN
     val selection = mutableStateOf("")         // AIFAIL-2026-11-03 v5: the plan's trails selected / left out
     val trailheadOk = mutableStateOf(true)     // AIFAILCHECK-2026-11-03: false = the search may not start
@@ -98,7 +95,7 @@ object GtAiHost {
         F.pinBusy = { checking }
         F.pinFeas = { feas.value }
         F.selectionNow = { selection.value }
-        F.showNotice = { t, f, a -> notice.value = t; noticeFilter.value = f; noticeAllLand.value = a }
+        F.showNotice = { t, a -> notice.value = t; noticeAllLand.value = a }   // PLANFILTER-2026-12-31: no OPEN FILTER
         F.refreshSelection = { refreshSelection() }
     }
 
@@ -114,14 +111,12 @@ object GtAiHost {
     // ---------------------------------------------------------------- launch / start / leave
     /** RouteModule.aiLaunch: the ADD ROUTE row raises the launch panel and stops. */
     fun aiLaunch() {
-        F.filterPeek.value = false   // AIFAIL-2026-11-03 v3
         if (GtRouteLaunch.routeMode.value) return
         F.step.intValue = F.STEP_LAUNCH
     }
 
     /** RouteModule.startAi: an open compare set first, always; else the build starts at 1/6. Nothing is deleted. */
     fun startAi() {
-        F.filterPeek.value = false
         if (GtRouteLaunch.routeMode.value) return
         if (F.hasOpenBatch()) { F.step.intValue = F.STEP_NONE; F.openCompare(); return }
         F.aiProgress.value = ""
@@ -145,14 +140,12 @@ object GtAiHost {
 
     /** The planner's pinReset (Start over): back to the trailhead step. */
     fun pinReset() {
-        F.filterPeek.value = false
         clearPins()
         F.step.intValue = F.STEP_TRAILHEAD
     }
 
     /** The planner's aiCancelBuild: leave the AI flow completely. Nothing on disk is touched. */
     fun aiCancel() {
-        F.filterPeek.value = false
         clearPins()
         F.step.intValue = F.STEP_NONE
         F.aiBusy.value = false
@@ -237,9 +230,8 @@ object GtAiHost {
             "What was searched:\n" + summary.ifEmpty { "(not recorded)" } +
             (if (selection.value.isNotEmpty()) "\n\nTrails in this search:\n" + selection.value else "") +
             (if (!allLand) "\n\nSHOW ALL LAND AND SEARCH AGAIN does that in one tap. " else "\n\n") +
-            "OPEN FILTER to see or change the trail selection, then BACK TO THE PLAN to search again. " +
+            "Change the trail selection in the plan's table, then CONTINUE TO COMPARE to search again. " +   // PLANFILTER-2026-12-31
             "To report it, tap ISSUE: the report carries this search and its recipe."
-        noticeFilter.value = true
         noticeAllLand.value = !allLand
     }
 
@@ -248,7 +240,7 @@ object GtAiHost {
         val f = com.grouptrack.shared.filter.TrailFilterState
         f.setLand("ALL"); f.setRestricted(true)
         F.filterChanged()
-        notice.value = ""; noticeFilter.value = false; noticeAllLand.value = false
+        notice.value = ""; noticeAllLand.value = false
         log.i { "AIFAIL: all land on, searching again -- ${f.whereOrEmpty()}" }
         F.findRides()
     }
@@ -419,17 +411,18 @@ object GtAiHost {
 /**
  * AIHOST-2026-12-02: THE AI FLOW ON THE MAP -- the effects, the screens, the pop-up and the notice, ONE COPY.
  * RouteModule.GtRouteHost's AI parts, moved unchanged. Each host passes only what is its own:
- * [help] -- its HELP control ([onPanel] = the step screen's colour); [search] -- its map search for the trailhead step;
+ * [search] -- its map search for the trailhead step (HELPISSUEAI-2026-12-31: HELP + ISSUE is the shared GtHelpIssue, not the host's);
  * [backHandler] -- Android's BackHandler (the iPad has no back).
  */
 @Composable
 fun GtAiLayer(
-    help: @Composable (id: String, onPanel: Boolean) -> Unit,
     search: GtSearchBridge,
     backHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit,
 ) {
     val H = GtAiHost
     val step = F.step.intValue
+    // HELPISSUEAI-2026-12-31: ONE HELP + ISSUE for every AI screen -- the panel text colour on the step screens, accent elsewhere
+    val help: @Composable (String, Boolean) -> Unit = { id, onPanel -> GtHelpIssue(id, if (onPanel) GtScheme.current.value.panelText else Gt.accent) }
 
     // ── the AI flow's map effects (the planner's LaunchedEffect(pinStep) / LaunchedEffect(pinPoints)) ──
     LaunchedEffect(step) {
@@ -489,7 +482,7 @@ fun GtAiLayer(
                 val pts = F.pinPoints.value
                 // AIFAIL-2026-11-03 v5: counted again when the start, distance or FILTER changes
                 val selKey = "" + F.pinTrailLat.value + "," + F.pinTrailLon.value + "," + miLo + "," + miHi + "," +
-                    com.grouptrack.shared.filter.TrailFilterState.whereOrEmpty() + F.filterPeek.value
+                    com.grouptrack.shared.filter.TrailFilterState.whereOrEmpty()
                 LaunchedEffect(selKey, step) { if (step >= F.STEP_SUMMARY) H.refreshSelection() }
                 val summary = F.summaryText()
                 val steps = F.guidedSteps()
@@ -558,25 +551,21 @@ fun GtAiLayer(
                         help = { help("route.ai", false) },
                         modifier = Modifier.align(Alignment.BottomCenter)
                     )
-                } else if (F.filterPeek.value) {
-                    // AIFAIL-2026-11-03 v3: FILTER is open over the map -- the plan waits
-                    GtButton("BACK TO THE PLAN", { F.filterPeek.value = false },
-                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
-                } else {
+                } else {   // PLANFILTER-2026-12-31: no second FILTER panel over the plan
                     GtGuidedSummaryPanel(
                         help = { help("route.ai", false) },
                         title = F.pinRideName.value,
                         body = summary,
-                        onFilter = { F.filterPeek.value = true; H.openFilter() },
+                        continueEnabled = F.selTable.value.searched > 0,   // PLANFILTER-2026-12-31 (Fred 11:16)
                         details = { com.geeksville.mesh.convoy.GtTrailTable(F.selTable.value) },
                         working = step == F.STEP_SEARCH,
                         progress = F.aiProgress.value,
                         // AIFAILCHECK-2026-11-03 (Fred 07:16): no search from a trailhead with no shown trail within 1/2 mile
                         onProceed = { if (!F.aiBusy.value) {
                             if (H.trailheadOk.value) actions.firstOrNull()?.second?.invoke()
-                            else { H.noticeFilter.value = true; H.noticeAllLand.value = false
+                            else { H.noticeAllLand.value = false
                                 H.notice.value = F.checks.value + "\n\nThe search cannot start: the trailhead must be within 1/2 mile of a trail you " +
-                                    "are showing. OPEN FILTER to show more trails, or START OVER with another trailhead." }
+                                    "are showing. Tick more trail types in the plan's table to show more trails, or START OVER with another trailhead." }   // PLANFILTER-2026-12-31
                         } },
                         onStartOver = { if (!F.aiBusy.value) H.pinReset() },
                         onCancelBuild = { if (!F.aiBusy.value) H.aiCancel() }
@@ -608,18 +597,16 @@ fun GtAiLayer(
     // ── the notice (a failed AI build: OPEN FILTER beside OK; SHOW ALL LAND AND SEARCH AGAIN) ──
     if (H.notice.value.isNotEmpty()) {
         com.geeksville.mesh.grouptrack.GtAlertDialog(
-            onDismissRequest = { H.notice.value = ""; H.noticeFilter.value = false },
-            title = { GtDialogHead("Route", "route", { H.notice.value = ""; H.noticeFilter.value = false }) },
+            onDismissRequest = { H.notice.value = "" },
+            title = { GtDialogHead("Route", "route", { H.notice.value = "" }) },
             text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(H.notice.value) } },
             confirmButton = {
                 Row {
                     if (H.noticeAllLand.value) TextButton(onClick = { H.showAllLandAndSearch() }) { Text("SHOW ALL LAND AND SEARCH AGAIN") }
-                    TextButton(onClick = { H.notice.value = ""; H.noticeFilter.value = false; H.noticeAllLand.value = false }) { Text("OK") }
+                    TextButton(onClick = { H.notice.value = ""; H.noticeAllLand.value = false }) { Text("OK") }
                 }
             },
-            dismissButton = { if (H.noticeFilter.value) TextButton(onClick = {
-                H.notice.value = ""; H.noticeFilter.value = false; H.noticeAllLand.value = false
-                F.filterPeek.value = true; H.openFilter() }) { Text("OPEN FILTER") } },
+            // PLANFILTER-2026-12-31: OPEN FILTER removed -- the plan's table holds every FILTER value
         )
     }
 }

@@ -191,8 +191,8 @@ object GtAiFlow {
     var openCompare: () -> Unit = {}
 
     /** Android's notice / noticeFilter / noticeAllLand (RouteModule.kt:115-117) as ONE seam,
-     *  rather than relocating three more host fields: (text, offerFilter, offerAllLand). */
-    var showNotice: (String, Boolean, Boolean) -> Unit = { _, _, _ -> }
+     *  rather than relocating three more host fields: (text, offerAllLand). PLANFILTER-2026-12-31: offerFilter removed. */
+    var showNotice: (String, Boolean) -> Unit = { _, _ -> }
 
     /** Android's selection (RouteModule.kt:118) -- the trails this search worked on, as text. */
     var selectionNow: () -> String = { "" }
@@ -518,7 +518,6 @@ object GtAiFlow {
     // Android functions that take an android.content.Context, which commonMain cannot
     // name -- the function bodies do not move, only the call becomes reachable.
     val checks = mutableStateOf("")
-    val filterPeek = mutableStateOf(false)
     const val PIN_MAX = 5
 
     var refreshSelection: () -> Unit = {}

@@ -194,12 +194,12 @@ object GtAiCompare {
 
 /** AIHOST6-2026-12-02: the compare table and its two dialogs -- RouteModule.GtRouteHost's, drawn by both hosts. */
 @Composable
-fun GtAiCompareLayer(help: @Composable (String) -> Unit, modifier: Modifier = Modifier) {
+fun GtAiCompareLayer(modifier: Modifier = Modifier) {   // HELPISSUEAI-2026-12-31: no host HELP
     val C = GtAiCompare
     if (C.open.value && C.rows.value.isNotEmpty()) {
         GtCompareTable(
             batchName = C.name.value,
-            help = { help("route.compare") },
+            help = { GtHelpIssue("route.compare", Gt.accent) },
             rows = C.rows.value,
             surfaceOf = C.surfaceOf,
             hidden = C.hidden.value,
@@ -283,7 +283,6 @@ object GtAiRecipe {
     /** RouteModule.buildFromRecipeJson. An open AI compare set comes first, as always. Nothing is deleted. */
     fun buildFromRecipe(r: JsonObject, applyFilter: Boolean) {
         if (GtRouteLaunch.routeMode.value) return
-        F.filterPeek.value = false
         if (applyFilter) applyRecipeFilter(r)
         if (F.hasOpenBatch()) { F.openCompare(); return }
         GtAiHost.clearPins()

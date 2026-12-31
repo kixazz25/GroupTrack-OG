@@ -358,7 +358,9 @@ object GtRoute {
     data class SelTable(val area: String = "", val rows: List<SelRow> = emptyList(), val restricted: Int = 0,
                         val restrictedOn: Boolean = true, val publicOn: Boolean = true, val privateOn: Boolean = false,
                         val searched: Int = 0, val total: Int = 0,
-                        val pieces: Int = 0)   // RESTRICTEDNEVER-2026-11-03: trails with restricted pieces in the area (0 = none)
+                        val pieces: Int = 0,   // RESTRICTEDNEVER-2026-11-03: trails with restricted pieces in the area (0 = none)
+                        // PLANFILTER-2026-12-31 (T17): FILTER's Unofficial / uncertain row -- trails in the area with that status, and its tick
+                        val unofficial: Int = 0, val unofficialOn: Boolean = true)
 
     /** PLANTABLE-2026-11-03: the trails in [req]'s search area by use and trail type, public / private, against FILTER. */
     fun selectionTable(db: SQLiteConnection, req: Request): SelTable = try {
@@ -384,6 +386,15 @@ object GtRoute {
         var pieces = 0   // RESTRICTEDNEVER-2026-11-03: trails with restricted pieces (routed on their open parts)
         rawQuery(db, "SELECT COUNT(*) FROM trails WHERE min_lat<=? AND max_lat>=? AND min_lon<=? AND max_lon>=? AND restricted_geom IS NOT NULL AND COALESCE(land_status,'') <> 'RESTRICTED'", args) {
             if (it.step()) pieces = int(it, 0) }
+        // PLANFILTER-2026-12-31 (Fred 11:09-11:17, T17): EVERY FILTER trail type is a line -- 0 where the search area has none -- so
+        //  Motorized and Non-motorized are always shown and every FILTER value can be changed here. A type the area already has keeps its line.
+        for (r in com.geeksville.mesh.convoy.MOTORIZED_ROWS) if (r.name != TrailFilterState.ROW_UNOFFICIAL && m.keys.none { it.endsWith("|" + r.name) })
+            m["MOTORIZED|" + r.name] = IntArray(2)
+        for (r in com.geeksville.mesh.convoy.NON_MOTORIZED_ROWS) if (m.keys.none { it.endsWith("|" + r.name) })
+            m["NON-MOTORIZED|" + r.name] = IntArray(2)
+        var unoff = 0   // PLANFILTER-2026-12-31: FILTER's Unofficial / uncertain row acts on status
+        rawQuery(db, "SELECT COUNT(*) FROM trails WHERE min_lat<=? AND max_lat>=? AND min_lon<=? AND max_lon>=? AND status IN ('UNOFFICIAL','UNCERTAIN')", args) {
+            if (it.step()) unoff = int(it, 0) }
         fun useLabel(u: String) = when (u) { "MOTORIZED" -> "Motorized"; "NON-MOTORIZED" -> "Non-motorized"; else -> "Use not recorded" }
         fun useOrder(u: String) = when (u) { "MOTORIZED" -> 0; "NON-MOTORIZED" -> 1; else -> 2 }
         fun useOn(u: String) = when (u) { "MOTORIZED" -> f.use != "NON-MOTORIZED"; "NON-MOTORIZED" -> f.use != "MOTORIZED"; else -> true }
@@ -391,7 +402,8 @@ object GtRoute {
             .sortedWith(compareBy({ useOrder(it.first) }, { -(it.third[0] + it.third[1]) }))
             .map { (u, t, a) -> SelRow(useLabel(u), t, a[0], a[1], t !in f.off, useOn(u)) }
         SelTable(GtFmt.f((box[1] - box[0]) * 69.0, 0) + " x " + GtFmt.f((box[3] - box[2]) * 69.0 * cos(toRadians((box[0] + box[1]) / 2)), 0) + " mi",
-            rows, rst, f.restricted, f.land != "PRIVATE", f.land != "PUBLIC", searched, total, pieces)
+            rows, rst, f.restricted, f.land != "PRIVATE", f.land != "PUBLIC", searched, total, pieces,
+            unoff, f.isOn(TrailFilterState.ROW_UNOFFICIAL))   // PLANFILTER-2026-12-31
     } catch (e: Exception) { log.w { "PLANTABLE: ${e.message}" }; SelTable() }
 
     /**

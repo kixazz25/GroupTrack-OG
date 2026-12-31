@@ -55,7 +55,8 @@ private fun gtToggleRestricted() { com.grouptrack.shared.filter.TrailFilterState
 
 /**
  * PLANTABLE-2026-11-03 (Fred 07:39-07:41, mockup approved): the plan's trail table -- by use, one line per trail type with yes / no and
- * its public / private counts in the search area; GREEN = included in the search, RED = left out. SEE / CHANGE FILTER changes it.
+ * its public / private counts in the search area; GREEN = included in the search, RED = left out. PLANFILTER-2026-12-31 (T17): every
+ * FILTER value is here and changed here -- there is no second panel.
  */
 @androidx.compose.runtime.Composable
 fun GtTrailTable(t: com.grouptrack.shared.route.GtRoute.SelTable) {
@@ -118,13 +119,26 @@ fun GtTrailTable(t: com.grouptrack.shared.route.GtRoute.SelTable) {
                 Text(fmt(r.priv), color = if (privIn) inc else out, fontSize = 13.sp, fontWeight = bold, textAlign = end, modifier = Modifier.width(96.dp))
             }
         }
+        // PLANFILTER-2026-12-31 (T17): FILTER's Unofficial / uncertain row -- acts on status, not trail type
+        val uo = com.grouptrack.shared.filter.TrailFilterState.ROW_UNOFFICIAL
+        // UNOFFSHOWN-2026-12-31 (Fred 12:33-12:34): shown only when the AI search area has unofficial / uncertain trails
+        if (t.unofficial > 0) Row(verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clickable {
+                gtToggleType(uo); said("FILTER changed: Unofficial / uncertain " + (if (tf.isOn(uo)) "included" else "left out")) }) {
+            GtCheck(t.unofficialOn); Spacer(gap)
+            Text("Unofficial / uncertain", color = txt, fontSize = 13.sp, fontWeight = bold, modifier = Modifier.weight(1f))
+            Text(fmt(t.unofficial), color = if (t.unofficialOn) inc else out, fontSize = 13.sp, fontWeight = bold, textAlign = end, modifier = Modifier.width(96.dp))
+            Spacer(Modifier.width(96.dp))
+        }
         // RESTRICTEDNEVER-2026-11-03 (Fred 20:18-20:20): restricted is never in a route -- information only, no tick box
         if (t.restricted > 0 || t.pieces > 0) Text("Restricted (never in a route): " + fmt(t.restricted) + " trail" + (if (t.restricted == 1) "" else "s") +
             " \u00b7 " + fmt(t.pieces) + " with restricted pieces (routed on their open parts)", color = out, fontSize = 13.sp, fontWeight = bold,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
         Text(fmt(t.searched) + " searched · " + fmt(t.total - t.searched) + " left out", color = txt, fontSize = 13.sp, fontWeight = bold,
             modifier = Modifier.padding(top = 10.dp))
-        Text("Green numbers are included, red are left out. Tick a box to include those trails — SEE / CHANGE FILTER for " +
-            "everything else.", color = txt, fontSize = 11.sp)
+        // PLANFILTER-2026-12-31 (Fred 11:16): nothing selected -> the error here; CONTINUE TO COMPARE stays off (GtGuidedSummaryPanel)
+        if (t.searched == 0) Text("No trails are selected. Tick at least one trail type to search — CONTINUE TO COMPARE stays off until a trail is searched.",
+            color = out, fontSize = 13.sp, fontWeight = bold, modifier = Modifier.padding(top = 6.dp))
+        Text("Green numbers are included, red are left out. Tick a box to include or leave out those trails.", color = txt, fontSize = 11.sp)
     }
 }

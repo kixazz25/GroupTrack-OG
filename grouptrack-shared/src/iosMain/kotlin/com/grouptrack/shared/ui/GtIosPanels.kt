@@ -2106,37 +2106,12 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                 }
                 com.geeksville.mesh.grouptrack.GtAiHost.install()
                 com.geeksville.mesh.grouptrack.GtAiLayer(
-                    // IOSSTD-2026-11-23: the same HELP + ISSUE control the radio screens are given.
-                    help = { id, _ ->
-                        val chrome = com.geeksville.mesh.grouptrack.LocalGtPanelChrome.current
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            androidx.compose.material3.TextButton(onClick = { chrome.openHelp(id) }) {
-                                androidx.compose.material3.Text(
-                                    "HELP", color = com.geeksville.mesh.grouptrack.Gt.accent,
-                                    fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp),
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                )
-                            }
-                            chrome.IssueButton(id, com.geeksville.mesh.grouptrack.Gt.accent)
-                        }
-                    },
+                    // HELPISSUEAI-2026-12-31: HELP + ISSUE is the shared GtHelpIssue (no host copy)
                     search = search,
                     backHandler = { _, _ -> },   // the iPad has no back
                 )
                 // AIPORT2-2026-12-02 / AIHOST6: the compare table, its save under an area name and its delete-all -- ONE COPY
-                com.geeksville.mesh.grouptrack.GtAiCompareLayer(help = { id ->
-                    val chrome = com.geeksville.mesh.grouptrack.LocalGtPanelChrome.current
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        androidx.compose.material3.TextButton(onClick = { chrome.openHelp(id) }) {
-                            androidx.compose.material3.Text(
-                                "HELP", color = com.geeksville.mesh.grouptrack.Gt.accent,
-                                fontSize = androidx.compose.ui.unit.TextUnit(15f, androidx.compose.ui.unit.TextUnitType.Sp),
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                            )
-                        }
-                        chrome.IssueButton(id, com.geeksville.mesh.grouptrack.Gt.accent)
-                    }
-                })
+                com.geeksville.mesh.grouptrack.GtAiCompareLayer()   // HELPISSUEAI-2026-12-31: HELP + ISSUE is shared
 
                 // ROUTETOOLBAR-2026-11-23: THE ROUTE+ PANEL -- the same shared panel Android's GtRouteHost composes.
                 // TOOLBARGATE-2026-12-30: the gate (route mode on, AI flow closed) is in GtRouteToolbarHost, shared -- the iPad

@@ -64,6 +64,8 @@ import com.grouptrack.shared.log.gtLogger
  *                                          not shown -- ConvoyRouteToolbar methodLocked).
  */
 object GtRoute {
+    // ROUTEDEAD-2026-12-31 (AI unit part D): only the members used from outside this object (and what they use) remain;
+    //   the rest had moved to shared code and was deleted. The compile on both platforms proved nothing used them.
     /** The host map's page; set by the host (ConvoyScreen) -- runs one JS call. */
     var js: (String) -> Unit                      // ROUTELAUNCH-2026-11-23: the host's, in shared code
         get() = GtRouteLaunch.js
@@ -86,108 +88,14 @@ object GtRoute {
     var trailsShow: (Boolean) -> Unit   // AIHOST-2026-12-02: the shared seam
         get() = GtAiHost.trailsShow
         set(v) { GtAiHost.trailsShow = v }
-    // GTAI2-2026-10-23: the compare table -- the planner's batch grid state, in one place.
-    val batchOpen = mutableStateOf(false)
-    val batchName = mutableStateOf("")
-    val batchRows = mutableStateOf<List<com.geeksville.mesh.convoy.BatchRow>>(emptyList())
-    val batchHidden = mutableStateOf<Set<String>>(emptySet())
-    val batchSave = mutableStateOf<Set<String>>(emptySet())
-    val batchPrevLayers = mutableStateOf<List<Int>>(emptyList())   // empty = nothing hidden ("" / empty = none, CODE RULE 1)
-    val batchAreaPrompt = mutableStateOf(false)
-    val batchAreaName = mutableStateOf("")
-    val batchDeleteConfirm = mutableStateOf(false)
-    val batchSaving = mutableStateOf(false)
-    val batchPrevView = mutableStateOf(DoubleArray(0))   // GTAI2B-2026-10-23: the view before the table (S, W, N, E, zoom); empty = none
-    private val LAYERS = listOf("Trails", "Tracks", "Waypoints", "Routes")
-
     // ROUTELAUNCH-2026-11-23: one copy, in shared GtRouteLaunch. Same names, same types, so every
     // read and write in this file and in GroupTrackScreen is unchanged.
     val routeMode get() = GtRouteLaunch.routeMode
-    val addPointMode get() = GtRouteLaunch.addPointMode
     val routeMethod get() = GtRouteLaunch.routeMethod
     val routeName get() = GtRouteLaunch.routeName
-    val routeLifecycleState get() = GtRouteLaunch.routeLifecycleState
-    val routeEntryNonce get() = GtRouteLaunch.routeEntryNonce
-    val showSaveChoice get() = GtRouteSave.saveAsk   // ROUTESAVE-2026-12-02: shared state
-    val showDiscardChoice get() = GtRouteDialogs.discardAsk   // ROUTEHOST-2026-12-02: shared state
-    val showPicker get() = GtRouteDialogs.pickerOpen          // ROUTEHOST-2026-12-02: shared state
-    val showResolver = mutableStateOf(false)
-    /** IOSMANUAL-2026-11-24: SHARED state now. Delegated as routeMode is, so every R.resumeReq call
-     *  site is unchanged. GTROUTE1F-2026-10-23: a draft to resume ("" = none). */
-    val resumeReq get() = GtRouteLaunch.resumeReq
-    /** IOSMANUAL-2026-11-24: SHARED state now. Delegated; the picker's wording still reads it. */
-    val recoveryDetected get() = GtRouteLaunch.recoveryDetected
-    val notice get() = GtAiHost.notice   // AIHOST-2026-12-02: shared ("" = none, CODE RULE 1)
-    val noticeFilter get() = GtAiHost.noticeFilter   // AIHOST-2026-12-02 / AIFAIL-2026-11-03: the notice is a failed AI build -- OPEN FILTER beside OK
-    val noticeAllLand get() = GtAiHost.noticeAllLand  // AIHOST-2026-12-02 / AIFAIL-2026-11-03 v4: the failed build had a land type hidden -- SHOW ALL LAND AND SEARCH AGAIN
-    val selection get() = GtAiHost.selection   // AIHOST-2026-12-02 / AIFAIL-2026-11-03 v5: the plan's trails selected / left out ("" = not counted yet)
-    val checks get() = GtAiFlow.checks   // AIBUILD-2026-11-24 (moved to GtAiFlow)   // AIFAILCHECK-2026-11-03: the plan's CHECKS BEFORE THE SEARCH ("" = not run)
-    val trailheadOk get() = GtAiHost.trailheadOk   // AIHOST-2026-12-02 / AIFAILCHECK-2026-11-03: a shown trail within 1/2 mile -- false = the search may not start
-    val selTable = mutableStateOf(com.geeksville.mesh.convoy.RouteExplorer.SelTable())   // PLANTABLE-2026-11-03: the plan's trail table
-    val filterPeek get() = GtAiFlow.filterPeek   // AIBUILD-2026-11-24 (moved to GtAiFlow)   // AIFAIL-2026-11-03 v3: FILTER open over the AI plan -- the plan waits behind BACK TO THE PLAN
-    val saveOrigName get() = GtRouteSave.saveOrigName   // ROUTESAVE-2026-12-02: shared state
-    val thPrompt get() = GtRouteSave.thPrompt
-    val thName get() = GtRouteSave.thName
-    val draftTick get() = GtRouteDialogs.draftTick   // ROUTEHOST-2026-12-02: shared state
     /** true = the in-progress picker's "+ new route" asked for the Route panel's choices (GroupTrack opens it). */
     val wantChooser = mutableStateOf(false)
 
-    /** RouteState for the host map's save: open while Route+ runs (crash recovery reads it). */
-    fun routeState(): MapStateStore.RouteState? =   // ROUTERECOVER-2026-12-02: the rule is shared (GtRouteDialogs.routeStateNow)
-        GtRouteDialogs.routeStateNow()?.let { MapStateStore.RouteState(open = it.open, status = it.status, draftName = it.draftName) }
-
-    /**
-     * The Route button, BEFORE its choices (Fred 13:18). true = something pending was shown -- do not open the choices.
-     */
-    // TWOCHECKS-2026-11-24: precheck() is GONE. It held BOTH rechecks on one button, so an open AI
-    // batch hid the manual menu and a manual draft hid the AI one. The manual start now calls
-    // GtRoute.manualChecks(); the AI flow keeps startAi()'s own check (:251).
-
-    /** GTAI2-2026-10-23: the planner's BATCHFORK branch, copied. Route mode stays OFF (a tap on a drawn route must not become a
-     *  vertex); the layers are hidden and REMEMBERED -- the table is a detour, anything changed to show it is undone. Nothing is
-     *  deleted here: leftover AI routes are only ever removed from the compare table (Fred 13:35). */
-    fun openCompare() = GtAiCompare.openCompare()   // AIPORT2-2026-12-02: the shared body (GtAiCompare.kt)
-
-    /** GTAI2-2026-10-23: leave the table -- the routes come off the map and the layers go back EXACTLY as they were. */
-    fun closeCompare() = GtAiCompare.closeCompare()   // AIPORT2-2026-12-02: the shared body (GtAiCompare.kt)
-
-    // ── GTAI3-2026-10-23: AI ROUTE DESIGN -- the planner's guided flow (ConvoyMapViewerScreen pinStep / pin* / gpRunAssess /
-    //    onProximityTap / FIND MY RIDES), COPIED into one place. AI either opens the compare table or starts a new build (Fred 14:43).
-    val aiStep get() = GtAiFlow.step   // AIFLOW-2026-11-23: one copy, in shared code
-    val aiBusy get() = GtAiFlow.aiBusy   // AISTATE-2026-11-24
-    val aiProgress get() = GtAiFlow.aiProgress   // AISTATE-2026-11-24
-    val aiSkipOverview get() = GtAiFlow.skipOverview   // AIFLOW-2026-11-23
-    val pinNotice get() = GtAiFlow.pinNotice   // AISTATE-2026-11-24
-    // AIPERIMCOUNT-2026-11-11 v6 (Fred 09:19): a poor area for AI route planning -> a pop-up the rider must answer (drop pins, or design it anyway)
-    val askWarn get() = GtAiHost.askWarn   // AIHOST-2026-12-02: shared
-    val pinTrailName get() = GtAiFlow.pinTrailName   // AISTATE-2026-11-24
-    val pinTrailLat get() = GtAiFlow.pinTrailLat   // AISTATE-2026-11-24
-    val pinTrailLon get() = GtAiFlow.pinTrailLon   // AISTATE-2026-11-24
-    val pinRideName get() = GtAiFlow.pinRideName   // AISTATE-2026-11-24
-    // AIFLOW-2026-11-23: the rider's distance and speed answers, one copy, in shared code. Same
-    // defaults, same types -- every call site here reads and writes them exactly as before.
-    val pinMiLow get() = GtAiFlow.miLow
-    val pinMiHigh get() = GtAiFlow.miHigh
-    val pinMphLow get() = GtAiFlow.mphLow
-    val pinMphHigh get() = GtAiFlow.mphHigh
-    // null = not answered yet -- the planner's three states (loop / point-to-point / unasked), which the steps read (CODE RULE 1).
-    val pinIsLoop get() = GtAiFlow.pinIsLoop   // AISTATE-2026-11-24
-    val pinEndLat get() = GtAiFlow.pinEndLat   // AISTATE-2026-11-24
-    val pinEndLon get() = GtAiFlow.pinEndLon   // AISTATE-2026-11-24
-    val pinPoints get() = GtAiFlow.pinPoints   // AISTATE-2026-11-24
-    // null = not assessed yet -- the mileage HUD shows "working" until the first answer (the planner's, CODE RULE 1).
-    val pinFeas = mutableStateOf<com.geeksville.mesh.convoy.RouteExplorer.PinFeasibility?>(null)
-    private var pinFeasSeq = 0
-    private var pinAssessSeq = 0
-    // AIPINWAIT-2026-11-11 (Fred 01:29): ONE pin check at a time -- each builds the whole search-area network (the 00:25 out-of-memory)
-    @Volatile private var pinChecking = false
-    // AIGREEN-2026-12-02 (Fred 10:40-10:41): the full-auto MAP VIEW -- the bar over the map after FIND MY RIDES
-    val aiMapView get() = GtAiHost.aiMapView   // AIHOST-2026-12-02: shared
-    val aiFoundNote get() = GtAiHost.aiFoundNote   // AIHOST-2026-12-02 / non-empty = rides found, waiting for CONTINUE TO COMPARE
-    private var searchAfterConnected = false   // FIND MY RIDES pressed while the green trails were still being worked out
-    private var aiTrailsHidden = false         // AITRAILSOFF-2026-12-02: the map view turned Trails off -- it turns them back on
-    private var pinCheckAgain = false
-    var aiMapReady = false
     // set by the host map: turn Trails, Tracks and Waypoints on for the trailhead step (the planner's AISTEPS layer defaults).
     var layersOnForAi: () -> Unit                 // ROUTELAUNCH-2026-11-23
         get() = GtRouteLaunch.layersOnForAi
@@ -195,38 +103,12 @@ object GtRoute {
     // GTAI4B-2026-10-23 (Fred 15:43): set by the host map -- the compare table closes EVERYTHING in the filter and puts it back.
     var hideAll: () -> Unit = {}
     var restoreAll: () -> Unit = {}
+    // ROUTEDEADFIX-2026-12-31: kept -- GroupTrackScreen's hideAll / restoreAll use these (through val g = GtRoute)
     var compareHid = false                 // the table (not the rider) hid everything -- only then does exit restore it
     var compareOffGrid = BooleanArray(0)   // off-grid areas (Available, Downloading) before the table; empty = none
-
-
-    /** AIAREA-2026-12-02 (Fred 10:03, 10:06): the planning area and the trails reachable from the trailhead are drawn ONLY in
-     *  FULL AUTO, and only after YES to the loop question -- the box is the right shape for a loop; a point-to-point end could
-     *  sit outside it. Full auto = SUMMARY and the search with no pins. With pins: neither (a pin drop validates reach and
-     *  distance itself). */
-    fun aiAreaShown(): Boolean = GtAiHost.aiAreaShown()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
     /** GTAI3: Route panel › AI route design, or the selector's "+ AI route design". NOTHING IS DELETED (Fred 13:35, 14:34) --
      *  the planner cleared leftover AI routes and the unnamed draft here; the AI search does not use them. */
     fun startAi() = GtAiHost.startAi()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** AILAUNCH-2026-11-23: what the ADD ROUTE row calls now. It raises the launch panel and stops --
-     *  the eval below ([startAi], unchanged) runs from the step effect and replaces the panel. */
-    fun aiLaunch() = GtAiHost.aiLaunch()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    private fun clearPins() = GtAiHost.clearPins()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** the planner's pinReset (Start over): back to the trailhead step. */
-    fun pinReset() = GtAiHost.pinReset()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** the planner's aiCancelBuild: leave the AI flow completely. Nothing on disk is touched. */
-    fun aiCancel() = GtAiHost.aiCancel()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** the planner's gpRunAssess, copied: is every pin reachable, and what does the ride come to? */
-    @Suppress("UNUSED_PARAMETER") fun runAssess(ctx: android.content.Context) = GtAiHost.runAssess()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    // AICONNECTED-2026-11-11 (Fred 12:41): draw the trails connected to the trailhead while pins are dropped -- run like a pin check
-    //  (AIPINWAIT), so a tap waits and two network builds never run at once
-    @Suppress("UNUSED_PARAMETER") fun showConnected(ctx: android.content.Context) = GtAiHost.showConnected()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
 
     /** the planner's onProximityTap, copied: a tap while the flow asks for a place (the page sends it only while __pinSelect). */
     /** AIHOST-2026-12-02: the page's onProximityTap -> THE SHARED PIN TAP (GtAiFlow.onPinTap -- RouteModule.kt's own, moved
@@ -239,19 +121,8 @@ object GtRoute {
     // HOME1-2026-10-23 (Fred 21:21 -- the planner-only functions get their home before the planner goes):
     //   a saved route's narrative ("" = none open), the work-in-progress narrative, and the host map's detail card opener.
     val savedNotesRouteId = GtRouteNotes.routeId   // ROUTENOTESHOST-2026-12-17: the shared host's state, so every opener still opens it
-    val showWipNotes get() = GtRouteDialogs.wipNotesOpen   // ROUTEHOST-2026-12-02: shared state
     var openDetail: (String, String) -> Unit = { _, _ -> }
     var addRide: (String) -> Unit = { _ -> }   // ROUTERIDE-2026-11-05: the host's CREATE A RIDE for a route id
-
-    /** HOME1-2026-10-23: the planner's onBuildFromRecipe, copied -- a saved route's recipe (trailhead, distance, speed, finish,
-     *  pins) loads into the AI flow and opens at the SUMMARY, so the rider reads back what is about to be built. An open AI
-     *  compare set comes first, as always. Nothing is deleted. */
-    fun buildFromRecipe(ctx: android.content.Context, rid: String) {
-        val r = SpatialDbManager.routeRecipe(rid) ?: return
-        // RECIPEFILTER-2026-11-03 (Fred 19:09): the route's own FILTER comes with it -- same ground, same trails, same routes
-        //  (a route saved before the 11-03 AM build recorded none: today's filter, as before)
-        buildFromRecipeJson(ctx, r, true)
-    }
 
     /**
      * AIFAIL-2026-11-03: the same from a recipe JSON -- a saved route's (its own FILTER stays: [applyFilter] false), or a recipe file
@@ -260,150 +131,6 @@ object GtRoute {
      */
     @Suppress("UNUSED_PARAMETER") fun buildFromRecipeJson(ctx: android.content.Context, r: org.json.JSONObject, applyFilter: Boolean) =
         GtAiRecipe.buildFromRecipe(com.grouptrack.shared.json.GtOrgJson.parse(r.toString()) as kotlinx.serialization.json.JsonObject, applyFilter)   // AIPORT2-2026-12-02: the shared body (GtAiRecipe)
-
-    /** AIFAIL-2026-11-03: the recipe of the search about to run -- every value the rider chose (the batch recipe's keys, so
-     *  Build from recipe reads it), the start's name, and the FILTER panel's values beside the predicate. [finish] null = a loop
-     *  (writeBatch's own convention). */
-    fun currentRecipe(aLat: Double, aLon: Double, aName: String, mLo: Int, mHi: Int, sLo: Int, sHi: Int,
-                      pins: List<Pair<Double, Double>>, finish: Pair<Double, Double>?): org.json.JSONObject {
-        val f = com.geeksville.mesh.convoy.TrailFilterState
-        return org.json.JSONObject()
-            .put("anchorLat", aLat).put("anchorLon", aLon).put("anchorName", aName)
-            .put("milesLow", mLo.toDouble()).put("milesHigh", mHi.toDouble())
-            .put("mphLow", sLo.toDouble()).put("mphHigh", sHi.toDouble())
-            .put("pins", org.json.JSONArray().also { a -> pins.forEach { p -> a.put(org.json.JSONObject().put("lat", p.first).put("lon", p.second)) } })
-            .put("finish", if (finish == null) org.json.JSONObject.NULL else org.json.JSONObject().put("lat", finish.first).put("lon", finish.second))
-            .put("trailFilter", f.whereOrEmpty())
-            .put("filterPanel", org.json.JSONObject().put("land", f.land).put("restricted", f.restricted).put("use", f.use)
-                .put("off", org.json.JSONArray(f.off.toList().sorted())))
-    }
-
-    /** AIFAIL-2026-11-03: a recipe's FILTER panel values set on this tablet (a recipe with none leaves FILTER as it is). */
-    fun applyRecipeFilter(r: org.json.JSONObject) =
-        GtAiRecipe.applyRecipeFilter(com.grouptrack.shared.json.GtOrgJson.parse(r.toString()) as kotlinx.serialization.json.JsonObject)   // AIPORT2-2026-12-02: the shared body (GtAiRecipe)
-
-    /** AIFAIL-2026-11-03 (Fred 06:48): every value of a recipe as text -- start (name + GPS), miles, mph, finish, places, trail selection. */
-    fun recipeText(r: org.json.JSONObject): String {
-        val la = r.optDouble("anchorLat", 0.0); val lo = r.optDouble("anchorLon", 0.0)
-        fun ll(a: Double, b: Double) = "%.5f, %.5f".format(a, b)
-        val nm = r.optString("anchorName", "").takeIf { it.isNotEmpty() && it != "null" } ?: (SpatialDbManager.waypointNameAt(la, lo) ?: "unnamed point")
-        val fin = r.optJSONObject("finish")
-        val ps = r.optJSONArray("pins")
-        val pinTxt = if (ps == null || ps.length() == 0) "none" else
-            (0 until ps.length()).joinToString("; ") { i -> ps.optJSONObject(i)?.let { ll(it.optDouble("lat", 0.0), it.optDouble("lon", 0.0)) } ?: "?" }
-        val fp = r.optJSONObject("filterPanel")
-        val sel = if (fp == null) "filter " + r.optString("trailFilter", "not recorded") else selectionText(fp)
-        return "Start: $nm (${ll(la, lo)})\n" +
-            "Distance: ${r.optInt("milesLow")}-${r.optInt("milesHigh")} miles\n" +
-            "Speed: ${r.optInt("mphLow")}-${r.optInt("mphHigh")} mph\n" +
-            "Finish: " + (if (fin == null) "back at the start (loop)" else "at " + ll(fin.optDouble("lat", 0.0), fin.optDouble("lon", 0.0))) + "\n" +
-            "Places to include: $pinTxt\n" +
-            "Trail selection: $sel"
-    }
-
-    /** AIFAIL-2026-11-03 v3: the FILTER panel's values as words (a recipe's, or this tablet's now). */
-    fun selectionText(fp: org.json.JSONObject): String {
-        run {
-            val land = fp.optString("land", "PUBLIC")
-            val shown = listOfNotNull(if (land != "PRIVATE") "Public" else null, if (land != "PUBLIC") "Private" else null,
-                if (fp.optBoolean("restricted", true)) "Restricted" else null)
-            val offA = fp.optJSONArray("off")
-            val hidden = (if (offA == null) emptyList() else (0 until offA.length()).map { offA.optString(it) })
-                .map { if (it == com.geeksville.mesh.convoy.TrailFilterState.ROW_UNOFFICIAL) "unofficial / uncertain" else it }.sorted()
-            return "land shown " + shown.joinToString(", ").ifEmpty { "none" } + "; trail types hidden " + hidden.joinToString(", ").ifEmpty { "none" } +
-                (if (fp.optString("use", "ALL") != "ALL") "; " + fp.optString("use").lowercase() + " only" else "")
-        }
-    }
-
-    /** AIFAIL-2026-11-03 v4 (Fred 06:52): one tap -- Public, Private and Restricted on, the map redrawn, the same search again. */
-    @Suppress("UNUSED_PARAMETER") fun showAllLandAndSearch(ctx: android.content.Context) = GtAiHost.showAllLandAndSearch()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** AIFAIL-2026-11-03 v5 (Fred 06:54): count the plan's trails selected / left out for the current start, distance and FILTER. */
-    fun refreshSelection() = GtAiHost.refreshSelection()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** AIFAILCHECK-2026-11-03: the AI plan ("I am about to design ...") is on screen -- not searching. */
-    fun planShowing(): Boolean = routeMode.value && aiStep.intValue == PIN_STEP_SUMMARY && !aiBusy.value
-
-    /** AIFAILCHECK-2026-11-03: the plan on screen as a recipe -- the same keys as a search's. */
-    fun planRecipe(): org.json.JSONObject = currentRecipe(pinTrailLat.value, pinTrailLon.value, pinTrailName.value,
-        pinMiLow.intValue, pinMiHigh.intValue, pinMphLow.intValue, pinMphHigh.intValue, pinPoints.value,
-        if (pinIsLoop.value == false) pinEndLat.value to pinEndLon.value else null)
-
-    private fun planText(): String = recipeText(planRecipe()) + (if (checks.value.isNotEmpty()) "\n" + checks.value else "") +
-        (if (selection.value.isNotEmpty()) "\n" + selection.value else "")
-
-    // AIISSUE-2026-12-30: an ISSUE's route text and recipe are ONE COPY now (GtAiFlow.issueText / issueRecipeJson).
-    fun issueText(): String = GtAiFlow.issueText()
-    fun issueRecipeJson(): String = GtAiFlow.issueRecipeJson()
-
-    /** PLANTABLE-2026-11-03 v2 (Fred 07:43): the plan's table changes FILTER directly -- the map redraws, the table is counted again. */
-    private fun filterChanged() = GtAiFlow.filterChanged()   // FILTERONE-2026-12-30: the shared body
-    fun toggleType(t: String) { com.geeksville.mesh.convoy.TrailFilterState.toggleCategory(t); filterChanged() }
-    fun toggleUse(label: String) {
-        val f = com.geeksville.mesh.convoy.TrailFilterState
-        val motor = label == "Motorized"
-        if (!motor && label != "Non-motorized") return
-        val mOn = f.use != "NON-MOTORIZED"; val nOn = f.use != "MOTORIZED"
-        val m2 = if (motor) !mOn else mOn; val n2 = if (motor) nOn else !nOn
-        if (!m2 && !n2) return   // at least one use stays on
-        f.setUse(if (m2 && n2) "ALL" else if (m2) "MOTORIZED" else "NON-MOTORIZED"); filterChanged()
-    }
-    fun toggleLand(pub: Boolean) {
-        val f = com.geeksville.mesh.convoy.TrailFilterState
-        val p = f.land != "PRIVATE"; val q = f.land != "PUBLIC"
-        val p2 = if (pub) !p else p; val q2 = if (pub) q else !q
-        if (!p2 && !q2) return   // at least one land type stays on (as FILTER itself)
-        f.setLand(if (p2 && q2) "ALL" else if (p2) "PUBLIC" else "PRIVATE"); filterChanged()
-    }
-    fun toggleRestricted() { com.geeksville.mesh.convoy.TrailFilterState.setRestricted(!com.geeksville.mesh.convoy.TrailFilterState.restricted); filterChanged() }
-
-    /** AIFAIL-2026-11-03 v3: this tablet's FILTER now, as words. */
-    fun filterNow(): String {
-        val f = com.geeksville.mesh.convoy.TrailFilterState
-        return selectionText(org.json.JSONObject().put("land", f.land).put("restricted", f.restricted).put("use", f.use)
-            .put("off", org.json.JSONArray(f.off.toList())))
-    }
-
-    /** AIFAIL-2026-11-03: what the last search worked on. */
-    fun statsText(): String {
-        val st = com.geeksville.mesh.convoy.RouteExplorer.lastStats
-        fun n(v: Int) = if (v < 0) "not reached" else "%,d".format(v)
-        return "Search area: ${st.areaMi.ifEmpty { "not reached" }}\n" +
-            "Trails read: ${n(st.trails)}\n" +
-            "Trail network from the start: ${n(st.junctions)} junctions in ${n(st.networks)} network(s)\n" +
-            "Features in reach: ${n(st.features)}" +
-            (if (st.omitted.isNotEmpty()) "\nLeft out by FILTER (trails in the search area; a trail can count twice): ${st.omitted}" else "") +
-            (if (st.stop.isNotEmpty()) "\nStopped: ${st.stop}" else "")
-    }
-
-    /** the planner's FIND MY RIDES, copied: the search builds the routes and records the compare set; then the COMPARE TABLE
-     *  opens on them (ONE MAP goes straight there -- the planner's results panel in between is not copied). */
-    @Suppress("UNUSED_PARAMETER") fun findRides(ctx: android.content.Context) = GtAiFlow.findRides()   // AIPORT2-2026-12-02: the shared body -- AIHOST7: GtAiFlow.runSearch, the iPad's since 11-24
-
-    /** AIGREEN-2026-12-02 / AITRAILSOFF-2026-12-02: the map view ends -- the bar goes, and the Trails it turned off come back on.
-     *  Every way out passes here (clearPins: start, start over, cancel, CONTINUE TO COMPARE; and a failed search). */
-    private fun endMapView() = GtAiHost.endMapView()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** AIGREEN-2026-12-02: the AI flow ends and the compare table takes over (it turns route mode off and fits the routes) --
-     *  the body that stood at the end of [findRides], unchanged; the map view's CONTINUE TO COMPARE calls it too. */
-    fun continueToCompare() = GtAiHost.continueToCompare()   // AIHOST-2026-12-02: the shared body (GtAiHost.kt)
-
-    /** GTROUTE1B-2026-10-23: the manual checks after the AI check. true = something pending was shown. */
-    /** GTROUTE1C-2026-10-23 (Fred 14:05): drafts the rider is building -- an open AI compare set's routes are left out. */
-    fun manualDrafts() = RouteDraftStore.listDrafts().filter { !RouteDraftStore.isInOpenBatch(it.name) }
-
-    /** IOSMANUAL-2026-11-24: delegates to THE ONE SHARED BODY (GtRouteLaunch.manualChecks). */
-    fun manualChecks(): Boolean = GtRouteLaunch.manualChecks()
-
-    /** Launch Route+ in ONE mode, locked (stage 1: Build it myself). A new route starts as the UNNAMED draft. */
-    // ROUTELAUNCH-2026-11-23: the body moved to shared GtRouteLaunch.startNew, unchanged.
-    fun startNew(method: Int) = GtRouteLaunch.startNew(method)
-
-    /** Leave Route+ (toolbar X): nothing is torn down -- what is on disk stays, and the picker finds it (ROUTECLOSE-2026-09-02). */
-    fun close() = GtRouteLaunch.close()   // ROUTELAUNCH-2026-11-23
-
-    /** Route finished or discarded: clear the build line, route mode off. */
-    fun endBuild() = GtRouteLaunch.endBuild()   // ROUTELAUNCH-2026-11-23
 
     private fun methodStr(): String = when (routeMethod.intValue) { ROUTE_METHOD_DRAW -> "draw"; ROUTE_METHOD_SUGGEST -> "suggest"; else -> "point" }
 
@@ -562,7 +289,6 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
 
     // AIHOST-2026-12-02: the AI flow's effects, screens, the poor-area pop-up and the notice -- ONE COPY (GtAiHost.kt).
     GtAiLayer(
-        help = { id, onPanel -> if (onPanel) GtHelpButton(id, color = GtScheme.current.value.panelText) else GtHelpButton(id) },
         search = search,
         backHandler = { enabled, onBack -> androidx.activity.compose.BackHandler(enabled = enabled) { onBack() } },
     )
@@ -589,7 +315,7 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     // AIHOST-2026-12-02: the notice is in GtAiLayer, shared (R.notice IS GtAiHost.notice).
 
     // AIPORT2-2026-12-02 / AIHOST6: the compare table, its save under an area name and its delete-all -- ONE COPY (GtAiCompare.kt)
-    GtAiCompareLayer(help = { id -> GtHelpButton(id) }, modifier = toolbarModifier)
+    GtAiCompareLayer(modifier = toolbarModifier)   // HELPISSUEAI-2026-12-31: HELP + ISSUE is shared
 }
 
 // ── GTAI3-2026-10-23: the planner's guided-flow constants and trailhead helpers (ConvoyMapViewerScreen, private there), copied ──

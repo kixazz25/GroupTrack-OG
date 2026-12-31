@@ -139,12 +139,7 @@ fun GtRouteToolbarHost(
     val L = GtRouteLaunch
     ConvoyRouteToolbar(
         isConvoyMap = false,
-        help = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { chrome.openHelp("route") }) { Text("HELP", color = Gt.accent, fontWeight = FontWeight.Bold) }
-                chrome.IssueButton("route", Gt.accent)
-            }
-        },
+        help = { GtHelpIssue("route", Gt.accent) },   // HELPISSUEAI-2026-12-31
         vertexCount = RouteManager.routeVertexCount(),
         routeEntryNonce = L.routeEntryNonce.intValue,
         presetMethod = L.routeMethod.intValue,
