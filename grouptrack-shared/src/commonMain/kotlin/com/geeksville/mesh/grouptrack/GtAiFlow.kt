@@ -357,9 +357,8 @@ object GtAiFlow {
      *  check by doing nothing, which is the failure that cannot be seen. */
     var pinBusy: () -> Boolean = { false }
     var nearestTrailheadAt: suspend (Double, Double) -> Pair<String, DoubleArray>? = { _, _ -> null }
-    // TRAILSSHOWNONE-2026-12-30 (Fred): ONE COPY -- Android's (RouteModule.kt:520), moved: trails are shown unless the trails layer is
-    // off. GtAiHost.trailsLayerOff stays the host's seam (it reads that platform's layer slot).
-    fun trailsShown(): Boolean = !GtAiHost.trailsLayerOff()
+    // TRAILSOFFOK-2026-12-31 (Fred 10:38, T10 a): trailsShown (the Trails LAYER switch) is removed -- the trailhead step
+    // reads the trails database, and the layer only controls drawing.
     var shownTrailMetersAt: suspend (Double, Double) -> Double? = { _, _ -> null }
     var hiddenTrailMetersAt: suspend (Double, Double) -> Double? = { _, _ -> null }
 
@@ -408,7 +407,7 @@ object GtAiFlow {
             val la = found.second.getOrElse(0) { 0.0 }
             val lo = found.second.getOrElse(1) { 0.0 }
             // AIFAILCHECK-2026-11-03 (Fred 07:16-07:18): 1/2 mile; FILTER, not the map key.
-            if (!trailsShown() || shownTrailMetersAt(la, lo) == null) {
+            if (shownTrailMetersAt(la, lo) == null) {   // TRAILSOFFOK-2026-12-31: no Trails-layer test (T10 a)
                 val hid = hiddenTrailMetersAt(la, lo)
                 pinNotice.value = "No trail you are showing is within 1/2 mile of this trailhead (the circle). " +
                     (if (hid != null) "A trail FILTER is hiding is " + com.grouptrack.shared.text.GtJava.round(hid) + " m away: turn its land or trail type on in FILTER, " +

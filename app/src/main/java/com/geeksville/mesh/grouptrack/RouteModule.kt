@@ -501,7 +501,6 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     GtAiFlow.waypointNameAt = { la, lo -> SpatialDbManager.waypointNameAt(la, lo) }
     GtAiHost.selDb = { SpatialDbManager.init(ctx); SpatialDbManager.getSpatialDb()?.let { GtAppDb.wrap(it) } }
     GtAiHost.selOnMain = false
-    GtAiHost.trailsLayerOff = { R.layersNow().getOrElse(0) { 0 } == 0 }   // 0 = DS_OFF (the planner's trailState == DS_OFF)
     GtAiHost.lockPortrait = { on -> (ctx as? android.app.Activity)?.requestedOrientation =
         if (on) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     // OWNER1202-2026-12-02: the pin tap's five seams -- Android's own lookups (nearestShownTrailMeters)
@@ -510,7 +509,7 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     GtAiFlow.nearestTrailheadAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         SpatialDbManager.init(ctx)
         SpatialDbManager.trailheadsNear(la, lo, GtAiFlow.TRAILHEAD_SELECT_MI).firstOrNull()?.let { th -> th.name to doubleArrayOf(th.lat, th.lon) } } }
-    // TRAILSSHOWNONE-2026-12-30: GtAiFlow.trailsShown is shared now (GtAiFlow.kt) -- nothing to set.
+    // TRAILSOFFOK-2026-12-31: the trailhead step no longer tests the Trails layer (T10 a) -- nothing to set.
     GtAiFlow.shownTrailMetersAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         SpatialDbManager.getSpatialDb()?.let { com.geeksville.mesh.convoy.RouteExplorer.nearestShownTrailMeters(it, la, lo) } } }
     GtAiFlow.hiddenTrailMetersAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

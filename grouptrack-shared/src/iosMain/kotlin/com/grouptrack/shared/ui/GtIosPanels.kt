@@ -1244,7 +1244,7 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
                             com.grouptrack.shared.route.GtRoute.TRAILHEAD_CHECK_M, "")
                     }
                 }
-                // TRAILSSHOWNONE-2026-12-30: GtAiFlow.trailsShown is shared now -- it reads GtAiHost.trailsLayerOff, which this screen sets from its trails slot.
+                // TRAILSOFFOK-2026-12-31: the trailhead step no longer tests the Trails layer (T10 a).
                 kotlinx.coroutines.MainScope().launch { com.geeksville.mesh.grouptrack.GtAiFlow.onPinTap(c[0], c[1]) }
             }
         }
@@ -2098,7 +2098,6 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                 com.geeksville.mesh.grouptrack.GtAiHost.selDb = { IosWriteDb.conns()?.first }   // the map's pair -- main thread only
                 com.geeksville.mesh.grouptrack.GtAiHost.selOnMain = true
                 com.geeksville.mesh.grouptrack.GtAiHost.trailsShow = { on -> trails.intValue = if (on) 1 else 0; js(viewportJs) }
-                com.geeksville.mesh.grouptrack.GtAiHost.trailsLayerOff = { trails.intValue == 0 }
                 // FILTERONE-2026-12-30: GtAiFlow.filterChanged is shared now (Android's trailsTick redraw) -- nothing to set.
                 com.geeksville.mesh.grouptrack.GtAiFlow.waypointNameAt = { la, lo -> IosWriteDb.reader()?.waypointNameAt(la, lo) }
                 com.geeksville.mesh.grouptrack.GtAiFlow.trace = { a, b -> onMessage("route", a + ": " + b) }

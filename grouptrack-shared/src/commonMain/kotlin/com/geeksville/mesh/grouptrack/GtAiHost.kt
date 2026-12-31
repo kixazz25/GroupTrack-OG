@@ -66,8 +66,7 @@ object GtAiHost {
     var selOnMain: Boolean = false
     /** AITRAILSOFF-2026-12-02: the host's Trails switch (the FILTER's own). */
     var trailsShow: (Boolean) -> Unit = { _ -> }
-    /** Android's layersNow()[0] == 0 (DS_OFF): the whole Trails layer switched off. */
-    var trailsLayerOff: () -> Boolean = { false }
+    // TRAILSOFFOK-2026-12-31: trailsLayerOff removed -- its only reader (GtAiFlow.trailsShown) is gone (T10 a).
     /** Android's portrait lock for the guided flow (WELCOME on, NONE off). The iPad has none. */
     var lockPortrait: (Boolean) -> Unit = { _ -> }
     /** Open the FILTER panel (Android and iPad: GtOpenModule.req = "filter"). */
