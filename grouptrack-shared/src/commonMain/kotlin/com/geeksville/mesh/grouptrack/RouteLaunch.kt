@@ -44,11 +44,18 @@ object GtRouteLaunch {
     /** The draft write after every point. Android: RouteDraftStore. iPad: the route json primitives. */
     var autosave: () -> Unit = {}
     /** The build line from the current points, against the trails and tracks in view (IO). */
-    var buildLine: suspend () -> String = { "" }
+    /** DATAVIEWS-2026-12-31 (Fred 14:10): how many trails / tracks a viewport read takes -- the iPad's 2000 (Android had 500). */
+    const val VIEW_LIMIT = 2000
+    var buildLine: suspend () -> String = { kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {   // DATAVIEWS-2026-12-31: ONE shared body
+        val v = vp
+        com.grouptrack.shared.db.GtData.platform.mapConns()?.let { pr -> val s = com.grouptrack.shared.spatial.GtSpatial(pr.first, pr.second)
+            buildLinePts(s.queryTrails(v[0], v[1], v[2], v[3], VIEW_LIMIT), s.queryTracks(v[0], v[1], v[2], v[3], VIEW_LIMIT)) }
+            ?: buildLinePts(emptyList(), emptyList()) } }
     /** The trails in the current view. Android: SpatialDbManager.queryTrailsByViewport. iPad: GtRead. */
-    var trailsInView: suspend (DoubleArray) -> List<Map<String, String?>> = { emptyList() }
+    var trailsInView: suspend (DoubleArray) -> List<Map<String, String?>> = { b -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {   // DATAVIEWS-2026-12-31
+        com.grouptrack.shared.db.GtData.platform.mapConns()?.let { pr -> com.grouptrack.shared.spatial.GtSpatial(pr.first, pr.second).queryTrails(b[0], b[1], b[2], b[3], VIEW_LIMIT) } ?: emptyList() } }
     /** FIRSTPOINT log only -- the original uses nothing but the count, so the seam returns it. */
-    var trailheadCountNear: suspend (Double, Double) -> Int = { _, _ -> 0 }
+    var trailheadCountNear: suspend (Double, Double) -> Int = { la, lo -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.read(0) { it.trailheadsNear(la, lo).size } } }   // DATASEAMS-2026-12-31
 
     // ---- IOSMANUAL-2026-11-24: what the RECHECK and the RESUME need that is the HOST's ---------
     // The bodies below are RouteModule.kt's, unchanged. Only the platform's own capabilities are
@@ -70,7 +77,15 @@ object GtRouteLaunch {
     var loadDraft: (String) -> String? = { null }
     /** The build line BY LINE ID, not by viewport: a resumed route can be outside the view, where
      *  the viewport read returns nothing (GTROUTE1G-2026-10-23). Falls back to buildLine. */
-    var buildLineById: suspend () -> String = { buildLine() }
+    // DATAVIEWS-2026-12-31: Android's rule (the master) -- a RESUMED draft's line from its snapped lines BY ID (it may lie outside
+    //   the view); the iPad used to fall back to the viewport. Moved from Android's GtRoute.buildLineById.
+    var buildLineById: suspend () -> String = { kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {
+        val verts = com.geeksville.mesh.convoy.RouteManager.routeVertices()
+        val byId = HashMap<String, String>()
+        byId.putAll(GtAiCompare.geomByIds(verts.filter { it.snapped && it.lineType == "trail" }.mapNotNull { it.lineId }, "trail"))
+        byId.putAll(GtAiCompare.geomByIds(verts.filter { it.snapped && it.lineType == "track" }.mapNotNull { it.lineId }, "track"))
+        com.geeksville.mesh.convoy.RouteManager.buildSegments { lineId -> byId[lineId]?.let { com.geeksville.mesh.convoy.RouteManager.parseWktLine(it) } }
+            .joinToString(",", "[", "]") { "[" + it[1] + "," + it[0] + "]" } } }
     /** A transient message. Android: Toast. iPad: onMessage -> the status strip. */
     var toast: (String) -> Unit = {}
 

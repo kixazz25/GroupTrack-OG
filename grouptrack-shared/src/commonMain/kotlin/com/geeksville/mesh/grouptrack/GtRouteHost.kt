@@ -274,19 +274,24 @@ object GtRouteSave {
 
     // ---- the host's primitives (CODE RULE 1: each default is the FAILING answer, so an unwired host cannot save) ----
     /** SpatialDbManager.trailheadsNear / GtRead.trailheadsNear -> (name, lat, lon). */
-    var trailheadsNear: suspend (Double, Double, Double) -> List<Triple<String, Double, Double>> = { _, _, _ -> emptyList() }
+    // DATASEAMS-2026-12-31: the save's database calls below are ONE shared body each (GtData) -- no host sets them any more
+    var trailheadsNear: suspend (Double, Double, Double) -> List<Triple<String, Double, Double>> = { la, lo, mi -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {
+        com.grouptrack.shared.db.GtData.platform.read(emptyList()) { r -> r.trailheadsNear(la, lo, mi).map { Triple(it.name, it.lat, it.lon) } } } }
     /** SpatialDbManager.queryTrailsByViewport + queryTracksByViewport / GtSpatial.queryTrails + queryTracks (S, W, N, E). */
-    var linesInView: suspend (DoubleArray) -> List<Map<String, String?>> = { emptyList() }
+    var linesInView: suspend (DoubleArray) -> List<Map<String, String?>> = { b -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {   // DATAVIEWS-2026-12-31: both hosts read 500
+        com.grouptrack.shared.db.GtData.platform.mapConns()?.let { pr -> val s = com.grouptrack.shared.spatial.GtSpatial(pr.first, pr.second)
+            s.queryTrails(b[0], b[1], b[2], b[3], 500) + s.queryTracks(b[0], b[1], b[2], b[3], 500) } ?: emptyList() } }
     /** SpatialDbManager.insertRoute / GtWrite.insertRoute -> the new route_id; null = no database. */
-    var insertRoute: suspend (String, String, DoubleArray) -> String? = { _, _, _ -> null }
+    var insertRoute: suspend (String, String, DoubleArray) -> String? = { n, wkt, bb -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.writer()?.insertRoute(n, wkt, bb[0], bb[1], bb[2], bb[3]) } }
     /** SpatialDbManager.writeRouteNotes / GtWrite.writeRouteNotes, given org.json's own text of the notes block. */
-    var writeRouteNotes: suspend (String, String) -> Unit = { _, _ -> }
+    var writeRouteNotes: suspend (String, String) -> Unit = { id, text -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.writer()?.writeRouteNotes(id, text); Unit } }
     /** SpatialDbManager.setRouteAnchor / GtWrite.setRouteAnchor. */
-    var setRouteAnchor: suspend (String, Double, Double, String) -> Boolean = { _, _, _, _ -> false }
+    var setRouteAnchor: suspend (String, Double, Double, String) -> Boolean = { id, la, lo, n -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.writer()?.setRouteAnchor(id, la, lo, n) ?: false } }
     /** SpatialDbManager.insertWaypoint(name, lat, lon, "trailhead") / GtTracks.insertWaypoint -> true when written. */
-    var insertTrailhead: suspend (String, Double, Double) -> Boolean = { _, _, _ -> false }
+    var insertTrailhead: suspend (String, Double, Double) -> Boolean = { n, la, lo -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {
+        runCatching { (com.grouptrack.shared.db.GtData.platform.tracks() ?: throw IllegalStateException("no database")).insertWaypoint(n, la, lo, "trailhead") }.isSuccess } }
     /** SpatialDbManager.routeNameExists / GtRead.routeNameExists -- a COMPLETED route already has the name. */
-    var routeNameExists: (String) -> Boolean = { true }
+    var routeNameExists: (String) -> Boolean = { n -> com.grouptrack.shared.db.GtData.platform.read(true) { it.routeNameExists(n) } }   // no database = taken (blocking), as both hosts
 
     // ---- RouteModule.kt:106 showSaveChoice, :123 saveOrigName, :124-125 thPrompt / thName -- Android delegates ----
     val saveAsk = mutableStateOf(false)

@@ -552,7 +552,7 @@ object SpatialDbManager {
     /** STEP7-2026-11-07: runs [f] on the shared lookups; [none] when no spatial database is open (what each 2.7e body returned then). */
     /** EXPORTSHARE-2026-12-01: the shared reader for the shared exporter -- the same guarded lookups, reachable from the app. */
     internal fun <T> readWith(none: T, f: (com.grouptrack.shared.spatial.GtRead) -> T): T = withLookups(none, f)
-    private fun <T> withLookups(none: T, f: (com.grouptrack.shared.spatial.GtRead) -> T): T = synchronized(lookupLock) {
+    internal fun <T> withLookups(none: T, f: (com.grouptrack.shared.spatial.GtRead) -> T): T = synchronized(lookupLock) {   // DATAONE-2026-12-31: internal -- GtDataAndroid
         val s = spatialDb ?: return@synchronized none
         val e = extensionDb
         try {
@@ -1076,7 +1076,7 @@ object SpatialDbManager {
         val t = sharedTracks() ?: return null
         return com.geeksville.mesh.grouptrack.GtCleanupDb(on.s, on.e, on.w, t, trailsChanged)
     }
-    private fun writer(): com.grouptrack.shared.spatial.GtWrite? = synchronized(writeLock) {
+    internal fun writer(): com.grouptrack.shared.spatial.GtWrite? = synchronized(writeLock) {   // DATAONE-2026-12-31: internal -- GtDataAndroid
         val s = spatialDb ?: return@synchronized null
         val e = extensionDb
         if (writerObj == null || writerFor?.first !== s || writerFor?.second !== e) {

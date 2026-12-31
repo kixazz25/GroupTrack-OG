@@ -180,7 +180,7 @@ object GtAiFlow {
     /** The host's spatial connection. SEAM, and the important one: the closure showed that
      *  carrying Android's getSpatialDb would have dragged in closeLookups, getExtensionDb and
      *  a 67-line init reaching tile sources, API keys and syncColumnFile. One seam, none of it. */
-    var dbConn: () -> androidx.sqlite.SQLiteConnection? = { null }
+    var dbConn: () -> androidx.sqlite.SQLiteConnection? = { com.grouptrack.shared.db.GtData.platform.searchConn() }   // DATAVIEWS-2026-12-31
 
     /** RouteDraftStore.traceCompare. SEAM, and the second cut: its own tail was
      *  GroupTrackStorage -> isInternal -> chooseMode / split -> storedIn -> MBTilesStore.
@@ -198,7 +198,7 @@ object GtAiFlow {
     var selectionNow: () -> String = { "" }
 
     /** The waypoint-name lookup for recipeText. iPad: GtRead.waypointNameAt (GtRead.kt:445). */
-    var waypointNameAt: (Double, Double) -> String? = { _, _ -> null }
+    var waypointNameAt: (Double, Double) -> String? = { la, lo -> com.grouptrack.shared.db.GtData.platform.read<String?>(null) { it.waypointNameAt(la, lo) } }   // DATASEAMS-2026-12-31
 
     // AIISSUE-2026-12-30 (Fred 13:10, option b -- "I hate leaving broken things behind"): what an ISSUE from the Route screens
     // carries, ONE COPY -- Android's RouteModule.kt planShowing / planRecipe / planText / issueText / issueRecipeJson (:325-344)
@@ -356,11 +356,17 @@ object GtAiFlow {
      *  than silently accepting a trailhead it never checked. A permissive default would pass the
      *  check by doing nothing, which is the failure that cannot be seen. */
     var pinBusy: () -> Boolean = { false }
-    var nearestTrailheadAt: suspend (Double, Double) -> Pair<String, DoubleArray>? = { _, _ -> null }
+    // DATASEAMS-2026-12-31: the nearest trailhead is ONE shared body (GtData) -- no host sets it any more
+    var nearestTrailheadAt: suspend (Double, Double) -> Pair<String, DoubleArray>? = { la, lo -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {
+        com.grouptrack.shared.db.GtData.platform.read<Pair<String, DoubleArray>?>(null) { r -> r.trailheadsNear(la, lo, TRAILHEAD_SELECT_MI).firstOrNull()?.let { th -> th.name to doubleArrayOf(th.lat, th.lon) } } } }
     // TRAILSOFFOK-2026-12-31 (Fred 10:38, T10 a): trailsShown (the Trails LAYER switch) is removed -- the trailhead step
     // reads the trails database, and the layer only controls drawing.
-    var shownTrailMetersAt: suspend (Double, Double) -> Double? = { _, _ -> null }
-    var hiddenTrailMetersAt: suspend (Double, Double) -> Double? = { _, _ -> null }
+    // DATAVIEWS-2026-12-31: ONE shared body each -- the shared GtRoute.nearestShownTrailMeters on the map's handle (both hosts' call)
+    var shownTrailMetersAt: suspend (Double, Double) -> Double? = { la, lo -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {
+        com.grouptrack.shared.db.GtData.platform.mapConns()?.let { com.grouptrack.shared.route.GtRoute.nearestShownTrailMeters(it.first, la, lo) } } }
+    var hiddenTrailMetersAt: suspend (Double, Double) -> Double? = { la, lo -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) {
+        com.grouptrack.shared.db.GtData.platform.mapConns()?.let { com.grouptrack.shared.route.GtRoute.nearestShownTrailMeters(it.first, la, lo,
+            com.grouptrack.shared.route.GtRoute.TRAILHEAD_CHECK_M, "") } } }
 
     /** RouteModule.kt:398 onPinTap, moved verbatim. Math is com.grouptrack.shared.text.GtMath / com.grouptrack.shared.text.GtJava (the TrackRules.kt:52
      *  idiom, proven against the Droid on 1.5M values); the toast is GtRouteLaunch.toast; the

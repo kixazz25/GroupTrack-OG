@@ -137,7 +137,7 @@ object GtPanelChromeIos : GtPanelChrome {
     private val log = gtLogger("GtChromeIos")
 
     // ISSUESHARE-2026-12-30: ISSUE is the SHARED GtIssue (GtIssueReport.kt); the iPad installs its platform pieces with the chrome.
-    init { com.geeksville.mesh.grouptrack.GtIssue.platform = IosIssuePlatform }
+    init { com.geeksville.mesh.grouptrack.GtIssue.platform = IosIssuePlatform; com.grouptrack.shared.db.GtData.platform = GtDataIos }   // DATAONE-2026-12-31
 
     // HELPWINDOW-2026-12-30: the opener is retired -- HELP opens the SHARED GtHelpView / GtHelpViewer (GtHelpWindow.kt).
 
@@ -313,30 +313,8 @@ private object IosRouteSeams {
         com.geeksville.mesh.grouptrack.GtRouteLaunch.loadDraft = { n ->
             com.geeksville.mesh.convoy.GtRouteDraft.loadIntoRouteManager(n)?.method
         }
-        com.geeksville.mesh.grouptrack.GtRouteLaunch.trailsInView = { b -> sp?.queryTrails(b[0], b[1], b[2], b[3], LIMIT) ?: emptyList() }
         // ROUTESAVE-2026-12-02: the save's database calls -- the same GtRead / GtWrite / GtTracks Android's SpatialDbManager
         // delegates to. Viewport limit 500 = SpatialDbManager.queryTrailsByViewport's default, so the save sees what Android's saw.
-        com.geeksville.mesh.grouptrack.GtRouteSave.trailheadsNear = { la, lo, mi ->
-            rd?.trailheadsNear(la, lo, mi)?.map { Triple(it.name, it.lat, it.lon) } ?: emptyList() }
-        com.geeksville.mesh.grouptrack.GtRouteSave.linesInView = { b ->
-            val s = sp
-            if (s == null) emptyList() else s.queryTrails(b[0], b[1], b[2], b[3], 500) + s.queryTracks(b[0], b[1], b[2], b[3], 500) }
-        com.geeksville.mesh.grouptrack.GtRouteSave.insertRoute = { n, wkt, bb -> IosWriteDb.writer()?.insertRoute(n, wkt, bb[0], bb[1], bb[2], bb[3]) }
-        com.geeksville.mesh.grouptrack.GtRouteSave.writeRouteNotes = { id, text -> IosWriteDb.writer()?.writeRouteNotes(id, text); Unit }
-        com.geeksville.mesh.grouptrack.GtRouteSave.setRouteAnchor = { id, la, lo, n -> IosWriteDb.writer()?.setRouteAnchor(id, la, lo, n) ?: false }
-        com.geeksville.mesh.grouptrack.GtRouteSave.insertTrailhead = { n, la, lo ->
-            runCatching { IosWriteDb.tracks()?.insertWaypoint(n, la, lo, "trailhead") ?: throw IllegalStateException("no database") }.isSuccess }
-        com.geeksville.mesh.grouptrack.GtRouteSave.routeNameExists = { n -> rd?.routeNameExists(n) ?: true }
-        com.geeksville.mesh.grouptrack.GtRouteLaunch.trailheadCountNear = { la, lo -> rd?.trailheadsNear(la, lo)?.size ?: 0 }
-        com.geeksville.mesh.grouptrack.GtRouteLaunch.buildLine = {
-            val s = sp
-            if (s == null) "[]" else {
-                val v = com.geeksville.mesh.grouptrack.GtRouteLaunch.vp
-                com.geeksville.mesh.grouptrack.GtRouteLaunch.buildLinePts(
-                    s.queryTrails(v[0], v[1], v[2], v[3], LIMIT),
-                    s.queryTracks(v[0], v[1], v[2], v[3], LIMIT))
-            }
-        }
         // PINPATH-2026-11-23: persist is NOT assigned on the iPad. It has nothing to do with
         // placing a vertex -- it is the map-state save, read back at startup as recoveryDetected.
         // Left unassigned deliberately, and it says so rather than looking done.
@@ -516,7 +494,7 @@ private object IosSearchDb {
  * CODE RULE 1: null = the spatial db would not open, which runSearch reports as
  * "No trail data on this device yet" -- the same words Android uses.
  */
-private object IosAiSearchDb {
+internal object IosAiSearchDb {   // DATAVIEWS-2026-12-31: internal -- GtDataIos.searchConn
     private var conn: androidx.sqlite.SQLiteConnection? = null
     fun conn(): androidx.sqlite.SQLiteConnection? {
         if (conn == null) {
@@ -1228,22 +1206,6 @@ fun GtGroupTrackScreen(onMessage: (String, String) -> Unit) {
                 // within radius" query as Android's gpNearestTrailhead, RouteModule.kt:1709) and
                 // GtRoute.nearestShownTrailMeters (GtRoute.kt:574). IosWriteDb.reader() / .conns()
                 // hand back the map's OWN connection pair, so the check sees what the map sees.
-                com.geeksville.mesh.grouptrack.GtAiFlow.nearestTrailheadAt = { la, lo ->
-                    IosWriteDb.reader()?.trailheadsNear(la, lo, com.geeksville.mesh.grouptrack.GtAiFlow.TRAILHEAD_SELECT_MI)
-                        ?.firstOrNull()?.let { th -> th.name to doubleArrayOf(th.lat, th.lon) }
-                }
-                com.geeksville.mesh.grouptrack.GtAiFlow.shownTrailMetersAt = { la, lo ->
-                    IosWriteDb.conns()?.let { p ->
-                        com.grouptrack.shared.route.GtRoute.nearestShownTrailMeters(p.first, la, lo)
-                    }
-                }
-                com.geeksville.mesh.grouptrack.GtAiFlow.hiddenTrailMetersAt = { la, lo ->
-                    IosWriteDb.conns()?.let { p ->
-                        com.grouptrack.shared.route.GtRoute.nearestShownTrailMeters(
-                            p.first, la, lo,
-                            com.grouptrack.shared.route.GtRoute.TRAILHEAD_CHECK_M, "")
-                    }
-                }
                 // TRAILSOFFOK-2026-12-31: the trailhead step no longer tests the Trails layer (T10 a).
                 kotlinx.coroutines.MainScope().launch { com.geeksville.mesh.grouptrack.GtAiFlow.onPinTap(c[0], c[1]) }
             }
@@ -2075,31 +2037,15 @@ if (detailId.value.isNotEmpty() && detailType.value.isNotEmpty()) {
                     }
                     cmpPrevLayers.value = emptyList()
                 }
-                com.geeksville.mesh.grouptrack.GtAiCompare.surfaceOf = { names ->
-                    IosWriteDb.conns()?.let { pr -> com.geeksville.mesh.convoy.GtRouteBatch.surfacesFor(pr.first, pr.second, names) } ?: emptyMap()
-                }
-                com.geeksville.mesh.grouptrack.GtAiCompare.geomByIds = { ids, t ->
-                    IosWriteDb.conns()?.let { pr -> com.geeksville.mesh.grouptrack.GtAiCompare.geomByIdsOn(pr.first, ids, t) } ?: emptyMap()
-                }
-                com.geeksville.mesh.grouptrack.GtAiCompare.nextRouteNumber = { b -> IosWriteDb.reader()?.nextRouteNumber(b) ?: 1 }
-                com.geeksville.mesh.grouptrack.GtAiCompare.routeIdByHash = { h -> IosWriteDb.reader()?.findRouteIdByHash(h) }
-                com.geeksville.mesh.grouptrack.GtAiCompare.routeNameById = { id -> IosWriteDb.reader()?.routeNameById(id) }
-                com.geeksville.mesh.grouptrack.GtAiCompare.addAlias = { t, id, n, h -> IosWriteDb.writer()?.addAlias(t, id, n, h, null); Unit }
                 com.geeksville.mesh.grouptrack.GtAiCompare.saveOnMain = true   // the map's pair -- main thread only
-                com.geeksville.mesh.grouptrack.GtRouteSave.insertRoute = { n, wkt, bb -> IosWriteDb.writer()?.insertRoute(n, wkt, bb[0], bb[1], bb[2], bb[3]) }
-                com.geeksville.mesh.grouptrack.GtRouteSave.writeRouteNotes = { id, text -> IosWriteDb.writer()?.writeRouteNotes(id, text); Unit }
                 // AIPORT2 v3: the name check the SAVE list uses -- the iPad's existing call (IosRouteSeams.install sets the same)
-                com.geeksville.mesh.grouptrack.GtRouteSave.routeNameExists = { n -> IosWriteDb.reader()?.routeNameExists(n) ?: true }   // as :422 -- no database = taken (blocking)
 
                 // AIHOST-2026-12-02: THE AI FLOW IS ONE COPY (GtAiHost.kt) -- Android's process, effects and screens. This host
                 // supplies only its own: the js, its two database handles, its Trails switch, the search body (AIHOST-7) and HELP.
                 com.geeksville.mesh.grouptrack.GtRouteLaunch.js = { s -> js(s) }
-                com.geeksville.mesh.grouptrack.GtAiFlow.dbConn = { IosAiSearchDb.conn() }   // SEARCHOFFMAIN: the network builds' own handle
-                com.geeksville.mesh.grouptrack.GtAiHost.selDb = { IosWriteDb.conns()?.first }   // the map's pair -- main thread only
                 com.geeksville.mesh.grouptrack.GtAiHost.selOnMain = true
                 com.geeksville.mesh.grouptrack.GtAiHost.trailsShow = { on -> trails.intValue = if (on) 1 else 0; js(viewportJs) }
                 // FILTERONE-2026-12-30: GtAiFlow.filterChanged is shared now (Android's trailsTick redraw) -- nothing to set.
-                com.geeksville.mesh.grouptrack.GtAiFlow.waypointNameAt = { la, lo -> IosWriteDb.reader()?.waypointNameAt(la, lo) }
                 com.geeksville.mesh.grouptrack.GtAiFlow.trace = { a, b -> onMessage("route", a + ": " + b) }
                 com.geeksville.mesh.grouptrack.GtAiFlow.findRides = {
                     kotlinx.coroutines.MainScope().launch { com.geeksville.mesh.grouptrack.GtAiFlow.runSearch() }

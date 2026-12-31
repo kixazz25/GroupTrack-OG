@@ -62,7 +62,7 @@ object GtAiHost {
     /** The light queries (the plan's selection and checks, the planning area's feature count). Android: its
      *  spatial database. iPad: the map's own connection pair, which is NOT guarded for concurrent use -- so
      *  [selOnMain] = true runs them on the main thread, as the iPad has done since TRAILTABLE-2026-11-24. */
-    var selDb: () -> SQLiteConnection? = { null }
+    var selDb: () -> SQLiteConnection? = { com.grouptrack.shared.db.GtData.platform.mapConns()?.first }   // DATAVIEWS-2026-12-31
     var selOnMain: Boolean = false
     /** AITRAILSOFF-2026-12-02: the host's Trails switch (the FILTER's own). */
     var trailsShow: (Boolean) -> Unit = { _ -> }
@@ -331,7 +331,7 @@ object GtAiHost {
                     val c1 = if (near != null) "✓ Trailhead is ${GtFmt.f(near, 0)} m from a trail you are showing" else {
                         val hid = Engine.nearestShownTrailMeters(db, r.anchorLat, r.anchorLon, Engine.TRAILHEAD_CHECK_M, "")
                         "✗ No trail you are showing is within 1/2 mile of the trailhead -- " +
-                            (if (hid != null) "a trail FILTER is hiding is ${GtFmt.f(hid, 0)} m away (SEE / CHANGE FILTER)" else "START OVER with another trailhead")
+                            (if (hid != null) "a trail FILTER is hiding is ${GtFmt.f(hid, 0)} m away: tick its trail type in the table below" /* PLANCHECKWORD-2026-12-31 */ else "START OVER with another trailhead")
                     }
                     Sel(text, table, "CHECKS BEFORE THE SEARCH\n$c1", near != null)
                 } catch (e: Throwable) { log.w { "AIFAILCHECK: ${e.message}" }; Sel(text, table, "", true) }

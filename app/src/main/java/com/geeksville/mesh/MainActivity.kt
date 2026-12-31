@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
 
         super.onCreate(savedInstanceState)
+        com.grouptrack.shared.db.GtData.platform = com.geeksville.mesh.grouptrack.GtDataAndroid(applicationContext)   // DATAONE-2026-12-31
         com.geeksville.mesh.grouptrack.GtIssue.platform = com.geeksville.mesh.grouptrack.GtIssueAndroid(applicationContext)   // ISSUESHARE-2026-12-30
         // TOASTSTART-2026-12-31 (Fred 10:23, option b): the SHARED toast (GtRouteLaunch.toast, the one both platforms install) is
         // installed at app start, as the iPad does (GtIosPanels.kt:738) -- it was installed only when the route host composed

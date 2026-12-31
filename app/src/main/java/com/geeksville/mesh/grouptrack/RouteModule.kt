@@ -143,27 +143,7 @@ object GtRoute {
         }
     }
 
-    /** The build line from the current points, against the trails and tracks in view (IO). */
-    fun buildLine(ctx: android.content.Context): String {
-        val v = vp
-        SpatialDbManager.init(ctx)
-        val tl = SpatialDbManager.queryTrailsByViewport(v[0], v[1], v[2], v[3])
-        val tk = SpatialDbManager.queryTracksByViewport(v[0], v[1], v[2], v[3])
-        // VERTEXDROP-2026-11-23: the assembly is shared now (GtRouteLaunch.buildLinePts), the reads
-        // stay Android's. Signature unchanged, so :1009, :1141 and :1491 are untouched.
-        return GtRouteLaunch.buildLinePts(tl, tk)
-    }
 
-    /** The build line for a RESUMED draft: the snapped lines by id (it may lie outside the view). (IO) */
-    fun buildLineById(ctx: android.content.Context): String {
-        SpatialDbManager.init(ctx)
-        val verts = RouteManager.routeVertices()
-        val byId = HashMap<String, String>()
-        byId.putAll(SpatialDbManager.queryGeomByIds(verts.filter { it.snapped && it.lineType == "trail" }.mapNotNull { it.lineId }, "trail"))
-        byId.putAll(SpatialDbManager.queryGeomByIds(verts.filter { it.snapped && it.lineType == "track" }.mapNotNull { it.lineId }, "track"))
-        return RouteManager.buildSegments { lineId -> byId[lineId]?.let { RouteManager.parseWktLine(it) } }
-            .joinToString(",", "[", "]") { "[${it[1]},${it[0]}]" }
-    }
 
     /**
      * A map tap while Route+ runs -- the planner's onMapTap, as is: snap to TRAILS ONLY within 44 px (15-150 m) at this
@@ -173,17 +153,7 @@ object GtRoute {
     // same signature so every call site is untouched, supplies the four primitives the shared body
     // reads (ctx is only available here), and keeps Android's own IO dispatch exactly as it was.
     fun onTap(ctx: android.content.Context, lat: Double, lon: Double) {
-        GtRouteLaunch.trailsInView = { b ->
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                SpatialDbManager.init(ctx)
-                SpatialDbManager.queryTrailsByViewport(b[0], b[1], b[2], b[3])
-            }
-        }
-        GtRouteLaunch.trailheadCountNear = { la, lo ->
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SpatialDbManager.trailheadsNear(la, lo).size }
-        }
         GtRouteLaunch.autosave = { autosave() }
-        GtRouteLaunch.buildLine = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { buildLine(ctx) } }
         kotlinx.coroutines.MainScope().launch { GtRouteLaunch.onTap(lat, lon) }
     }
 }
@@ -216,32 +186,14 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     GtAiFlow.openCompare = { GtAiCompare.openCompare() }
     GtAiCompare.hideAll = { R.hideAll() }
     GtAiCompare.restoreAll = { R.restoreAll() }
-    GtAiCompare.surfaceOf = { names -> SpatialDbManager.getSpatialDb()?.let { s -> com.geeksville.mesh.convoy.GtRouteBatch.surfacesFor(
-        GtAppDb.wrap(s), SpatialDbManager.getExtensionDb()?.let { GtAppDb.wrap(it) }, names) } ?: emptyMap() }
-    GtAiCompare.geomByIds = { ids, type -> SpatialDbManager.init(ctx); SpatialDbManager.queryGeomByIds(ids, type) }
-    GtAiCompare.nextRouteNumber = { b -> SpatialDbManager.nextRouteNumber(b) }
-    GtAiCompare.routeIdByHash = { h -> SpatialDbManager.findRouteIdByHash(h) }
-    GtAiCompare.routeNameById = { id -> SpatialDbManager.routeNameById(id) }
-    GtAiCompare.addAlias = { t, id, n, h -> SpatialDbManager.addAlias(t, id, n, h, null) }
     GtAiCompare.saveOnMain = false
-    GtAiFlow.dbConn = { SpatialDbManager.init(ctx); SpatialDbManager.getSpatialDb()?.let { GtAppDb.wrap(it) } }
-    GtAiFlow.waypointNameAt = { la, lo -> SpatialDbManager.waypointNameAt(la, lo) }
-    GtAiHost.selDb = { SpatialDbManager.init(ctx); SpatialDbManager.getSpatialDb()?.let { GtAppDb.wrap(it) } }
     GtAiHost.selOnMain = false
     GtAiHost.lockPortrait = { on -> (ctx as? android.app.Activity)?.requestedOrientation =
         if (on) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     // OWNER1202-2026-12-02: the pin tap's five seams -- Android's own lookups (nearestShownTrailMeters)
     // TRAILHEADONE-2026-12-30 (Fred 11:50): the nearest trailhead is the SHARED rule (GtRead.trailheadsNear, nearest first) -- the
     //   iPad's call; Android's own three helpers and its copy of the radius are deleted.
-    GtAiFlow.nearestTrailheadAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.init(ctx)
-        SpatialDbManager.trailheadsNear(la, lo, GtAiFlow.TRAILHEAD_SELECT_MI).firstOrNull()?.let { th -> th.name to doubleArrayOf(th.lat, th.lon) } } }
     // TRAILSOFFOK-2026-12-31: the trailhead step no longer tests the Trails layer (T10 a) -- nothing to set.
-    GtAiFlow.shownTrailMetersAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.getSpatialDb()?.let { com.geeksville.mesh.convoy.RouteExplorer.nearestShownTrailMeters(it, la, lo) } } }
-    GtAiFlow.hiddenTrailMetersAt = { la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.getSpatialDb()?.let { com.geeksville.mesh.convoy.RouteExplorer.nearestShownTrailMeters(it, la, lo,
-            com.geeksville.mesh.convoy.RouteExplorer.TRAILHEAD_CHECK_M, "") } } }
     GtAiHost.install()
 
     GtRouteLaunch.listDrafts = { RouteDraftStore.listDrafts().map { it.name to it.pointCount } }
@@ -250,23 +202,8 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     // ROUTEHOST-2026-12-02: GtRouteLaunch.showPicker's default is the shared picker -- nothing to install.
     com.geeksville.mesh.convoy.RouteExplorer.hashCode()   // touching RouteExplorer installs GtRoute.env (its init) for the shared draft reads
     GtRouteLaunch.loadDraft = { n -> RouteDraftStore.loadIntoRouteManager(n)?.method }
-    GtRouteLaunch.buildLineById = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { R.buildLineById(ctx) } }
     // TOASTSTART-2026-12-31: GtRouteLaunch.toast is installed once at app start (MainActivity.onCreate) -- nothing to set here.
     // ROUTESAVE-2026-12-02: the save's database calls -- each the SpatialDbManager call the old body made, on IO as it did.
-    GtRouteSave.trailheadsNear = { la, lo, mi -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.init(ctx); SpatialDbManager.trailheadsNear(la, lo, mi).map { Triple(it.name, it.lat, it.lon) } } }
-    GtRouteSave.linesInView = { b -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.init(ctx)
-        SpatialDbManager.queryTrailsByViewport(b[0], b[1], b[2], b[3]) + SpatialDbManager.queryTracksByViewport(b[0], b[1], b[2], b[3]) } }
-    GtRouteSave.insertRoute = { n, wkt, bb -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.insertRoute(n, wkt, bb[0], bb[1], bb[2], bb[3]) } }
-    GtRouteSave.writeRouteNotes = { id, text -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.writeRouteNotes(id, org.json.JSONObject(text)); Unit } }
-    GtRouteSave.setRouteAnchor = { id, la, lo, n -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        SpatialDbManager.setRouteAnchor(id, la, lo, n) } }
-    GtRouteSave.insertTrailhead = { n, la, lo -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        runCatching { SpatialDbManager.insertWaypoint(n, la, lo, "trailhead") }.isSuccess } }
-    GtRouteSave.routeNameExists = { n -> SpatialDbManager.routeNameExists(n) }
 
     // The planner's saveCompleted, as is: trailhead within 0.1 mi of the start (else the prompt), then the route, its
     // notes and its trailhead anchor; drafts deleted; route mode off.
