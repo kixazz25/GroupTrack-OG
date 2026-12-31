@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>GroupTrack 2.8 - step 4d - the compiler's list - 2026-12-31 v1</title>
+<style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;line-height:1.45;color:#222}
+h1{font-size:22px}h2{font-size:18px;margin-top:26px;border-bottom:1px solid #ccc}table{border-collapse:collapse;width:100%;margin:8px 0}
+td,th{border:1px solid #ccc;padding:5px 8px;vertical-align:top;font-size:14px}th{background:#f2f2f2;text-align:left}code{background:#f4f4f4;padding:0 3px}
+.dec{background:#fff6d6;padding:8px 10px;border-left:4px solid #e0b000;margin:10px 0}</style></head><body>
+<h1>Step 4d &mdash; what stops Android's map view being the shared map view (the compiler's list, 2026-12-31 v1)</h1>
+<p><b>How it was measured (4DPROBE, 13:37-13:40):</b> Android's <code>GroupTrackScreen.kt</code> (2,429 lines) and <code>RouteModule.kt</code> were COPIED into the shared module under a probe package and the shared iOS target compiled; the copies were then removed (never committed). <b>890 errors</b>: 765 in GroupTrackScreen, 125 in RouteModule. About <b>255 are knock-on</b> errors ("cannot infer type", delegate, candidate) that disappear when the root reference resolves. The roots, grouped by what fixes them, follow. Raw list: <code>~/Downloads/gt_4dprobe_errors_2026-12-31_v1.txt</code>.</p>
+<p><b>Goal (Fred):</b> one map view on both platforms -- shared screens, shared processes, minimal primitives. After 4d the iPad calls this shared screen (step 5) and its own copy in <code>GtIosPanels.kt</code> (~1,720 lines), <code>IosRouteSeams</code> and its host wiring are deleted.</p>
+
+<h2>1. A shared twin ALREADY EXISTS &mdash; switch the call (no new code)</h2>
+<table><tr><th>Android reference (errors)</th><th>Shared twin</th><th>Note</th></tr>
+<tr><td><code>SpatialDbManager</code> (47)</td><td><code>GtRead</code> / <code>GtWrite</code> / <code>GtSpatial</code></td><td>Certified equal to Android (15c/15f/15g); what the iPad uses. Only opening the database stays a primitive (<code>gtOpenDatabase</code>, exists).</td></tr>
+<tr><td><code>GtRoute</code> Android object (26)</td><td><code>GtRouteLaunch</code>, <code>GtAiHost</code>, <code>GtAiFlow</code></td><td>The 27 members kept today are delegates to these.</td></tr>
+<tr><td><code>RouteDraftStore</code> (8), <code>RouteExplorer</code> (4)</td><td><code>GtRouteDraft</code>, shared <code>GtRoute</code></td><td>The iPad already calls these.</td></tr>
+<tr><td><code>TrailFilterState</code> (5)</td><td>shared <code>TrailFilterState</code></td><td>Android's is a pass-through; import only.</td></tr>
+<tr><td><code>GtHelpButton</code> (5)</td><td><code>GtHelpIssue</code> (today)</td><td>The standard HELP + ISSUE.</td></tr>
+<tr><td><code>MBTilesStore</code> (4), <code>DownloadQueueManager</code> / <code>QueueStatus</code> / <code>DownloadQueuePanel</code>, <code>ConvoyTileCalculator</code> (3)</td><td><code>GtMBTiles</code>, <code>GtDownloadQueue</code> / <code>GtVectorQueue</code>, <code>GtTileCalc</code></td><td>Shared queue and tile store (the iPad's).</td></tr>
+<tr><td><code>MapSourceManager</code> (5), <code>ACTIVE_TILE_SOURCE</code> (7), <code>TILE_SOURCES</code>, <code>VecMapServer</code></td><td><code>GtMapSpec</code>, <code>GtVecServe</code> (mapsource)</td><td>One vector map since 2.7e.</td></tr>
+<tr><td><code>GtRecipes</code> (5), <code>GroupMode</code> (5), <code>GtSettingsAndroid</code> (4), <code>ConvoyRideStore</code> (3), <code>RiderTrailWriter</code> (2)</td><td><code>GtMapRecipe</code>, <code>GtGroupMode</code>, <code>GtSettings</code>, <code>GtRideStore</code>, <code>GtRiderTrails</code></td><td>To confirm member by member.</td></tr>
+<tr><td><code>Math</code> (15), <code>System</code> (5), <code>java</code> (5), <code>String.format</code></td><td><code>GtMath</code> / <code>GtJava</code>, the shared clock, <code>GtFmt</code></td><td>Certified twins.</td></tr></table>
+
+<h2>2. The view model</h2>
+<p><code>ConvoyViewModel</code> (8) and about 40 of its members (<code>checkIn</code>, <code>recordingState</code>, <code>nodes</code>, <code>convoyState</code>, start / pause / stop recording, <code>setHudMode</code>, <code>setAutoPan</code>, <code>pendingDownload</code> ...). Shared <code>ConvoyViewModelShared</code> exists. Each member is matched to the shared one, or found missing.</p>
+
+<h2>3. TRUE PRIMITIVES &mdash; platform pieces the shared screen calls</h2>
+<table><tr><th>What (errors)</th><th>Primitive</th><th>State</th></tr>
+<tr><td>The map's web view: <code>android.webkit</code>, <code>AndroidView</code>, <code>webViewRef</code>, <code>loadUrl</code>, <code>evaluateJavascript</code>, <code>webViewClient</code>, <code>shouldInterceptRequest</code>, <code>settings</code>, <code>setLayerType</code> ... (~40 with the <code>android</code> roots)</td><td>ONE map-surface primitive: Android WebView / iPad WKWebView</td><td>The iPad's half exists (<code>GtVecMap.ios.kt</code>); the shared page bridge exists (<code>ConvoyMapBridge</code>). To be declared as one expect/actual.</td></tr>
+<tr><td><code>Context</code> / <code>LocalContext</code> / <code>activity</code> / <code>requestedOrientation</code></td><td>none -- each use goes through the primitive it really needs</td><td>Removed with the others.</td></tr>
+<tr><td><code>Handler</code>, <code>postDelayed</code>, <code>removeCallbacks</code>, <code>Runnable</code>, <code>Thread</code></td><td>coroutines (shared)</td><td>Language-level, no primitive.</td></tr>
+<tr><td><code>Dispatchers.IO</code> (16)</td><td>a shared IO dispatcher</td><td>IO is internal on iOS; one shared value.</td></tr>
+<tr><td>network state (<code>activeNetwork</code>, network callbacks)</td><td><code>GtReachability</code></td><td>Exists.</td></tr>
+<tr><td><code>getLastKnownLocation</code></td><td>location primitive</td><td>The iPad has its own location source -- to declare as one.</td></tr>
+<tr><td><code>rememberLauncherForActivityResult</code> (file picker)</td><td>file-picker primitive</td><td>T6 (file picker / share / email).</td></tr>
+<tr><td><code>LocalView</code> (screen capture)</td><td><code>GtScreenCapture</code></td><td>Exists.</td></tr></table>
+
+<h2>4. To look at one by one</h2>
+<p><code>GtMapEngine</code> (50 lines, SAT/VEC engine switch -- likely dead since one vector map), <code>GtMapConversion</code> (279), <code>RidePreview</code> (126), <code>ConvoyMapBridgeJs</code> (23, Android's half of the page bridge -- belongs to the map-surface primitive).</p>
+
+<div class="dec"><b>Order proposed:</b> (1) the shared twins (no design questions); (2) the view model match; (3) declare the map-surface, location and file-picker primitives (one discussion with Fred -- "no new primitive without a discussion"); (4) group 4; then move the screen, compile both, the iPad calls it, delete the iPad copy; ONE build per platform, ONE certification of the map view, ONE commit set.</div>
+</body></html>

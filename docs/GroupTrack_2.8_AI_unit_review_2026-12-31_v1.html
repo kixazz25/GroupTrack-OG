@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>GroupTrack 2.8 - AI process unit - review 2026-12-31 v1</title>
+<style>body{font-family:-apple-system,Segoe UI,Arial,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;line-height:1.45;color:#222}
+h1{font-size:22px}h2{font-size:18px;margin-top:28px;border-bottom:1px solid #ccc}table{border-collapse:collapse;width:100%;margin:8px 0}
+td,th{border:1px solid #ccc;padding:6px 8px;vertical-align:top;font-size:14px}th{background:#f2f2f2;text-align:left}code{background:#f4f4f4;padding:0 3px}
+.dec{background:#fff6d6;padding:8px 10px;border-left:4px solid #e0b000;margin:10px 0}</style></head><body>
+<h1>AI process unit &mdash; review before any change (2026-12-31 v1)</h1>
+<p>Prepared for Fred's single review of the whole unit (method, Fred 11:39: "brought to the standard once ... tested and certified on both platforms once"; TOUCH RULE 12:13). Nothing here is applied. T17 is stashed ("T17 planfilter held for design review"); the code is the committed <code>f090c92d4</code>.</p>
+<p><b>Scope (Fred 12:09-12:13):</b> NOW = A-D below. WITH THE MAP-VIEW SWITCH = the host database lookups written twice (compare 6, route save/launch ~10, AI pin checks 5) -- those host files move (Android) and are deleted (iPad) then. LIST = HELP/ISSUE on the ~30 other screens.</p>
+
+<h2>A. Trail selection on the AI plan panel (the stashed T17)</h2>
+<p><b>Rules kept (Fred 12:30):</b> one filter; Motorized / Non-motorized follows the trail-type ticks (12-28 USEFROMKEYS -- not the Android master's hidden setting, which caused the Therapy-trails defect); a tick on the plan table changes the FILTER, saves it, redraws the map and recounts (PLANTABLE v2, 11-03). HIDE EVERYTHING / SHOW AGAIN are display-only and are not touched.</p>
+<table><tr><th>File</th><th>Change</th></tr>
+<tr><td>GtRoute.kt (selectionTable)</td><td>Every FILTER trail type is a line -- the FILTER panel's own rows (MOTORIZED_ROWS, NON_MOTORIZED_ROWS) -- with 0 where the search area has none, so Motorized and Non-motorized are always shown. A type the area already has keeps its line. Adds the Unofficial / uncertain count and its tick to the table data.</td></tr>
+<tr><td>GtTrailTable.kt</td><td>Draws the Unofficial / uncertain line (tick, count, green/red). When nothing is searched: "No trails are selected. Tick at least one trail type to search -- CONTINUE TO COMPARE stays off until a trail is searched." Footer: "Tick a box to include or leave out those trails." (SEE / CHANGE FILTER wording removed.)</td></tr>
+<tr><td>AiGuidedPanels.kt (GtGuidedSummaryPanel)</td><td>SEE / CHANGE FILTER button removed. New required parameter <code>continueEnabled</code>: CONTINUE TO COMPARE is dimmed and does nothing while no trail is searched. Buttons: CONTINUE TO COMPARE + START OVER, then CANCEL AI BUILD.</td></tr>
+<tr><td>GtAiHost.kt</td><td>The second screen and its state removed: the BACK TO THE PLAN overlay, <code>filterPeek</code>, <code>openFilter</code>, <code>noticeFilter</code>, the notice's OPEN FILTER button. The two notices ("no rides found", "trailhead too far from a trail") point at the plan's table instead of OPEN FILTER. Passes <code>continueEnabled = searched &gt; 0</code>.</td></tr>
+<tr><td>GtAiFlow.kt, GtAiCompare.kt</td><td><code>filterPeek</code> removed; <code>showNotice</code> loses its unused "offer filter" flag.</td></tr>
+<tr><td>RouteModule.kt (Android)</td><td>Two dead getters removed (<code>noticeFilter</code>, <code>filterPeek</code>).</td></tr></table>
+<div class="dec">Decision for Fred: the Unofficial / uncertain line -- keep it on the plan panel (it is a FILTER row: "Not available for riding"), or leave it to FILTER only?</div>
+
+<h2>B. HELP / ISSUE on the standard for the AI screens</h2>
+<p><b>Today:</b> the AI plan, the AI step screens, the compare table and the route toolbar take a <code>help</code> parameter from the host. Android passes its own <code>GtHelpButton</code> (HELP + ISSUE, colour selectable); the iPad passes its own inline HELP + ISSUE row (always the accent colour); the route toolbar builds its own inline row. Three copies of the same control.</p>
+<p><b>The standard that exists:</b> <code>GtPanelChrome</code> (openHelp + IssueButton per platform, PANELCHROME 11-19) and <code>GtStdHelpIssueClose</code> (HELP - ISSUE - close, STDCHROME 12-17).</p>
+<p><b>Proposed:</b> the HELP + ISSUE pair inside <code>GtStdHelpIssueClose</code> is split out as a shared <code>GtHelpIssue(id, color)</code> (same code, moved -- no new primitive: it calls the existing chrome). <code>GtStdHelpIssueClose</code> calls it. The AI panels, compare table and route toolbar call it directly; the <code>help</code> parameters of <code>GtAiLayer</code>, <code>GtAiCompareLayer</code> and the AI panels are deleted, and both hosts' copies with them (Android <code>RouteModule.kt</code> 563 and 590; iPad <code>GtIosPanels.kt</code> ~2110-2140).</p>
+<div class="dec">Decision for Fred: colour on the AI step panels -- Android uses the panel's text colour there, the iPad always the accent colour. Android is the master: use Android's (panel text colour on the step panels, accent elsewhere)?</div>
+<p>Android's <code>GtHelpButton</code> stays for its other ~16 callers until the LIST item (HELP/ISSUE on the other screens) deletes it.</p>
+
+<h2>C. A log line on every FILTER change</h2>
+<p><b>Why:</b> today's test could not show whether a tick reached the filter -- <code>TrailFilterState</code> logs only on load, defaults and route build. <b>Proposed:</b> one line from each changing function (<code>setLand</code>, <code>setRestricted</code>, <code>setUse</code>, <code>toggleCategory</code>, <code>setGroup</code>, <code>setAreaPublic</code>, <code>setAreaRestricted</code>): what changed and the resulting <code>land / use / off</code> and filter text. Shared code, both platforms. Logging only.</p>
+
+<h2>D. Dead Android code in the GtRoute object (RouteModule.kt 66-460)</h2>
+<p>124 members. Kept -- used from outside the object: <code>js, vp, persist, wv, layersNow, trailsShow, hideAll, restoreAll, layersOnForAi, onTap, onPinTap, routeMode, wantChooser, openDetail, addRide, savedNotesRouteId, startAi, buildLineById, buildFromRecipeJson</code>, and what they use inside (<code>autosave, buildLine, methodStr, routeName, routeMethod, aiScope</code>). Every other member (about 98: the old compare state <code>batch*</code>, <code>compareHid</code>, <code>compareOffGrid</code>, the old pin-check state, Android's copies of the four filter toggles, <code>selTable</code>, <code>filterNow</code>, <code>statsText</code>, <code>planText</code>, <code>planRecipe</code>, <code>recipeText</code>, <code>selectionText</code>, <code>currentRecipe</code>, most AI getters ...) is deleted. <b>The compiler is the proof:</b> if both platforms compile, nothing used them; a member that fails the compile goes back on the kept list.</p>
+<p>The kept members themselves (delegating to shared code) are resolved by the map-view switch, when GroupTrackScreen moves to shared code and calls the shared objects directly.</p>
+
+<h2>Then</h2>
+<p>Scripts in order A, B, C, D, each compiled on both platforms; one Droid build + one simulator build; one certification list for the whole AI process (plan panel and its ticks, zero-selected rule, compare, save, recipes, HELP and ISSUE on every AI screen, the filter log lines); one commit set.</p>
+</body></html>

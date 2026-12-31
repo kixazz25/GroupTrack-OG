@@ -1,7 +1,7 @@
 ==============================================================================
 GROUPTRACK -- NAVIGATION CROSS-REFERENCE v2 (the click tree, for the user manual)
 ==============================================================================
-Generated: 2026-12-30 15:35   branch 2.8 @ 7a35a9b2a   files scanned: 247   composables: 136
+Generated: 2026-12-31 18:51   branch 2.8 @ e4a80c2f0   files scanned: 248   composables: 136
 Clickables: 201   state-opened panels: 23   routes: 0
 Each panel shows [file last commit date]: a screenshot whose build date is OLDER than that date needs a recapture.
 
@@ -494,44 +494,44 @@ FilterBar  [ConvoyCompletedRidesScreen.kt:291 · 2026-10-24]  (expanded above)
 
 FilterTab  [ConvoyTrackExportSheet.kt:285 · 2026-11-30]  (expanded above)
 
-GpsLocationRow  [GroupTrackScreen.kt:2356 · 2026-12-30]
-   ▸ “??”  (line 2368)
+GpsLocationRow  [GroupTrackScreen.kt:2348 · 2026-12-30]
+   ▸ “??”  (line 2360)
       → calls back GroupTrackScreen  (onOpen → com.geeksville.mesh.grouptrack.GtGpsPanel.open(viewModel))
-   ▸ “switch the text light/dark”  (line 2392)
+   ▸ “switch the text light/dark”  (line 2384)
       → calls back GroupTrackScreen  (onToggleText → viewModel.hudTextWhiteByMap[hudMapKey] = !hudOnDark)
 
 GroupTrackHeader  [GroupTrackTheme.kt:66 · 2026-11-07]  (expanded above)
 
 GroupTrackScreen  [GroupTrackScreen.kt:141 · 2026-12-30]
-   ▸ “Grant”  (line 482)
+   ▸ “Grant”  (line 478)
       → does: showStoragePermissionDialog = false try { val intent = android.content.Intent( android.provider.Settings.ACTI…
-   ▸ “Later”  (line 499)
+   ▸ “Later”  (line 495)
       → does: showStoragePermissionDialog = false
-   ▸ “OK”  (line 517)
+   ▸ “OK”  (line 513)
       → does: viewModel.clearPendingDownload()
-   ▸ “DOWNLOAD”  (line 549)
+   ▸ “DOWNLOAD”  (line 545)
       → does: viewModel.startDownload(context, pending) coroutineScope.launch { convoyMenuSheetState.hide() } GtRouteLaunch…
-   ▸ “CANCEL”  (line 558)
+   ▸ “CANCEL”  (line 554)
       → does: viewModel.clearPendingDownload()
-   ▸ “OK”  (line 572)
+   ▸ “OK”  (line 568)
       → does: viewModel.cancelDownload()
-   ▸ “OK”  (line 1213)
+   ▸ “OK”  (line 1209)
       → does: noPosDismissed = true
-   ▸ “OK”  (line 1235)
+   ▸ “OK”  (line 1231)
       → does: netPosAck = true
-   ▸ “Don't show again”  (line 1240)
+   ▸ “Don't show again”  (line 1236)
       → does: nogpsContext.getSharedPreferences( "grouptrack_device", android.content.Context.MODE_PRIVATE ).edit().putBool…
-   ▸ “Name (optional)”  (line 1267)
+   ▸ “Name (optional)”  (line 1263)
       → does: newWaypointType = key otherConfirm = false if (newWaypointName.isBlank() || WAYPOINT_TYPES.any { it.second.su…
-   ▸ “other”  (line 1288)
+   ▸ “other”  (line 1284)
       → does: if (newWaypointType == "other" && !otherConfirm) { otherConfirm = true; return@TextButton } // WPTTAP-2026-09…
-   ▸ “Cancel”  (line 1309)
+   ▸ “Cancel”  (line 1305)
       → does: pendingWaypoint = null newWaypointName = "" newWaypointType = "trailhead"; otherConfirm = false
-   ▸ “SETTINGS”  (line 1327)
+   ▸ “SETTINGS”  (line 1323)
       → does: showLocationPermissionDialog = false bgLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_…
-   ▸ “CANCEL”  (line 1333)
+   ▸ “CANCEL”  (line 1329)
       → does: showLocationPermissionDialog = false
-   ▸ “Close”  (line 1591)
+   ▸ “Close”  (line 1583)
       → does: docsBack()
    GtConversionPanel  [MapConversion.kt:201 · 2026-12-05]  ← part of this screen
    GtAreaHost  [AreaDraw.kt:27 · 2026-12-18]  ← part of this screen
@@ -541,7 +541,7 @@ GroupTrackScreen  [GroupTrackScreen.kt:141 · 2026-12-30]
          ▸ “CANCEL”  (line 345)
             → does: // Nothing has been destroyed. Release the queue so backing out does not leave it held. scope.launch { kotlin…
    ConvoyDownloadConfirm  [ConvoyDownloadConfirm.kt:36 · 2026-11-03]  ← part of this screen  (expanded above)
-   GpsLocationRow  [GroupTrackScreen.kt:2356 · 2026-12-30]  ← part of this screen  (expanded above)
+   GpsLocationRow  [GroupTrackScreen.kt:2348 · 2026-12-30]  ← part of this screen  (expanded above)
 
 GtDownloadSummary  [DownloadDefaults.kt:71 · 2026-11-25]  (expanded above)
 
@@ -670,7 +670,7 @@ TrackRow  [ConvoyTrackExportSheet.kt:301 · 2026-11-30]  (expanded above)
 2026-11-25  GtDownloadSummary                            app/src/main/java/com/geeksville/mesh/grouptrack/DownloadDefaults.kt:71  (1 clickables)
 2026-12-01  ExportTick                                   app/src/main/java/com/geeksville/mesh/grouptrack/ExportFeatures.kt:121  (1 clickables)
 2026-12-30  GroupTrackScreen                             app/src/main/java/com/geeksville/mesh/grouptrack/GroupTrackScreen.kt:141  (15 clickables)
-2026-12-30  GpsLocationRow                               app/src/main/java/com/geeksville/mesh/grouptrack/GroupTrackScreen.kt:2356  (2 clickables)
+2026-12-30  GpsLocationRow                               app/src/main/java/com/geeksville/mesh/grouptrack/GroupTrackScreen.kt:2348  (2 clickables)
 2026-12-30  GtHelpButton                                 app/src/main/java/com/geeksville/mesh/grouptrack/GtHelpViewer.kt:27  (1 clickables)
 2026-12-18  GtRemoveTrackScreen                          app/src/main/java/com/geeksville/mesh/grouptrack/MapScreens.kt:231  (2 clickables)
 2026-12-18  MainScreen                                   app/src/main/java/com/geeksville/mesh/ui/Main.kt:173  (3 clickables)
@@ -881,23 +881,23 @@ GroupTrackTheme.kt:376 | GtMenuLabel | “?” |
 GroupTrackTheme.kt:432 | GtMenuItem | “SOON” | if (active) onClick()
 DownloadDefaults.kt:76 | GtDownloadSummary | “For this download only — the defaults are set in Map › Download settings.” | onToggle()
 ExportFeatures.kt:124 | ExportTick | “?” | set(!on)
-GroupTrackScreen.kt:482 | GroupTrackScreen | “Grant” | showStoragePermissionDialog = false try { val intent = android.content.Intent( android.provider.Settings.ACTION_MANAGE_…
-GroupTrackScreen.kt:499 | GroupTrackScreen | “Later” | showStoragePermissionDialog = false
-GroupTrackScreen.kt:517 | GroupTrackScreen | “OK” | viewModel.clearPendingDownload()
-GroupTrackScreen.kt:549 | GroupTrackScreen | “DOWNLOAD” | viewModel.startDownload(context, pending) coroutineScope.launch { convoyMenuSheetState.hide() } GtRouteLaunch.toast("Do…
-GroupTrackScreen.kt:558 | GroupTrackScreen | “CANCEL” | viewModel.clearPendingDownload()
-GroupTrackScreen.kt:572 | GroupTrackScreen | “OK” | viewModel.cancelDownload()
-GroupTrackScreen.kt:1213 | GroupTrackScreen | “OK” | noPosDismissed = true
-GroupTrackScreen.kt:1235 | GroupTrackScreen | “OK” | netPosAck = true
-GroupTrackScreen.kt:1240 | GroupTrackScreen | “Don't show again” | nogpsContext.getSharedPreferences( "grouptrack_device", android.content.Context.MODE_PRIVATE ).edit().putBoolean("net_p…
-GroupTrackScreen.kt:1267 | GroupTrackScreen | “Name (optional)” | newWaypointType = key otherConfirm = false if (newWaypointName.isBlank() || WAYPOINT_TYPES.any { it.second.substringAft…
-GroupTrackScreen.kt:1288 | GroupTrackScreen | “other” | if (newWaypointType == "other" && !otherConfirm) { otherConfirm = true; return@TextButton } // WPTTAP-2026-09-30 val nm…
-GroupTrackScreen.kt:1309 | GroupTrackScreen | “Cancel” | pendingWaypoint = null newWaypointName = "" newWaypointType = "trailhead"; otherConfirm = false
-GroupTrackScreen.kt:1327 | GroupTrackScreen | “SETTINGS” | showLocationPermissionDialog = false bgLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-GroupTrackScreen.kt:1333 | GroupTrackScreen | “CANCEL” | showLocationPermissionDialog = false
-GroupTrackScreen.kt:1591 | GroupTrackScreen | “Close” | docsBack()
-GroupTrackScreen.kt:2368 | GpsLocationRow | “??” | onOpen()
-GroupTrackScreen.kt:2392 | GpsLocationRow | “switch the text light/dark” | onToggleText()
+GroupTrackScreen.kt:478 | GroupTrackScreen | “Grant” | showStoragePermissionDialog = false try { val intent = android.content.Intent( android.provider.Settings.ACTION_MANAGE_…
+GroupTrackScreen.kt:495 | GroupTrackScreen | “Later” | showStoragePermissionDialog = false
+GroupTrackScreen.kt:513 | GroupTrackScreen | “OK” | viewModel.clearPendingDownload()
+GroupTrackScreen.kt:545 | GroupTrackScreen | “DOWNLOAD” | viewModel.startDownload(context, pending) coroutineScope.launch { convoyMenuSheetState.hide() } GtRouteLaunch.toast("Do…
+GroupTrackScreen.kt:554 | GroupTrackScreen | “CANCEL” | viewModel.clearPendingDownload()
+GroupTrackScreen.kt:568 | GroupTrackScreen | “OK” | viewModel.cancelDownload()
+GroupTrackScreen.kt:1209 | GroupTrackScreen | “OK” | noPosDismissed = true
+GroupTrackScreen.kt:1231 | GroupTrackScreen | “OK” | netPosAck = true
+GroupTrackScreen.kt:1236 | GroupTrackScreen | “Don't show again” | nogpsContext.getSharedPreferences( "grouptrack_device", android.content.Context.MODE_PRIVATE ).edit().putBoolean("net_p…
+GroupTrackScreen.kt:1263 | GroupTrackScreen | “Name (optional)” | newWaypointType = key otherConfirm = false if (newWaypointName.isBlank() || WAYPOINT_TYPES.any { it.second.substringAft…
+GroupTrackScreen.kt:1284 | GroupTrackScreen | “other” | if (newWaypointType == "other" && !otherConfirm) { otherConfirm = true; return@TextButton } // WPTTAP-2026-09-30 val nm…
+GroupTrackScreen.kt:1305 | GroupTrackScreen | “Cancel” | pendingWaypoint = null newWaypointName = "" newWaypointType = "trailhead"; otherConfirm = false
+GroupTrackScreen.kt:1323 | GroupTrackScreen | “SETTINGS” | showLocationPermissionDialog = false bgLocationLauncher.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+GroupTrackScreen.kt:1329 | GroupTrackScreen | “CANCEL” | showLocationPermissionDialog = false
+GroupTrackScreen.kt:1583 | GroupTrackScreen | “Close” | docsBack()
+GroupTrackScreen.kt:2360 | GpsLocationRow | “??” | onOpen()
+GroupTrackScreen.kt:2384 | GpsLocationRow | “switch the text light/dark” | onToggleText()
 GtHelpViewer.kt:32 | GtHelpButton | “HELP” | GtHelpView.open(id)
 MapScreens.kt:305 | GtRemoveTrackScreen | “SAT” | // PAST THIS POINT THERE ARE NO MORE GATES. Stopping after the delete would strand the user with removed // coverage an…
 MapScreens.kt:345 | GtRemoveTrackScreen | “CANCEL” | // Nothing has been destroyed. Release the queue so backing out does not leave it held. scope.launch { kotlinx.coroutin…
