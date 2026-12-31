@@ -82,6 +82,10 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
         com.geeksville.mesh.grouptrack.GtIssue.platform = com.geeksville.mesh.grouptrack.GtIssueAndroid(applicationContext)   // ISSUESHARE-2026-12-30
+        // TOASTSTART-2026-12-31 (Fred 10:23, option b): the SHARED toast (GtRouteLaunch.toast, the one both platforms install) is
+        // installed at app start, as the iPad does (GtIosPanels.kt:738) -- it was installed only when the route host composed
+        // (RouteModule.kt), so a shared toast fired before the route screen had been drawn went nowhere. Same toast: system, LONG.
+        com.geeksville.mesh.grouptrack.GtRouteLaunch.toast = { msg -> android.widget.Toast.makeText(applicationContext, msg, android.widget.Toast.LENGTH_LONG).show() }
         com.geeksville.mesh.grouptrack.installStateImportSeams(this)   // CTRLSEAMS-2026-11-30: before anything can start an import
         // RECIPE-2026-08-12L: write today's map recipe if it is not already there.
         // Background, best effort, and it can never block a launch.

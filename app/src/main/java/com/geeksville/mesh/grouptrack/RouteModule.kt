@@ -525,7 +525,7 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     com.geeksville.mesh.convoy.RouteExplorer.hashCode()   // touching RouteExplorer installs GtRoute.env (its init) for the shared draft reads
     GtRouteLaunch.loadDraft = { n -> RouteDraftStore.loadIntoRouteManager(n)?.method }
     GtRouteLaunch.buildLineById = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { R.buildLineById(ctx) } }
-    GtRouteLaunch.toast = { msg -> android.widget.Toast.makeText(ctx, msg, android.widget.Toast.LENGTH_LONG).show() }
+    // TOASTSTART-2026-12-31: GtRouteLaunch.toast is installed once at app start (MainActivity.onCreate) -- nothing to set here.
     // ROUTESAVE-2026-12-02: the save's database calls -- each the SpatialDbManager call the old body made, on IO as it did.
     GtRouteSave.trailheadsNear = { la, lo, mi -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         SpatialDbManager.init(ctx); SpatialDbManager.trailheadsNear(la, lo, mi).map { Triple(it.name, it.lat, it.lon) } } }
