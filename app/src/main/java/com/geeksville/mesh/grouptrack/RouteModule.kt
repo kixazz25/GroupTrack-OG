@@ -91,8 +91,6 @@ object GtRoute {
     // ROUTELAUNCH-2026-11-23: one copy, in shared GtRouteLaunch. Same names, same types, so every
     // read and write in this file and in GroupTrackScreen is unchanged.
     val routeMode get() = GtRouteLaunch.routeMode
-    val routeMethod get() = GtRouteLaunch.routeMethod
-    val routeName get() = GtRouteLaunch.routeName
     /** true = the in-progress picker's "+ new route" asked for the Route panel's choices (GroupTrack opens it). */
     val wantChooser = mutableStateOf(false)
 
@@ -132,16 +130,8 @@ object GtRoute {
     @Suppress("UNUSED_PARAMETER") fun buildFromRecipeJson(ctx: android.content.Context, r: org.json.JSONObject, applyFilter: Boolean) =
         GtAiRecipe.buildFromRecipe(com.grouptrack.shared.json.GtOrgJson.parse(r.toString()) as kotlinx.serialization.json.JsonObject, applyFilter)   // AIPORT2-2026-12-02: the shared body (GtAiRecipe)
 
-    private fun methodStr(): String = when (routeMethod.intValue) { ROUTE_METHOD_DRAW -> "draw"; ROUTE_METHOD_SUGGEST -> "suggest"; else -> "point" }
 
     /** Auto-save the draft (after every point, as the planner does). */
-    fun autosave() {
-        val nm = routeName.value
-        if (nm.isBlank()) return
-        runCatching {
-            if (RouteDraftStore.draftExists(nm)) RouteDraftStore.overwriteDraft(nm, methodStr()) else RouteDraftStore.writeDraft(nm, methodStr())
-        }
-    }
 
 
 
@@ -153,7 +143,6 @@ object GtRoute {
     // same signature so every call site is untouched, supplies the four primitives the shared body
     // reads (ctx is only available here), and keeps Android's own IO dispatch exactly as it was.
     fun onTap(ctx: android.content.Context, lat: Double, lon: Double) {
-        GtRouteLaunch.autosave = { autosave() }
         kotlinx.coroutines.MainScope().launch { GtRouteLaunch.onTap(lat, lon) }
     }
 }
@@ -196,12 +185,9 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     // TRAILSOFFOK-2026-12-31: the trailhead step no longer tests the Trails layer (T10 a) -- nothing to set.
     GtAiHost.install()
 
-    GtRouteLaunch.listDrafts = { RouteDraftStore.listDrafts().map { it.name to it.pointCount } }
-    GtRouteLaunch.isInOpenBatch = { n -> RouteDraftStore.isInOpenBatch(n) }
     GtRouteLaunch.recoveryOpen = { MapStateStore.readMap(MapStateStore.rideKey()).routeState?.open == true }
     // ROUTEHOST-2026-12-02: GtRouteLaunch.showPicker's default is the shared picker -- nothing to install.
     com.geeksville.mesh.convoy.RouteExplorer.hashCode()   // touching RouteExplorer installs GtRoute.env (its init) for the shared draft reads
-    GtRouteLaunch.loadDraft = { n -> RouteDraftStore.loadIntoRouteManager(n)?.method }
     // TOASTSTART-2026-12-31: GtRouteLaunch.toast is installed once at app start (MainActivity.onCreate) -- nothing to set here.
     // ROUTESAVE-2026-12-02: the save's database calls -- each the SpatialDbManager call the old body made, on IO as it did.
 

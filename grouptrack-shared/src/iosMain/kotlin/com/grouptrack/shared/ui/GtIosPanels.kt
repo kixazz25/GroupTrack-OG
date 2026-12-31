@@ -307,12 +307,6 @@ private object IosRouteSeams {
         // store (GtRouteDraft on GtRoute.env -- the same route_drafts tree Android writes).
         // hasOpenBatch / openCompare / showPicker stay at their no-op defaults: there is no AI flow
         // and no WIP picker on the iPad yet, so neither branch can fire here.
-        com.geeksville.mesh.grouptrack.GtRouteLaunch.listDrafts = {
-            com.geeksville.mesh.convoy.GtRouteDraft.listDrafts().map { it.name to it.pointCount }
-        }
-        com.geeksville.mesh.grouptrack.GtRouteLaunch.loadDraft = { n ->
-            com.geeksville.mesh.convoy.GtRouteDraft.loadIntoRouteManager(n)?.method
-        }
         // ROUTESAVE-2026-12-02: the save's database calls -- the same GtRead / GtWrite / GtTracks Android's SpatialDbManager
         // delegates to. Viewport limit 500 = SpatialDbManager.queryTrailsByViewport's default, so the save sees what Android's saw.
         // PINPATH-2026-11-23: persist is NOT assigned on the iPad. It has nothing to do with
@@ -338,14 +332,6 @@ private object IosRouteSeams {
         // AUTOSAVE-2026-11-23: Android is RouteModule.kt:876-882. The draft is written after every
         // point and every undo, through the shared GtRouteDraft over the json primitives -- the
         // write is atomic (tmp + rename), so a crash mid-write keeps the previous draft.
-        com.geeksville.mesh.grouptrack.GtRouteLaunch.autosave = {
-            val nm = com.geeksville.mesh.grouptrack.GtRouteLaunch.routeName.value
-            if (nm.isNotBlank()) runCatching {
-                val m = com.geeksville.mesh.grouptrack.GtRouteLaunch.methodStr()
-                if (com.geeksville.mesh.convoy.GtRouteDraft.draftExists(nm)) com.geeksville.mesh.convoy.GtRouteDraft.overwriteDraft(nm, m)
-                else com.geeksville.mesh.convoy.GtRouteDraft.writeDraft(nm, m)
-            }.onFailure { log.w { "AUTOSAVE-2026-11-23: autosave '" + nm + "' failed: " + it.message } }
-        }
         // LAYERSFORAI-2026-11-24: the real wiring moved to the composable's outer level --
         // this object has `js` but not the layer slots (:1102-1105) or viewportJs, which the
         // switches need. The log-only stub it replaced said "no Route+ layer switches on the

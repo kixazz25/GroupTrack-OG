@@ -690,66 +690,18 @@ object RouteDraftStore {
      * Create a new draft from the current RouteManager vertex chain.
      * Caller guarantees the name is unique (prompt-enforced). Returns true on success.
      */
-    fun writeDraft(name: String, method: String): Boolean =
-        persist(name, method, createdAt = now())
+    fun writeDraft(name: String, method: String): Boolean = GtRouteDraft.writeDraft(name, method)   // DRAFTONE-2026-12-31
 
     /**
      * Overwrite an existing draft (same name) with the current vertex chain.
      * Preserves the original createdAt if the file exists.
      */
-    fun overwriteDraft(name: String, method: String): Boolean {
-        val existingCreated = runCatching {
-            val f = fileFor(name)
-            if (f.exists()) JSONObject(f.readText()).optString("createdAt", now()) else now()
-        }.getOrDefault(now())
-        return persist(name, method, createdAt = existingCreated)
-    }
+    fun overwriteDraft(name: String, method: String): Boolean = GtRouteDraft.overwriteDraft(name, method)   // DRAFTONE-2026-12-31
 
-    private fun persist(name: String, method: String, createdAt: String): Boolean {
-        return try {
-            val root = JSONObject()
-            root.put("schemaVersion", SCHEMA_VERSION)
-            root.put("name", name)
-            root.put("createdAt", createdAt)
-            root.put("updatedAt", now())
-            root.put("method", method)
-
-            val arr = JSONArray()
-            for (v in RouteManager.routeVertices()) {
-                val o = JSONObject()
-                o.put("lat", v.lat)
-                o.put("lon", v.lon)
-                o.put("lineId", v.lineId ?: JSONObject.NULL)
-                o.put("lineType", v.lineType ?: JSONObject.NULL)
-                o.put("segmentIndex", v.segmentIndex)
-                o.put("t", v.t)
-                o.put("snapped", v.snapped)
-                arr.put(o)
-            }
-            root.put("vertices", arr)
-
-            // atomic write: temp then rename
-            val target = fileFor(name)
-            val tmp = File(target.parentFile, target.name + ".tmp")
-            tmp.writeText(root.toString())
-            if (target.exists()) target.delete()
-            val ok = tmp.renameTo(target)
-            if (!ok) {
-                // fallback: copy then drop tmp (rename can fail across odd FS states)
-                target.writeText(root.toString())
-                tmp.delete()
-            }
-            log.d { "writeDraft '$name' -> ${target.name} (${arr.length()} pts)" }
-            true
-        } catch (e: Exception) {
-            log.e(e) { "persist '$name' failed" }
-            false
-        }
-    }
 
     // ----- list ------------------------------------------------------------
 
-    data class DraftInfo(val name: String, val updatedAt: String, val pointCount: Int, val createdAt: String = "")
+    // DRAFTONE-2026-12-31: DraftInfo / OpenedDraft are the shared GtRouteDraft's (same fields, same defaults)
 
     /** [draft-resolver 2026-08-01] The unnamed-draft literal. A draft under this name is a
      *  crash remnant: Route+ arms with it, and a clean exit always renames or deletes it. */
@@ -806,32 +758,12 @@ object RouteDraftStore {
         }
     }
 
-    fun listDrafts(): List<DraftInfo> {
-        val dir = draftDir()
-        val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".json") } ?: return emptyList()
-        val out = ArrayList<DraftInfo>()
-        for (f in files) {
-            try {
-                val o = JSONObject(f.readText())
-                val name = o.optString("name", f.nameWithoutExtension)
-                val updated = o.optString("updatedAt", "")
-                val created = o.optString("createdAt", "")
-                val pts = o.optJSONArray("vertices")?.length() ?: 0
-                out.add(DraftInfo(name, updated, pts, created))
-            } catch (e: Exception) {
-                log.w { "skip unreadable draft ${f.name}: ${e.message}" }
-            }
-        }
-        // newest first
-        out.sortByDescending { it.updatedAt }
-        return out
-    }
+    fun listDrafts(): List<GtRouteDraft.DraftInfo> = GtRouteDraft.listDrafts()   // DRAFTONE-2026-12-31
 
-    fun draftExists(name: String): Boolean = fileFor(name).exists()
+    fun draftExists(name: String): Boolean = GtRouteDraft.draftExists(name)   // DRAFTONE-2026-12-31
 
     // ----- open (used by RESUME and ROLL-BACK) -----------------------------
 
-    data class OpenedDraft(val name: String, val method: String, val vertices: List<RouteManager.Vertex>)
 
     /**
      * Read a draft back into a vertex list. Used by both RESUME (continue editing)
@@ -839,42 +771,10 @@ object RouteDraftStore {
      * Does NOT mutate RouteManager — the caller decides how to load (typically
      * clearRoute() then addVertex() per returned vertex).
      */
-    fun openDraft(name: String): OpenedDraft? {
-        return try {
-            val f = fileFor(name)
-            if (!f.exists()) return null
-            val o = JSONObject(f.readText())
-            val method = o.optString("method", "point")
-            val arr = o.optJSONArray("vertices") ?: JSONArray()
-            val verts = ArrayList<RouteManager.Vertex>(arr.length())
-            for (i in 0 until arr.length()) {
-                val v = arr.getJSONObject(i)
-                verts.add(
-                    RouteManager.Vertex(
-                        lat = v.getDouble("lat"),
-                        lon = v.getDouble("lon"),
-                        lineId = if (v.isNull("lineId")) null else v.optString("lineId"),
-                        lineType = if (v.isNull("lineType")) null else v.optString("lineType"),
-                        segmentIndex = v.optInt("segmentIndex", -1),
-                        t = v.optDouble("t", 0.0),
-                        snapped = v.optBoolean("snapped", false)
-                    )
-                )
-            }
-            OpenedDraft(o.optString("name", name), method, verts)
-        } catch (e: Exception) {
-            log.e(e) { "openDraft '$name' failed" }
-            null
-        }
-    }
+    fun openDraft(name: String): GtRouteDraft.OpenedDraft? = GtRouteDraft.openDraft(name)   // DRAFTONE-2026-12-31
 
     /** Convenience: load a draft straight into RouteManager (resume path). */
-    fun loadIntoRouteManager(name: String): OpenedDraft? {
-        val d = openDraft(name) ?: return null
-        RouteManager.clearRoute()
-        for (v in d.vertices) RouteManager.addVertex(v)
-        return d
-    }
+    fun loadIntoRouteManager(name: String): GtRouteDraft.OpenedDraft? = GtRouteDraft.loadIntoRouteManager(name)   // DRAFTONE-2026-12-31
 
     // ----- delete ----------------------------------------------------------
 

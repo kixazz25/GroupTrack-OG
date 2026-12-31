@@ -82,30 +82,7 @@ object ConvoyArtifactOps {
         log.d { "TO ROUTE $trackId — Pass 1 stub" }
     }
 
-    /**
-     * TRACKROUTE-2026-09-26 (Fred) -- PASS 1 (review): a TRACK's recorded line, simplified so every turn keeps its
-     * shape (a point wherever the heading has turned > 15 degrees, plus the corner before it; otherwise one every 20 m;
-     * GPS jitter under 3 m dropped), written as a Route+ DRAFT marked "method": "convertroute" -- NOT a route. Open it
-     * from Route+'s in-progress list, over the track, to approve the method. Pass 2 (final) writes the route and fits it.
-     * Refuses when Route+ already holds an unsaved route (single working route); leaves Route+ empty afterwards.
-     * Returns the number of points written, or a negative code: -1 no geometry, -2 too few points, -3 Route+ busy,
-     * -4 write failed.
-     */
-    suspend fun trackToConvertDraft(context: Context, trackId: String, name: String): Int = withContext(Dispatchers.IO) {
-        SpatialDbManager.init(context)
-        val wkt = SpatialDbManager.trackGeometry(trackId) ?: run { log.w { "TRACKROUTE: no geometry for track $trackId" }; return@withContext -1 }
-        val pts = ConvoyRideStore.parseWktLine(wkt)   // lon/lat pairs
-        if (pts.size < 2) { log.w { "TRACKROUTE: track $trackId has ${pts.size} points" }; return@withContext -2 }
-        if (RouteManager.routeVertices().isNotEmpty()) { log.w { "TRACKROUTE: Route+ holds an unsaved route -- refused" }; return@withContext -3 }
-        val kept = simplifyByHeading(pts)
-        RouteManager.clearRoute()
-        for (p in kept) RouteManager.addVertex(RouteManager.freeVertex(p.second, p.first))
-        val ok = try { RouteDraftStore.writeDraft(name.trim(), "convertroute") } catch (e: Exception) { log.e { "TRACKROUTE: writeDraft failed: ${e.message}" }; false }
-        RouteManager.clearRoute()
-        if (!ok) return@withContext -4
-        log.i { "TRACKROUTE: convertroute draft '${name.trim()}' from track $trackId (${pts.size} points -> ${kept.size})" }
-        kept.size
-    }
+    // CONVERTDEAD-2026-12-31: trackToConvertDraft / trackToRoute removed -- no callers; the panel uses GtArtifactOps.trackToRoute
 
     /** ROUTETH-2026-09-27 (Fred): the route's trailhead, chosen when the route is saved. isNew = add it as a waypoint. */
     // IOSARTIFACT-2026-11-19: RouteTrailhead moved to its own file (same package) for the shared panel.
@@ -113,19 +90,6 @@ object ConvoyArtifactOps {
     /** ROUTETH-2026-09-27: a track's first recorded point (lon, lat). CODE RULE 1: null = no geometry. */
     fun trackStart(trackId: String): Pair<Double, Double>? = GtArtifactOps.trackStart(trackId)   // ARTIFACTOPS-2026-12-17: shared
 
-    /**
-     * TRACKROUTE2-2026-09-26 (Fred) -- PASS 2 (final): the track's line, simplified as in trackToConvertDraft (method
-     * approved on the review draft), SAVED as a route with the existing insertRoute. The track is never changed.
-     * Returns the new route id, or null (logged).
-     */
-    suspend fun trackToRoute(context: Context, trackId: String, name: String, description: String,
-                             trailhead: RouteTrailhead): String? = withContext(Dispatchers.IO) {   // ARTIFACTOPS-2026-12-17: the shared op
-        SpatialDbManager.init(context)
-        GtArtifactOps.trackToRoute(trackId, name, description, trailhead)
-    }
-
-    /** TRACKROUTE: heading-aware simplification -- ONE copy, shared (ARTIFACTOPS-2026-12-17); trackToConvertDraft still calls it here. */
-    internal fun simplifyByHeading(pts: List<Pair<Double, Double>>): List<Pair<Double, Double>> = GtArtifactOps.simplifyByHeading(pts)
 
     /** TO TRACK: flip route type back to track */
     fun toTrack(routeId: String) {

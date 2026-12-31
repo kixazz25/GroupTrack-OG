@@ -64,7 +64,7 @@ object GtAiCompare {
     var nextRouteNumber: (String) -> Int = { b -> com.grouptrack.shared.db.GtData.platform.read(1) { it.nextRouteNumber(b) } }
     var routeIdByHash: (String) -> String? = { h -> com.grouptrack.shared.db.GtData.platform.read<String?>(null) { it.findRouteIdByHash(h) } }
     var routeNameById: (String) -> String? = { id -> com.grouptrack.shared.db.GtData.platform.read<String?>(null) { it.routeNameById(id) } }
-    var addAlias: (type: String, id: String, name: String, hash: String) -> Unit = { t, id, n, h -> com.grouptrack.shared.db.GtData.platform.writer()?.addAlias(t, id, n, h, null); Unit }
+    var addAlias: (type: String, id: String, name: String, hash: String) -> Unit = { t, id, n, h -> com.grouptrack.shared.db.GtData.platform.writer()?.addAlias(t, id, n, h, null) /* UNITWARN-2026-12-31 */ }
     /** The iPad's database pair is not guarded for concurrent use: true runs the save on the main thread. */
     var saveOnMain: Boolean = false
 

@@ -42,7 +42,15 @@ object GtRouteLaunch {
 
     // ---- the four onTap needed, which were direct Android calls ------------------------------
     /** The draft write after every point. Android: RouteDraftStore. iPad: the route json primitives. */
-    var autosave: () -> Unit = {}
+    // DRAFTONE-2026-12-31: ONE shared autosave (both hosts had it, each on its own draft store) -- after every point, as the planner does
+    var autosave: () -> Unit = {
+        val nm = routeName.value
+        if (nm.isNotBlank()) runCatching {
+            val m = methodStr()
+            if (com.geeksville.mesh.convoy.GtRouteDraft.draftExists(nm)) com.geeksville.mesh.convoy.GtRouteDraft.overwriteDraft(nm, m)
+            else com.geeksville.mesh.convoy.GtRouteDraft.writeDraft(nm, m)
+        }.onFailure { log.w { "AUTOSAVE autosave '" + nm + "' failed: " + it.message } }
+    }
     /** The build line from the current points, against the trails and tracks in view (IO). */
     /** DATAVIEWS-2026-12-31 (Fred 14:10): how many trails / tracks a viewport read takes -- the iPad's 2000 (Android had 500). */
     const val VIEW_LIMIT = 2000
@@ -62,7 +70,7 @@ object GtRouteLaunch {
     // seams, so Android keeps its CERTIFIED store and map state and the iPad supplies its own.
     /** The in-progress drafts as (name, pointCount) -- all the rules read. Android:
      *  RouteDraftStore.listDrafts() mapped at the door. iPad: GtRouteDraft.listDrafts(). */
-    var listDrafts: () -> List<Pair<String, Int>> = { emptyList() }
+    var listDrafts: () -> List<Pair<String, Int>> = { com.geeksville.mesh.convoy.GtRouteDraft.listDrafts().map { it.name to it.pointCount } }   // DRAFTONE-2026-12-31
     /** TWOCHECKS-2026-11-24: a draft belongs to the open AI compare set, so the MANUAL list excludes
      *  it (GTROUTE1C-2026-10-23). The DEFAULT is the manual check's own read, below, over the json
      *  primitive -- it does not call into the AI flow. Android overrides it with its certified
@@ -74,7 +82,7 @@ object GtRouteLaunch {
     var showPicker: () -> Unit = { GtRouteDialogs.openPicker() }
     /** Load a draft into RouteManager; returns its method or null. Android:
      *  RouteDraftStore.loadIntoRouteManager(name)?.method. iPad: GtRouteDraft's. */
-    var loadDraft: (String) -> String? = { null }
+    var loadDraft: (String) -> String? = { n -> com.geeksville.mesh.convoy.GtRouteDraft.loadIntoRouteManager(n)?.method }   // DRAFTONE-2026-12-31
     /** The build line BY LINE ID, not by viewport: a resumed route can be outside the view, where
      *  the viewport read returns nothing (GTROUTE1G-2026-10-23). Falls back to buildLine. */
     // DATAVIEWS-2026-12-31: Android's rule (the master) -- a RESUMED draft's line from its snapped lines BY ID (it may lie outside

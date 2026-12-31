@@ -284,7 +284,7 @@ object GtRouteSave {
     /** SpatialDbManager.insertRoute / GtWrite.insertRoute -> the new route_id; null = no database. */
     var insertRoute: suspend (String, String, DoubleArray) -> String? = { n, wkt, bb -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.writer()?.insertRoute(n, wkt, bb[0], bb[1], bb[2], bb[3]) } }
     /** SpatialDbManager.writeRouteNotes / GtWrite.writeRouteNotes, given org.json's own text of the notes block. */
-    var writeRouteNotes: suspend (String, String) -> Unit = { id, text -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.writer()?.writeRouteNotes(id, text); Unit } }
+    var writeRouteNotes: suspend (String, String) -> Unit = { id, text -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.writer()?.writeRouteNotes(id, text) /* UNITWARN-2026-12-31 */ } }
     /** SpatialDbManager.setRouteAnchor / GtWrite.setRouteAnchor. */
     var setRouteAnchor: suspend (String, Double, Double, String) -> Boolean = { id, la, lo, n -> kotlinx.coroutines.withContext(com.grouptrack.shared.db.GtData.platform.io) { com.grouptrack.shared.db.GtData.platform.writer()?.setRouteAnchor(id, la, lo, n) ?: false } }
     /** SpatialDbManager.insertWaypoint(name, lat, lon, "trailhead") / GtTracks.insertWaypoint -> true when written. */

@@ -110,9 +110,13 @@ object GtRouteDraft {
             log.e { "persist '" + name + "' failed: tmp write" }
             return false
         }
-        val ok = GtRoute.env.jsonRename(tmpPath(name), path(name))
-        if (!ok) log.e { "persist '" + name + "' failed: rename" }
-        else log.d { "writeDraft '" + name + "' (" + RouteManager.routeVertexCount() + " pts)" }
+        var ok = GtRoute.env.jsonRename(tmpPath(name), path(name))
+        if (!ok) {   // DRAFTONE-2026-12-31: Android's fallback (RouteDraftStore.persist) -- write the draft itself, drop the temp
+            ok = GtRoute.env.jsonWrite(path(name), text)
+            GtRoute.env.jsonDelete(tmpPath(name))
+            if (!ok) log.e { "persist '" + name + "' failed: rename and direct write" }
+        }
+        if (ok) log.d { "writeDraft '" + name + "' (" + RouteManager.routeVertexCount() + " pts)" }
         return ok
     }
 
