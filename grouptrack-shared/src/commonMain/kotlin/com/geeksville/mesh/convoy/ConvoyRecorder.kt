@@ -18,7 +18,6 @@ import okio.Path
 import okio.buffer
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -37,11 +36,11 @@ import kotlin.math.sqrt
  *     ConvoyGpsService still waits up to 5 s for it and returns it, as before.
  *   - The service's own state lived in its instance; here it is one object, so onKeepAliveDestroyed puts it back to a new service's state.
  *   - ConvoyConfig.TRACK_EXPORT_FORMAT moved here with the only code that reads it (ConvoyConfig's name reads and writes this one).
- *   - GPX <time>: as SimpleDateFormat with the device's default zone -- the local wall time labelled "Z" (kept; ⚠ a known defect).
+ *   - GPX <time>: GPXUTC-2026-12-31 (Fred 12-31, T16) -- now TRUE UTC labelled Z; it was the local wall time labelled "Z" (the known defect).
  * Nothing else is cleaned up -- warts and all (Fred 12-05 19:06).
  */
 interface ConvoyRecorderHost {
-    /** epochMs() = System.currentTimeMillis(); localNow() = the device's local wall time (temp file name, GPX <time>). */
+    /** epochMs() = System.currentTimeMillis() (GPX <time>, as UTC); localNow() = the device's local wall time (temp file name). */
     val clock: GtClock
     /** MYTRACKS-2026-09-12: ⚠ recording writes here (Android: ConvoyTrackOps.tracksDir()). */
     fun tracksDir(): Path
@@ -392,19 +391,14 @@ object ConvoyRecorder {
 
     private fun writeGpxPoint(lat: Double, lon: Double, alt: Double, tMs: Long) {   // TRACKRULES-2026-10-19: the point's own time (a road point's is interpolated)
         try {
-            // SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'") in the device's default zone -- the local wall time labelled Z (as before)
-            val ts = GtTime.formatUtcSeconds(tMs + localOffsetMs())
+            // GPXUTC-2026-12-31 (Fred 12-31, T16): TRUE UTC labelled Z, the GPX standard -- tMs is already the true time.
+            // (Was tMs + the device zone's offset: the local wall time labelled Z.) Riders see local time; the data stays UTC.
+            val ts = GtTime.formatUtcSeconds(tMs)
             gpxWriter?.writeUtf8("<trkpt lat=\"$lat\" lon=\"$lon\"><ele>$alt</ele><time>$ts</time></trkpt>\n")
             gpxWriter?.flush()
         } catch (e: Exception) {
             log.e { "GPX write error: ${e.message}" }
         }
-    }
-    /** The device zone's offset now, to the minute: local wall time read as UTC, minus the true time. */
-    private fun localOffsetMs(): Long {
-        val now = host.clock.epochMs(); val t = host.clock.localNow()
-        val localAsUtc = (GtTime.gregorianEpochDay(t.year.toLong(), t.month, t.day) * 86400L + t.hour * 3600L + t.minute * 60L + t.second) * 1000L
-        return ((localAsUtc - now) / 60_000.0).roundToLong() * 60_000L
     }
 
     private fun closeGpx() {
