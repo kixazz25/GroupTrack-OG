@@ -411,13 +411,9 @@ fun GroupTrackScreen(
             cm.getNetworkCapabilities(net)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
         } ?: false
     }
-    /** Android's cached fix: GPS, else network; null = none. Throws SecurityException without the location permission, as the inline call did. */
-    fun lastKnownFix(): LatLngPoint? {
-        val lm = context.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
-        val loc = lm.getLastKnownLocation(android.location.LocationManager.GPS_PROVIDER)
-            ?: lm.getLastKnownLocation(android.location.LocationManager.NETWORK_PROVIDER)
-        return loc?.let { LatLngPoint(it.latitude, it.longitude) }
-    }
+    /** LASTFIX-2026-12-31 (Fred 16:11): the last known position = the 1-second GPS feed's last sample (shared getPhoneLocation),
+     *  not the system cache read directly. null = none yet. */
+    fun lastKnownFix(): LatLngPoint? = viewModel.getPhoneLocation()?.let { LatLngPoint(it.latitude, it.longitude) }
     // VECONLINE-2026-10-31 (Fred 08:04): OFFLINE MODE = stored maps only on the vector map; redraw its tiles when it flips
     LaunchedEffect(isOfflineMode) {
         VecOnline.localOnly = isOfflineMode
@@ -1428,11 +1424,7 @@ fun GroupTrackScreen(
         // Wi-Fi; Android falls back by itself, so planning indoors still works).
         val planPosKnown = remember(convoyState) {
             (convoyState.nodes.firstOrNull { it.isMyCart }?.let { it.latitude != 0.0 && it.longitude != 0.0 } == true) ||
-                runCatching {
-                    val lm = context.getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
-                    listOf(android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER, "fused")
-                        .any { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() != null }
-                }.getOrDefault(false)
+                lastKnownFix() != null   // LASTFIX-2026-12-31: the 1-second feed's last sample, not the system cache
         }
         // SHELL-2026-10-22 (2.7c ONE MAP): with Settings > Layout = ONE MAP this screen's own controls are hidden and
         // GroupTrack.kt's launch layer is drawn over the same map (end of this Box). Map, recording, radio and dialogs keep running here.

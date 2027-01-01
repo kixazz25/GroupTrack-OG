@@ -595,11 +595,10 @@ fun MainScreen(uIViewModel: UIViewModel = hiltViewModel(), scanModel: ScannerVie
         // ── Convoy submenu overlay ────────────────────────────────────────────
         // RIDEIMPORT2-2026-09-24: an imported ride's GPX -- the existing import panel, file ticked, no picker.
         // RIDELAYERCHROME-2026-12-03: an overlay above the NavHost has no gtComposable wrappers -- give it the chrome and the theme.
-        androidx.compose.runtime.CompositionLocalProvider(
-            com.geeksville.mesh.grouptrack.LocalGtPanelChrome provides com.geeksville.mesh.grouptrack.GtPanelChromeAndroid
-        ) { com.geeksville.mesh.grouptrack.GtTheme {
+        // CHROMEATTOP-2027-01-01: the chrome comes from MainActivity's one provider; the theme stays.
+        com.geeksville.mesh.grouptrack.GtTheme {
             com.geeksville.mesh.convoy.GtRideImportLayer()   // RIDEIMPORT4-2026-12-01: the shared panel + the import's message
-        } }
+        }
 
         // WWRLAUNCH-2026-09-24: the WORK WITH RIDES menu, opened from either map's label.
         // DEADCODE3-2026-10-25: the WORK WITH RIDES menu removed -- nothing opens it (its rows are Rides and RADIO SETUP on ONE MAP).

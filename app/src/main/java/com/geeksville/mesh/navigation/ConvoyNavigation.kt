@@ -50,10 +50,9 @@ inline fun <reified T : Any> NavGraphBuilder.gtComposable(
 ) {
     // PANELCHROME-2026-11-19: the panel chrome is provided ABOVE GtTheme, because GtTheme is what draws
     // IssueHost on every screen. One place, for every GroupTrack route.
+    // CHROMEATTOP-2027-01-01: the chrome comes from MainActivity's one provider (above GtTheme there too); the theme stays.
     composable<T> { entry -> val scope = this
-        androidx.compose.runtime.CompositionLocalProvider(
-            com.geeksville.mesh.grouptrack.LocalGtPanelChrome provides com.geeksville.mesh.grouptrack.GtPanelChromeAndroid
-        ) { com.geeksville.mesh.grouptrack.GtTheme { scope.content(entry) } } }
+        com.geeksville.mesh.grouptrack.GtTheme { scope.content(entry) } }
 }
 
 fun NavGraphBuilder.convoyGraph(

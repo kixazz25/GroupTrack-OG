@@ -76,8 +76,9 @@ object GtRouteLaunch {
      *  primitive -- it does not call into the AI flow. Android overrides it with its certified
      *  RouteDraftStore.isInOpenBatch. */
     var isInOpenBatch: (String) -> Boolean = { n -> draftIsInOpenBatch(n) }
-    /** A route was left open in the map's saved state. Android: MapStateStore. iPad: false. */
-    var recoveryOpen: () -> Boolean = { false }
+    /** A route was left open in the map's saved state. RECOVERYONE-2026-12-31: ONE shared body, Android's read
+     *  (was RouteModule:188); the iPad's copy read the same file the same way. A val: no host sets it. */
+    val recoveryOpen: () -> Boolean = { com.geeksville.mesh.convoy.MapStateStore.readMap(com.geeksville.mesh.convoy.MapStateStore.rideKey()).routeState?.open == true }
     /** Show the WIP picker. ROUTEHOST-2026-12-02: the shared picker (GtRouteHost.kt) on both platforms. */
     var showPicker: () -> Unit = { GtRouteDialogs.openPicker() }
     /** Load a draft into RouteManager; returns its method or null. Android:

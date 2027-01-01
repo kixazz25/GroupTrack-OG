@@ -149,12 +149,16 @@ class MainActivity : ComponentActivity() {
 
                     // DISPLAYSIZE-2026-12-27 (Fred 09:45): Android phones run the same phone rule as the iPhone (scale 0.8, text at the
                     //  Display size setting, default 85); tablets are not phones and draw exactly as before.
+                    // CHROMEATTOP-2027-01-01: the platform panel chrome is provided ONCE, here, at the top of the tree -- above
+                    //  GtPhoneDisplay, whose Display size bar draws HELP - ISSUE - close (the 2.8.11 crash). As the iPad does.
+                    androidx.compose.runtime.CompositionLocalProvider(com.geeksville.mesh.grouptrack.LocalGtPanelChrome provides com.geeksville.mesh.grouptrack.GtPanelChromeAndroid) {
                     com.grouptrack.shared.ui.GtPhoneDisplay(com.geeksville.mesh.grouptrack.GtSettingsAndroid(this@MainActivity), safeArea = false) {
                         if (appIntroCompleted) {
                             MainScreen(uIViewModel = model)
                         } else {
                             AppIntroductionScreen(onDone = { model.onAppIntroCompleted() })
                         }
+                    }
                     }
                 }
             }

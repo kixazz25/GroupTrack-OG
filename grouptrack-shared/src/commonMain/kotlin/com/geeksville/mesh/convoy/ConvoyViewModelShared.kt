@@ -891,7 +891,8 @@ open class ConvoyViewModelShared(
 
 
     // Phone GPS helper -- used when radio has no GPS fix or no radio connected
-    private fun getPhoneLocation(): TabletLocation? {
+    // LASTFIX-2026-12-31 (Fred 16:11): THE last known position -- the 1-second feed's last sample. Not private: the map screen reads it.
+    fun getPhoneLocation(): TabletLocation? {
         // Prefer live GPS from the recorder (ConvoyRecorder while its service is bound -- was ConvoyGpsService)
         val svcLat = if (recorderBound) ConvoyRecorder.lastLat else null
         val svcLon = if (recorderBound) ConvoyRecorder.lastLon else null

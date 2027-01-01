@@ -571,7 +571,9 @@ private fun formatDetailValue(key: String, raw: String): String {
         "point_count" -> num()?.let { gtGrouped(it.toInt()) } ?: v
         "shared" -> if (v == "1") "Yes" else if (v == "0") "No" else v
         "source_format" -> v.uppercase()
-        "recorded_at" -> v.take(10)   // YYYY-MM-DD
+        // RECORDEDLOCAL-2027-01-01 (T16b): the stored time is UTC (GPXUTC 12-31) -- show the date in the device's own zone.
+        "recorded_at" -> runCatching { com.grouptrack.shared.text.GtTime.isoToEpochMs(v)?.let { ms ->
+            com.grouptrack.shared.text.GtTime.local(HomeStateImportController.localAt(ms), "yyyy-MM-dd") } }.getOrNull() ?: v.take(10)
 
         // READABLE-2026-09-02: ⛔ INTERNAL IDENTIFIERS WERE REACHING THE RIDER.
         // Fred, 09-02, tapping a trail: "trail source is a code." `osm` and

@@ -185,7 +185,7 @@ fun GtRouteHost(toolbarModifier: Modifier, search: GtSearchBridge) {   // GTAI5-
     // TRAILSOFFOK-2026-12-31: the trailhead step no longer tests the Trails layer (T10 a) -- nothing to set.
     GtAiHost.install()
 
-    GtRouteLaunch.recoveryOpen = { MapStateStore.readMap(MapStateStore.rideKey()).routeState?.open == true }
+    // RECOVERYONE-2026-12-31: GtRouteLaunch.recoveryOpen is shared (RouteLaunch.kt) -- nothing to install.
     // ROUTEHOST-2026-12-02: GtRouteLaunch.showPicker's default is the shared picker -- nothing to install.
     com.geeksville.mesh.convoy.RouteExplorer.hashCode()   // touching RouteExplorer installs GtRoute.env (its init) for the shared draft reads
     // TOASTSTART-2026-12-31: GtRouteLaunch.toast is installed once at app start (MainActivity.onCreate) -- nothing to set here.

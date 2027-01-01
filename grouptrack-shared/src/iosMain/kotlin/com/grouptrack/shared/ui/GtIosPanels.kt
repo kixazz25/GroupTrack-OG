@@ -321,13 +321,7 @@ private object IosRouteSeams {
                 st.saveMap(k, st.readMap(k).copy(routeState = com.geeksville.mesh.grouptrack.GtRouteDialogs.routeStateNow()))
             }.onFailure { log.w { "ROUTERECOVER-2026-12-02: route state save failed: " + it.message } }
         }
-        // Android's read (RouteModule.kt:960): a route was left open in the map's saved state.
-        com.geeksville.mesh.grouptrack.GtRouteLaunch.recoveryOpen = {
-            runCatching {
-                val st = com.grouptrack.shared.mapstate.GtMapState(com.grouptrack.shared.platform.IosFiles(), com.grouptrack.shared.platform.IosImportPaths())
-                st.readMap(com.grouptrack.shared.mapstate.GtMapState.rideKey()).routeState?.open == true
-            }.getOrElse { false }
-        }
+        // RECOVERYONE-2026-12-31: GtRouteLaunch.recoveryOpen is shared (RouteLaunch.kt) -- the iPad's copy is deleted.
         // STUBRULE: not built for the iPad -- these SAY so, they do not silently no-op.
         // AUTOSAVE-2026-11-23: Android is RouteModule.kt:876-882. The draft is written after every
         // point and every undo, through the shared GtRouteDraft over the json primitives -- the

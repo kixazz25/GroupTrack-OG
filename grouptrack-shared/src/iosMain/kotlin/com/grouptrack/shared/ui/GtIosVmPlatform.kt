@@ -64,7 +64,8 @@ internal object IosPositionFeed {
         GtIosLocation.onPosition = { lat, lon, _ -> val t = here(lat, lon); listeners.values.toList().forEach { it(t) } }
         // FEED3S-2026-12-29: Android's feed hands its listeners a fix every 3 s, moving or not (TabletPosition, 3000L). Same contract here:
         // while anyone listens, the fix GtIosLocation holds goes to them every 3 s. None held yet = nothing sent (as Android).
-        if (timer3s == null) timer3s = platform.Foundation.NSTimer.scheduledTimerWithTimeInterval(3.0, true) { _ -> push3s() }
+        // IPADFEED1S-2026-12-31 (Fred 16:17): every 1 s, as Android's feed (FEED1S 12-30) -- both devices give track recording 1 s.
+        if (timer3s == null) timer3s = platform.Foundation.NSTimer.scheduledTimerWithTimeInterval(1.0, true) { _ -> push3s() }
         return true
     }
     fun remove(key: Any) {
