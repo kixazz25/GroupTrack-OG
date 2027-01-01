@@ -20731,15 +20731,15 @@ SHARED:mesh/convoy/ArtifactDetailPanel.kt:555:private fun formatDetailValue(key:
 SHARED:mesh/convoy/ArtifactDetailPanel.kt:556:    val v = raw.trim()
 SHARED:mesh/convoy/ArtifactDetailPanel.kt:558:    fun num(): Double? = v.toDoubleOrNull()
 SHARED:mesh/convoy/ArtifactDetailPanel.kt:563:    fun oneDp(d: Double): String = (GtJava.round(d * 10.0) / 10.0).let {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:644:private fun detailOrder(key: String): Int = listOf(
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:664:private fun cartoStyle(code: String?): Pair<Color, String> {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:665:    val key = code?.trim().orEmpty()
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:681:    val fallback = when (key) {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:699:private fun labelOfCategory(key: String): String = when (key) {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:726:internal fun gtGrouped(n: Int): String {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:727:    val a = n.toLong()
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:728:    val s = (if (a < 0) -a else a).toString()
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:729:    val sb = StringBuilder()
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:646:private fun detailOrder(key: String): Int = listOf(
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:666:private fun cartoStyle(code: String?): Pair<Color, String> {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:667:    val key = code?.trim().orEmpty()
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:683:    val fallback = when (key) {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:701:private fun labelOfCategory(key: String): String = when (key) {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:728:internal fun gtGrouped(n: Int): String {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:729:    val a = n.toLong()
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:730:    val s = (if (a < 0) -a else a).toString()
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:731:    val sb = StringBuilder()
 SHARED:mesh/convoy/OrgJsonNames.kt:10:fun JsonObject.optString(k: String, d: String = ""): String = GtOrgJson.optString(this, k, d)
 SHARED:mesh/convoy/OrgJsonNames.kt:11:fun JsonObject.optInt(k: String, d: Int = 0): Int = GtOrgJson.optInt(this, k, d)
 SHARED:mesh/convoy/OrgJsonNames.kt:12:fun JsonObject.optBoolean(k: String, d: Boolean = false): Boolean = GtOrgJson.optBoolean(this, k, d)

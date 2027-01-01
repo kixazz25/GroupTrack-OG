@@ -1,7 +1,7 @@
 ==============================================================================
 GROUPTRACK -- NAVIGATION CROSS-REFERENCE v2 (the click tree, for the user manual)
 ==============================================================================
-Generated: 2026-12-31 18:51   branch 2.8 @ e4a80c2f0   files scanned: 248   composables: 136
+Generated: 2027-01-01 10:51   branch 2.8 @ c5ef78e7e   files scanned: 248   composables: 136
 Clickables: 201   state-opened panels: 23   routes: 0
 Each panel shows [file last commit date]: a screenshot whose build date is OLDER than that date needs a recapture.
 
@@ -494,7 +494,7 @@ FilterBar  [ConvoyCompletedRidesScreen.kt:291 · 2026-10-24]  (expanded above)
 
 FilterTab  [ConvoyTrackExportSheet.kt:285 · 2026-11-30]  (expanded above)
 
-GpsLocationRow  [GroupTrackScreen.kt:2348 · 2026-12-30]
+GpsLocationRow  [GroupTrackScreen.kt:2348 · 2027-01-01]
    ▸ “??”  (line 2360)
       → calls back GroupTrackScreen  (onOpen → com.geeksville.mesh.grouptrack.GtGpsPanel.open(viewModel))
    ▸ “switch the text light/dark”  (line 2384)
@@ -502,7 +502,7 @@ GpsLocationRow  [GroupTrackScreen.kt:2348 · 2026-12-30]
 
 GroupTrackHeader  [GroupTrackTheme.kt:66 · 2026-11-07]  (expanded above)
 
-GroupTrackScreen  [GroupTrackScreen.kt:141 · 2026-12-30]
+GroupTrackScreen  [GroupTrackScreen.kt:141 · 2027-01-01]
    ▸ “Grant”  (line 478)
       → does: showStoragePermissionDialog = false try { val intent = android.content.Intent( android.provider.Settings.ACTI…
    ▸ “Later”  (line 495)
@@ -541,7 +541,7 @@ GroupTrackScreen  [GroupTrackScreen.kt:141 · 2026-12-30]
          ▸ “CANCEL”  (line 345)
             → does: // Nothing has been destroyed. Release the queue so backing out does not leave it held. scope.launch { kotlin…
    ConvoyDownloadConfirm  [ConvoyDownloadConfirm.kt:36 · 2026-11-03]  ← part of this screen  (expanded above)
-   GpsLocationRow  [GroupTrackScreen.kt:2348 · 2026-12-30]  ← part of this screen  (expanded above)
+   GpsLocationRow  [GroupTrackScreen.kt:2348 · 2027-01-01]  ← part of this screen  (expanded above)
 
 GtDownloadSummary  [DownloadDefaults.kt:71 · 2026-11-25]  (expanded above)
 
@@ -557,13 +557,13 @@ GtNavBtn  [GroupTrackTheme.kt:344 · 2026-11-07]  (expanded above)
 
 GtRemoveTrackScreen  [MapScreens.kt:231 · 2026-12-18]  (expanded above)
 
-MainScreen  [Main.kt:173 · 2026-12-18]
+MainScreen  [Main.kt:173 · 2027-01-01]
    ▸ “?”  (line 467)
       → goes to route  (route route)
       → goes to ConvoyAuthorityGate  (route ConvoyAuthorityGate)
    ▸ “Hide Mesh”  (line 545)
       → goes to ConvoyAuthorityGate  (route ConvoyAuthorityGate)
-   ▸ “◀ BACK TO MAP”  (line 690)
+   ▸ “◀ BACK TO MAP”  (line 689)
       → does: convoyViewModel.closeCommMenu(grpOpenNow ?: "")
 
 MethodCard  [ConvoyTrailSourceScreen.kt:545 · 2026-11-30]  (expanded above)
@@ -669,11 +669,11 @@ TrackRow  [ConvoyTrackExportSheet.kt:301 · 2026-11-30]  (expanded above)
 2026-11-07  GtMenuItem                                   app/src/main/java/com/geeksville/mesh/convoy/GroupTrackTheme.kt:390  (1 clickables)
 2026-11-25  GtDownloadSummary                            app/src/main/java/com/geeksville/mesh/grouptrack/DownloadDefaults.kt:71  (1 clickables)
 2026-12-01  ExportTick                                   app/src/main/java/com/geeksville/mesh/grouptrack/ExportFeatures.kt:121  (1 clickables)
-2026-12-30  GroupTrackScreen                             app/src/main/java/com/geeksville/mesh/grouptrack/GroupTrackScreen.kt:141  (15 clickables)
-2026-12-30  GpsLocationRow                               app/src/main/java/com/geeksville/mesh/grouptrack/GroupTrackScreen.kt:2348  (2 clickables)
+2027-01-01  GroupTrackScreen                             app/src/main/java/com/geeksville/mesh/grouptrack/GroupTrackScreen.kt:141  (15 clickables)
+2027-01-01  GpsLocationRow                               app/src/main/java/com/geeksville/mesh/grouptrack/GroupTrackScreen.kt:2348  (2 clickables)
 2026-12-30  GtHelpButton                                 app/src/main/java/com/geeksville/mesh/grouptrack/GtHelpViewer.kt:27  (1 clickables)
 2026-12-18  GtRemoveTrackScreen                          app/src/main/java/com/geeksville/mesh/grouptrack/MapScreens.kt:231  (2 clickables)
-2026-12-18  MainScreen                                   app/src/main/java/com/geeksville/mesh/ui/Main.kt:173  (3 clickables)
+2027-01-01  MainScreen                                   app/src/main/java/com/geeksville/mesh/ui/Main.kt:173  (3 clickables)
 
 === 3. STATE FLAGS → PANELS THEY SHOW ===
 GroupMode                          → SectionLabel
@@ -903,7 +903,7 @@ MapScreens.kt:305 | GtRemoveTrackScreen | “SAT” | // PAST THIS POINT THERE A
 MapScreens.kt:345 | GtRemoveTrackScreen | “CANCEL” | // Nothing has been destroyed. Release the queue so backing out does not leave it held. scope.launch { kotlinx.coroutin…
 Main.kt:467 | MainScreen | “?” | val isRepress = destination == topLevelDestination if (isRepress) { when (destination) { TopLevelDestination.Nodes -> {…
 Main.kt:545 | MainScreen | “Hide Mesh” | MeshNavFold.setFolded(ctx, true) // HIDEMESH-2026-09-28 (Fred): Hide Mesh also RETURNS TO THE RIDE MAP -- the map tab's…
-Main.kt:690 | MainScreen | “◀ BACK TO MAP” | convoyViewModel.closeCommMenu(grpOpenNow ?: "")
+Main.kt:689 | MainScreen | “◀ BACK TO MAP” | convoyViewModel.closeCommMenu(grpOpenNow ?: "")
 
 === 5. UNRESOLVED — clickables with no action found (check each by hand) ===
 ConvoyTrackDialogs.kt:60 | ActionRow | “?” | 

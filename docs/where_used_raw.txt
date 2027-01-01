@@ -537,130 +537,128 @@ ui/Main.kt:560:        androidx.compose.foundation.layout.Box(Modifier.fillMaxSi
 ui/Main.kt:564:            modifier = Modifier.fillMaxSize(),
 ui/Main.kt:592:        LaunchedEffect(gtJobEntry?.id) { com.geeksville.mesh.convoy.StateImportSurface.onDestinationChanged() }
 ui/Main.kt:593:        com.geeksville.mesh.convoy.StateImportAccordion(help = { com.geeksville.mesh.grouptrack.GtHelpButton("map.trails_state") })   // PICKERHELP-2026-12-01
-ui/Main.kt:598:        androidx.compose.runtime.CompositionLocalProvider(
-ui/Main.kt:599:            com.geeksville.mesh.grouptrack.LocalGtPanelChrome provides com.geeksville.mesh.grouptrack.GtPanelChromeAndroid
-ui/Main.kt:600:        ) { com.geeksville.mesh.grouptrack.GtTheme {
-ui/Main.kt:601:            com.geeksville.mesh.convoy.GtRideImportLayer()   // RIDEIMPORT4-2026-12-01: the shared panel + the import's message
-ui/Main.kt:608:        if (com.geeksville.mesh.convoy.RadioConfigLauncher.showing) {
-ui/Main.kt:609:            com.geeksville.mesh.convoy.AndroidRadioConfigScreen(onClose = { com.geeksville.mesh.convoy.RadioConfigLauncher.close() })
-ui/Main.kt:613:        if (com.geeksville.mesh.convoy.ConfigReviewLauncher.showing) {
-ui/Main.kt:614:            com.geeksville.mesh.convoy.AndroidConfigReviewScreen(onClose = { com.geeksville.mesh.convoy.ConfigReviewLauncher.close() })
-ui/Main.kt:618:        if (com.geeksville.mesh.convoy.RidesLauncher.showing) {
-ui/Main.kt:619:            com.geeksville.mesh.convoy.RidesScreen(
-ui/Main.kt:620:                b = com.geeksville.mesh.convoy.androidRidesBridge(),
-ui/Main.kt:621:                onClose = { com.geeksville.mesh.convoy.RidesLauncher.close() })
-ui/Main.kt:627:        val grpLink by convoyViewModel.link.collectAsStateWithLifecycle()
-ui/Main.kt:628:        androidx.compose.runtime.LaunchedEffect(grpLink) {
-ui/Main.kt:629:            com.geeksville.mesh.convoy.GrpAwarenessLauncher.connected.value = grpLink == com.grouptrack.comm.Link.CONNECTED
-ui/Main.kt:631:        val grpConvoy by convoyViewModel.convoyState.collectAsStateWithLifecycle()
-ui/Main.kt:632:        androidx.compose.runtime.LaunchedEffect(grpConvoy.nodes) { com.geeksville.mesh.convoy.GrpAwarenessLauncher.pulse() }
-ui/Main.kt:633:        val grpCtx = androidx.compose.ui.platform.LocalContext.current
-ui/Main.kt:635:        val grpRadios by convoyViewModel.radios.collectAsStateWithLifecycle()
-ui/Main.kt:636:        val grpSelected by convoyViewModel.selectedRadioId.collectAsStateWithLifecycle()
-ui/Main.kt:637:        val grpScanProblem by convoyViewModel.scanProblem.collectAsStateWithLifecycle()   // COMMBTOFF-2026-10-11: live, follows Bluetooth
-ui/Main.kt:642:        val grpMyNode by convoyViewModel.myDevice.collectAsStateWithLifecycle()
-ui/Main.kt:643:        androidx.compose.runtime.LaunchedEffect(grpMyNode) { com.geeksville.mesh.convoy.GrpAwarenessLauncher.myNodeNum.value = grpMyNode?.id?.toIntOrNull() }   // CHECKINAPPLY-2026-09-28
-ui/Main.kt:646:        androidx.compose.runtime.LaunchedEffect(grpLink) {   // COMMLINK-2026-10-11
-ui/Main.kt:647:            if (grpLink == com.grouptrack.comm.Link.CONNECTED && com.geeksville.mesh.convoy.GrpAwarenessLauncher.thenCheckIn) {
-ui/Main.kt:648:                com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
-ui/Main.kt:649:                com.geeksville.mesh.convoy.CheckInLauncher.showing.value = true
-ui/Main.kt:655:        val grpHealth by convoyViewModel.health.collectAsStateWithLifecycle()
-ui/Main.kt:659:        androidx.compose.runtime.LaunchedEffect(Unit) {
-ui/Main.kt:660:            com.geeksville.mesh.comm.MeshScreens.requests.collect { req ->
-ui/Main.kt:662:                    com.geeksville.mesh.comm.MeshScreens.OPEN_SETTINGS -> navController.navigate(SettingsRoutes.Settings())
-ui/Main.kt:663:                    com.geeksville.mesh.comm.MeshScreens.CLOSE -> navController.popBackStack()
-ui/Main.kt:666:                    com.geeksville.mesh.comm.MeshScreens.OPEN_NODES -> {
-ui/Main.kt:667:                        com.geeksville.mesh.comm.MeshScreens.baseId = navController.currentBackStackEntry?.destination?.id
-ui/Main.kt:668:                        navController.navigate(TopLevelDestination.Nodes.route)
-ui/Main.kt:670:                    com.geeksville.mesh.comm.MeshScreens.CLOSE_NODES -> {
-ui/Main.kt:671:                        val base = com.geeksville.mesh.comm.MeshScreens.baseId
-ui/Main.kt:672:                        if (base == null || !navController.popBackStack(base, inclusive = false)) navController.popBackStack()
-ui/Main.kt:678:        val meshOnSettingsPage = currentDestination?.hierarchy?.any { it.hasRoute(SettingsRoutes.Settings::class) } == true
-ui/Main.kt:679:        androidx.compose.runtime.LaunchedEffect(meshOnSettingsPage) { com.geeksville.mesh.comm.MeshScreens.onSettingsPage(meshOnSettingsPage) }
-ui/Main.kt:681:        val meshNodesBase = com.geeksville.mesh.comm.MeshScreens.baseId
-ui/Main.kt:683:        androidx.compose.runtime.LaunchedEffect(meshOnNodesPage) { com.geeksville.mesh.comm.MeshScreens.onNodesPage(meshOnNodesPage) }
-ui/Main.kt:686:        val grpOpenMenu by convoyViewModel.openMenu.collectAsStateWithLifecycle()
-ui/Main.kt:688:        if (grpOpenNow == "radio-settings" || grpOpenNow == "nodes") {
-ui/Main.kt:689:            androidx.compose.material3.Button(
-ui/Main.kt:690:                onClick = { convoyViewModel.closeCommMenu(grpOpenNow ?: "") },   // CODE RULE 1: never null here (checked above)
-ui/Main.kt:691:                modifier = Modifier.align(androidx.compose.ui.Alignment.TopStart).padding(top = 40.dp, start = 12.dp),
-ui/Main.kt:692:                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF2E75B6)),
-ui/Main.kt:693:            ) { Text("\u25C0 BACK TO MAP", color = Color.White, fontWeight = FontWeight.Bold) }
-ui/Main.kt:697:        com.geeksville.mesh.convoy.GtPowerBanner(grpHealth, com.geeksville.mesh.convoy.GrpAwarenessLauncher.talking.value,
-ui/Main.kt:698:            com.geeksville.mesh.convoy.GrpAwarenessLauncher.ridingGroup.value,
-ui/Main.kt:699:            Modifier.align(androidx.compose.ui.Alignment.TopCenter).padding(top = 96.dp, start = 16.dp, end = 16.dp))
-ui/Main.kt:701:        androidx.compose.runtime.LaunchedEffect(com.geeksville.mesh.convoy.GrpAwarenessLauncher.showing.value) {
-ui/Main.kt:702:            if (com.geeksville.mesh.convoy.GrpAwarenessLauncher.showing.value) convoyViewModel.startRadioScan()   // COMMBTOFF-2026-10-11
-ui/Main.kt:703:            else convoyViewModel.stopRadioScan()
-ui/Main.kt:705:        com.geeksville.mesh.grouptrack.GtRideCalendarOfferPopup()   // T5CAL-2026-12-18: "Add to your calendar?" (shared)
-ui/Main.kt:706:        com.geeksville.mesh.convoy.GroupModeActivatePopup()   // GRPMODE-2026-10-13: "Group mode needs to be activated in Settings..."
-ui/Main.kt:707:        if (com.geeksville.mesh.convoy.GrpAwarenessLauncher.showing.value) {
-ui/Main.kt:708:            val grpLast = androidx.compose.runtime.remember(grpMyNode, grpLink) {   // COMMLINK-2026-10-11
-ui/Main.kt:709:                com.geeksville.mesh.convoy.lastAppliedLine(grpCtx, grpMyNode?.id?.toIntOrNull())
-ui/Main.kt:713:            val grpNet by androidx.compose.runtime.produceState<String?>(null, grpMyNode, grpLink) {
-ui/Main.kt:714:                value = null
-ui/Main.kt:715:                if (grpLink != com.grouptrack.comm.Link.CONNECTED) return@produceState
-ui/Main.kt:717:                    convoyViewModel.radioConfig.currentNetwork()?.let { value = it; return@produceState }
-ui/Main.kt:721:            com.geeksville.mesh.convoy.GrpAwarenessPanel(
-ui/Main.kt:722:                radios = grpRadios,   // COMMRADIOS-2026-10-11
-ui/Main.kt:723:                scanProblem = grpScanProblem,   // COMMRADIOS-2026-10-11
-ui/Main.kt:725:                connected = grpLink == com.grouptrack.comm.Link.CONNECTED,   // COMMLINK-2026-10-11
-ui/Main.kt:726:                unpairedNote = grpHealth.reason == "RADIO_UNPAIRED",   // COMMHEALTH2-2026-10-11
-ui/Main.kt:727:                lastApplied = grpLast,
-ui/Main.kt:728:                network = grpNet,   // RADIONET-2026-10-12
-ui/Main.kt:729:                onDisconnect = { convoyViewModel.disconnectRadio() },   // COMMLINKREQ-2026-10-11
-ui/Main.kt:730:                onConnect = { id, fail -> convoyViewModel.connectRadio(id, fail) },   // COMMRADIOS-2026-10-11: CONNECT or PAIR
-ui/Main.kt:731:                onForget = { id, done -> convoyViewModel.forgetRadio(id, done) },   // COMMLINKREQ-2026-10-11
-ui/Main.kt:732:                menus = convoyViewModel.commMenuIds,   // COMMSETTINGS-2026-10-12
-ui/Main.kt:733:                onLocalSettings = {   // COMMSETTINGS-2026-10-12: asked through the comm side (CommMenus)
-ui/Main.kt:734:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
-ui/Main.kt:735:                    convoyViewModel.openCommMenu("radio-settings")
-ui/Main.kt:738:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
-ui/Main.kt:739:                    com.geeksville.mesh.convoy.RadioConfigLauncher.open()
-ui/Main.kt:742:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
-ui/Main.kt:743:                    com.grouptrack.shared.nodes.NodesLauncher.open()   // NODESHARE-2026-12-04: the SHARED Nodes screens (were Meshtastic's, NODESMENU-2026-10-15)
-ui/Main.kt:745:                onClose = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.close() },
-ui/Main.kt:747:                onBluetooth = { com.geeksville.mesh.convoy.openBluetoothSettings(grpCtx) },
-ui/Main.kt:748:                onAppSettings = { com.geeksville.mesh.convoy.openAppSettings(grpCtx) },
-ui/Main.kt:749:                onBluetoothPage = { com.geeksville.mesh.convoy.openBluetoothPage(grpCtx) },
-ui/Main.kt:750:                onScanAgain = { convoyViewModel.stopRadioScan(); convoyViewModel.startRadioScan() },   // RESCAN-2026-11-18 (Fred)
-ui/Main.kt:751:                onConnected = {   // GRPCLOSE-2026-12-04 (Fred 10:04): close on connect; from CHK IN the check-in follows (CHECKINCONNECT)
-ui/Main.kt:752:                    val then = com.geeksville.mesh.convoy.GrpAwarenessLauncher.thenCheckIn
-ui/Main.kt:753:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
-ui/Main.kt:754:                    if (then) com.geeksville.mesh.convoy.CheckInLauncher.showing.value = true
-ui/Main.kt:756:                connectToCheckIn = com.geeksville.mesh.convoy.GrpAwarenessLauncher.thenCheckIn,
-ui/Main.kt:758:                help = { id -> com.geeksville.mesh.grouptrack.GtHelpButton(id) },
-ui/Main.kt:766:        if (com.grouptrack.shared.nodes.NodesLauncher.showing.value) com.grouptrack.shared.nodes.GtNodesScreen(
-ui/Main.kt:767:            load = { convoyViewModel.activeNodes(com.grouptrack.shared.nodes.gtTodayStartMs()) },
-ui/Main.kt:768:            myNum = grpMyNode?.id?.toIntOrNull(),
-ui/Main.kt:769:            connected = grpLink == com.grouptrack.comm.Link.CONNECTED,
-ui/Main.kt:770:            onClose = { com.grouptrack.shared.nodes.NodesLauncher.close() },
-ui/Main.kt:772:        com.geeksville.mesh.grouptrack.GtHelpViewer()   // TOUCHSTD-2026-10-22: LAST, so HELP opens on top of every screen
-ui/Main.kt:783:    val myFirmwareVersion = myNodeInfo?.firmwareVersion
-ui/Main.kt:791:            firmwareEdition?.let { edition -> Logger.d { "FirmwareEdition: ${edition.name}" } }
-ui/Main.kt:799:                "[FW_CHECK] Connection state: $connectionState, " +
-ui/Main.kt:800:                    "myNodeInfo: ${if (myNodeInfo != null) "present" else "null"}, " +
-ui/Main.kt:801:                    "firmwareVersion: ${myFirmwareVersion ?: "null"}"
-ui/Main.kt:804:            myNodeInfo?.let { info ->
-ui/Main.kt:805:                val isOld = info.minAppVersion > BuildConfig.VERSION_CODE && BuildConfig.DEBUG.not()
-ui/Main.kt:807:                    "[FW_CHECK] App version check - minAppVersion: ${info.minAppVersion}, " +
-ui/Main.kt:812:                    Logger.w { "[FW_CHECK] App too old - showing update prompt" }
-ui/Main.kt:824:                                "[FW_CHECK] Firmware version comparison - " +
-ui/Main.kt:825:                                    "device: $curVer (raw: $fwVersion), " +
-ui/Main.kt:833:                                        "device: $curVer < absoluteMin: ${MeshService.absoluteMinDeviceVersion}"
-ui/Main.kt:835:                                val title = getString(Res.string.firmware_too_old)
-ui/Main.kt:836:                                val message = getString(Res.string.firmware_old)
-ui/Main.kt:838:                                    title = title,
-ui/Main.kt:839:                                    html = message,
-ui/Main.kt:844:                                    "[FW_CHECK] Firmware should update - " +
-ui/Main.kt:845:                                        "device: $curVer < min: ${MeshService.minDeviceVersion}"
-ui/Main.kt:847:                                val title = getString(Res.string.should_update_firmware)
-ui/Main.kt:848:                                val message = getString(Res.string.should_update, latestStableFirmwareRelease.asString)
-ui/Main.kt:849:                                viewModel.showAlert(title = title, message = message, onConfirm = {})
-ui/Main.kt:851:                                Logger.i { "[FW_CHECK] Firmware version OK - device: $curVer meets requirements" }
-ui/Main.kt:855:                            Logger.w { "[FW_CHECK] Firmware version is null or blank despite myNodeInfo being present" }
-ui/Main.kt:858:            } ?: run { Logger.d { "[FW_CHECK] myNodeInfo is null, skipping firmware check" } }
-ui/Main.kt:860:            Logger.d { "[FW_CHECK] Not connected (state: $connectionState), skipping firmware check" }
+ui/Main.kt:599:        com.geeksville.mesh.grouptrack.GtTheme {
+ui/Main.kt:600:            com.geeksville.mesh.convoy.GtRideImportLayer()   // RIDEIMPORT4-2026-12-01: the shared panel + the import's message
+ui/Main.kt:607:        if (com.geeksville.mesh.convoy.RadioConfigLauncher.showing) {
+ui/Main.kt:608:            com.geeksville.mesh.convoy.AndroidRadioConfigScreen(onClose = { com.geeksville.mesh.convoy.RadioConfigLauncher.close() })
+ui/Main.kt:612:        if (com.geeksville.mesh.convoy.ConfigReviewLauncher.showing) {
+ui/Main.kt:613:            com.geeksville.mesh.convoy.AndroidConfigReviewScreen(onClose = { com.geeksville.mesh.convoy.ConfigReviewLauncher.close() })
+ui/Main.kt:617:        if (com.geeksville.mesh.convoy.RidesLauncher.showing) {
+ui/Main.kt:618:            com.geeksville.mesh.convoy.RidesScreen(
+ui/Main.kt:619:                b = com.geeksville.mesh.convoy.androidRidesBridge(),
+ui/Main.kt:620:                onClose = { com.geeksville.mesh.convoy.RidesLauncher.close() })
+ui/Main.kt:626:        val grpLink by convoyViewModel.link.collectAsStateWithLifecycle()
+ui/Main.kt:627:        androidx.compose.runtime.LaunchedEffect(grpLink) {
+ui/Main.kt:628:            com.geeksville.mesh.convoy.GrpAwarenessLauncher.connected.value = grpLink == com.grouptrack.comm.Link.CONNECTED
+ui/Main.kt:630:        val grpConvoy by convoyViewModel.convoyState.collectAsStateWithLifecycle()
+ui/Main.kt:631:        androidx.compose.runtime.LaunchedEffect(grpConvoy.nodes) { com.geeksville.mesh.convoy.GrpAwarenessLauncher.pulse() }
+ui/Main.kt:632:        val grpCtx = androidx.compose.ui.platform.LocalContext.current
+ui/Main.kt:634:        val grpRadios by convoyViewModel.radios.collectAsStateWithLifecycle()
+ui/Main.kt:635:        val grpSelected by convoyViewModel.selectedRadioId.collectAsStateWithLifecycle()
+ui/Main.kt:636:        val grpScanProblem by convoyViewModel.scanProblem.collectAsStateWithLifecycle()   // COMMBTOFF-2026-10-11: live, follows Bluetooth
+ui/Main.kt:641:        val grpMyNode by convoyViewModel.myDevice.collectAsStateWithLifecycle()
+ui/Main.kt:642:        androidx.compose.runtime.LaunchedEffect(grpMyNode) { com.geeksville.mesh.convoy.GrpAwarenessLauncher.myNodeNum.value = grpMyNode?.id?.toIntOrNull() }   // CHECKINAPPLY-2026-09-28
+ui/Main.kt:645:        androidx.compose.runtime.LaunchedEffect(grpLink) {   // COMMLINK-2026-10-11
+ui/Main.kt:646:            if (grpLink == com.grouptrack.comm.Link.CONNECTED && com.geeksville.mesh.convoy.GrpAwarenessLauncher.thenCheckIn) {
+ui/Main.kt:647:                com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
+ui/Main.kt:648:                com.geeksville.mesh.convoy.CheckInLauncher.showing.value = true
+ui/Main.kt:654:        val grpHealth by convoyViewModel.health.collectAsStateWithLifecycle()
+ui/Main.kt:658:        androidx.compose.runtime.LaunchedEffect(Unit) {
+ui/Main.kt:659:            com.geeksville.mesh.comm.MeshScreens.requests.collect { req ->
+ui/Main.kt:661:                    com.geeksville.mesh.comm.MeshScreens.OPEN_SETTINGS -> navController.navigate(SettingsRoutes.Settings())
+ui/Main.kt:662:                    com.geeksville.mesh.comm.MeshScreens.CLOSE -> navController.popBackStack()
+ui/Main.kt:665:                    com.geeksville.mesh.comm.MeshScreens.OPEN_NODES -> {
+ui/Main.kt:666:                        com.geeksville.mesh.comm.MeshScreens.baseId = navController.currentBackStackEntry?.destination?.id
+ui/Main.kt:667:                        navController.navigate(TopLevelDestination.Nodes.route)
+ui/Main.kt:669:                    com.geeksville.mesh.comm.MeshScreens.CLOSE_NODES -> {
+ui/Main.kt:670:                        val base = com.geeksville.mesh.comm.MeshScreens.baseId
+ui/Main.kt:671:                        if (base == null || !navController.popBackStack(base, inclusive = false)) navController.popBackStack()
+ui/Main.kt:677:        val meshOnSettingsPage = currentDestination?.hierarchy?.any { it.hasRoute(SettingsRoutes.Settings::class) } == true
+ui/Main.kt:678:        androidx.compose.runtime.LaunchedEffect(meshOnSettingsPage) { com.geeksville.mesh.comm.MeshScreens.onSettingsPage(meshOnSettingsPage) }
+ui/Main.kt:680:        val meshNodesBase = com.geeksville.mesh.comm.MeshScreens.baseId
+ui/Main.kt:682:        androidx.compose.runtime.LaunchedEffect(meshOnNodesPage) { com.geeksville.mesh.comm.MeshScreens.onNodesPage(meshOnNodesPage) }
+ui/Main.kt:685:        val grpOpenMenu by convoyViewModel.openMenu.collectAsStateWithLifecycle()
+ui/Main.kt:687:        if (grpOpenNow == "radio-settings" || grpOpenNow == "nodes") {
+ui/Main.kt:688:            androidx.compose.material3.Button(
+ui/Main.kt:689:                onClick = { convoyViewModel.closeCommMenu(grpOpenNow ?: "") },   // CODE RULE 1: never null here (checked above)
+ui/Main.kt:690:                modifier = Modifier.align(androidx.compose.ui.Alignment.TopStart).padding(top = 40.dp, start = 12.dp),
+ui/Main.kt:691:                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF2E75B6)),
+ui/Main.kt:692:            ) { Text("\u25C0 BACK TO MAP", color = Color.White, fontWeight = FontWeight.Bold) }
+ui/Main.kt:696:        com.geeksville.mesh.convoy.GtPowerBanner(grpHealth, com.geeksville.mesh.convoy.GrpAwarenessLauncher.talking.value,
+ui/Main.kt:697:            com.geeksville.mesh.convoy.GrpAwarenessLauncher.ridingGroup.value,
+ui/Main.kt:698:            Modifier.align(androidx.compose.ui.Alignment.TopCenter).padding(top = 96.dp, start = 16.dp, end = 16.dp))
+ui/Main.kt:700:        androidx.compose.runtime.LaunchedEffect(com.geeksville.mesh.convoy.GrpAwarenessLauncher.showing.value) {
+ui/Main.kt:701:            if (com.geeksville.mesh.convoy.GrpAwarenessLauncher.showing.value) convoyViewModel.startRadioScan()   // COMMBTOFF-2026-10-11
+ui/Main.kt:702:            else convoyViewModel.stopRadioScan()
+ui/Main.kt:704:        com.geeksville.mesh.grouptrack.GtRideCalendarOfferPopup()   // T5CAL-2026-12-18: "Add to your calendar?" (shared)
+ui/Main.kt:705:        com.geeksville.mesh.convoy.GroupModeActivatePopup()   // GRPMODE-2026-10-13: "Group mode needs to be activated in Settings..."
+ui/Main.kt:706:        if (com.geeksville.mesh.convoy.GrpAwarenessLauncher.showing.value) {
+ui/Main.kt:707:            val grpLast = androidx.compose.runtime.remember(grpMyNode, grpLink) {   // COMMLINK-2026-10-11
+ui/Main.kt:708:                com.geeksville.mesh.convoy.lastAppliedLine(grpCtx, grpMyNode?.id?.toIntOrNull())
+ui/Main.kt:712:            val grpNet by androidx.compose.runtime.produceState<String?>(null, grpMyNode, grpLink) {
+ui/Main.kt:713:                value = null
+ui/Main.kt:714:                if (grpLink != com.grouptrack.comm.Link.CONNECTED) return@produceState
+ui/Main.kt:716:                    convoyViewModel.radioConfig.currentNetwork()?.let { value = it; return@produceState }
+ui/Main.kt:720:            com.geeksville.mesh.convoy.GrpAwarenessPanel(
+ui/Main.kt:721:                radios = grpRadios,   // COMMRADIOS-2026-10-11
+ui/Main.kt:722:                scanProblem = grpScanProblem,   // COMMRADIOS-2026-10-11
+ui/Main.kt:724:                connected = grpLink == com.grouptrack.comm.Link.CONNECTED,   // COMMLINK-2026-10-11
+ui/Main.kt:725:                unpairedNote = grpHealth.reason == "RADIO_UNPAIRED",   // COMMHEALTH2-2026-10-11
+ui/Main.kt:726:                lastApplied = grpLast,
+ui/Main.kt:727:                network = grpNet,   // RADIONET-2026-10-12
+ui/Main.kt:728:                onDisconnect = { convoyViewModel.disconnectRadio() },   // COMMLINKREQ-2026-10-11
+ui/Main.kt:729:                onConnect = { id, fail -> convoyViewModel.connectRadio(id, fail) },   // COMMRADIOS-2026-10-11: CONNECT or PAIR
+ui/Main.kt:730:                onForget = { id, done -> convoyViewModel.forgetRadio(id, done) },   // COMMLINKREQ-2026-10-11
+ui/Main.kt:731:                menus = convoyViewModel.commMenuIds,   // COMMSETTINGS-2026-10-12
+ui/Main.kt:732:                onLocalSettings = {   // COMMSETTINGS-2026-10-12: asked through the comm side (CommMenus)
+ui/Main.kt:733:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
+ui/Main.kt:734:                    convoyViewModel.openCommMenu("radio-settings")
+ui/Main.kt:737:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
+ui/Main.kt:738:                    com.geeksville.mesh.convoy.RadioConfigLauncher.open()
+ui/Main.kt:741:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
+ui/Main.kt:742:                    com.grouptrack.shared.nodes.NodesLauncher.open()   // NODESHARE-2026-12-04: the SHARED Nodes screens (were Meshtastic's, NODESMENU-2026-10-15)
+ui/Main.kt:744:                onClose = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.close() },
+ui/Main.kt:746:                onBluetooth = { com.geeksville.mesh.convoy.openBluetoothSettings(grpCtx) },
+ui/Main.kt:747:                onAppSettings = { com.geeksville.mesh.convoy.openAppSettings(grpCtx) },
+ui/Main.kt:748:                onBluetoothPage = { com.geeksville.mesh.convoy.openBluetoothPage(grpCtx) },
+ui/Main.kt:749:                onScanAgain = { convoyViewModel.stopRadioScan(); convoyViewModel.startRadioScan() },   // RESCAN-2026-11-18 (Fred)
+ui/Main.kt:750:                onConnected = {   // GRPCLOSE-2026-12-04 (Fred 10:04): close on connect; from CHK IN the check-in follows (CHECKINCONNECT)
+ui/Main.kt:751:                    val then = com.geeksville.mesh.convoy.GrpAwarenessLauncher.thenCheckIn
+ui/Main.kt:752:                    com.geeksville.mesh.convoy.GrpAwarenessLauncher.close()
+ui/Main.kt:753:                    if (then) com.geeksville.mesh.convoy.CheckInLauncher.showing.value = true
+ui/Main.kt:755:                connectToCheckIn = com.geeksville.mesh.convoy.GrpAwarenessLauncher.thenCheckIn,
+ui/Main.kt:757:                help = { id -> com.geeksville.mesh.grouptrack.GtHelpButton(id) },
+ui/Main.kt:765:        if (com.grouptrack.shared.nodes.NodesLauncher.showing.value) com.grouptrack.shared.nodes.GtNodesScreen(
+ui/Main.kt:766:            load = { convoyViewModel.activeNodes(com.grouptrack.shared.nodes.gtTodayStartMs()) },
+ui/Main.kt:767:            myNum = grpMyNode?.id?.toIntOrNull(),
+ui/Main.kt:768:            connected = grpLink == com.grouptrack.comm.Link.CONNECTED,
+ui/Main.kt:769:            onClose = { com.grouptrack.shared.nodes.NodesLauncher.close() },
+ui/Main.kt:771:        com.geeksville.mesh.grouptrack.GtHelpViewer()   // TOUCHSTD-2026-10-22: LAST, so HELP opens on top of every screen
+ui/Main.kt:782:    val myFirmwareVersion = myNodeInfo?.firmwareVersion
+ui/Main.kt:790:            firmwareEdition?.let { edition -> Logger.d { "FirmwareEdition: ${edition.name}" } }
+ui/Main.kt:798:                "[FW_CHECK] Connection state: $connectionState, " +
+ui/Main.kt:799:                    "myNodeInfo: ${if (myNodeInfo != null) "present" else "null"}, " +
+ui/Main.kt:800:                    "firmwareVersion: ${myFirmwareVersion ?: "null"}"
+ui/Main.kt:803:            myNodeInfo?.let { info ->
+ui/Main.kt:804:                val isOld = info.minAppVersion > BuildConfig.VERSION_CODE && BuildConfig.DEBUG.not()
+ui/Main.kt:806:                    "[FW_CHECK] App version check - minAppVersion: ${info.minAppVersion}, " +
+ui/Main.kt:811:                    Logger.w { "[FW_CHECK] App too old - showing update prompt" }
+ui/Main.kt:823:                                "[FW_CHECK] Firmware version comparison - " +
+ui/Main.kt:824:                                    "device: $curVer (raw: $fwVersion), " +
+ui/Main.kt:832:                                        "device: $curVer < absoluteMin: ${MeshService.absoluteMinDeviceVersion}"
+ui/Main.kt:834:                                val title = getString(Res.string.firmware_too_old)
+ui/Main.kt:835:                                val message = getString(Res.string.firmware_old)
+ui/Main.kt:837:                                    title = title,
+ui/Main.kt:838:                                    html = message,
+ui/Main.kt:843:                                    "[FW_CHECK] Firmware should update - " +
+ui/Main.kt:844:                                        "device: $curVer < min: ${MeshService.minDeviceVersion}"
+ui/Main.kt:846:                                val title = getString(Res.string.should_update_firmware)
+ui/Main.kt:847:                                val message = getString(Res.string.should_update, latestStableFirmwareRelease.asString)
+ui/Main.kt:848:                                viewModel.showAlert(title = title, message = message, onConfirm = {})
+ui/Main.kt:850:                                Logger.i { "[FW_CHECK] Firmware version OK - device: $curVer meets requirements" }
+ui/Main.kt:854:                            Logger.w { "[FW_CHECK] Firmware version is null or blank despite myNodeInfo being present" }
+ui/Main.kt:857:            } ?: run { Logger.d { "[FW_CHECK] myNodeInfo is null, skipping firmware check" } }
+ui/Main.kt:859:            Logger.d { "[FW_CHECK] Not connected (state: $connectionState), skipping firmware check" }
 ui/connections/ConnectionsScreen.kt:4: * This program is free software: you can redistribute it and/or modify
 ui/connections/ConnectionsScreen.kt:5: * it under the terms of the GNU General Public License as published by
 ui/connections/ConnectionsScreen.kt:6: * the Free Software Foundation, either version 3 of the License, or
@@ -11398,60 +11396,61 @@ MainActivity.kt:120:            window.isNavigationBarContrastEnforced = false
 MainActivity.kt:124:            val theme by model.theme.collectAsStateWithLifecycle()
 MainActivity.kt:134:            androidx.compose.runtime.SideEffect {
 MainActivity.kt:144:                    val appIntroCompleted by model.appIntroCompleted.collectAsStateWithLifecycle()
-MainActivity.kt:152:                    com.grouptrack.shared.ui.GtPhoneDisplay(com.geeksville.mesh.grouptrack.GtSettingsAndroid(this@MainActivity), safeArea = false) {
-MainActivity.kt:154:                            MainScreen(uIViewModel = model)
-MainActivity.kt:156:                            AppIntroductionScreen(onDone = { model.onAppIntroCompleted() })
-MainActivity.kt:164:        addOnNewIntentListener { intent -> handleIntent(intent) }
-MainActivity.kt:166:        handleIntent(intent)
-MainActivity.kt:170:    private fun handleIntent(intent: Intent) {
-MainActivity.kt:171:        gtLogger("TrackImport").d { "handleIntent action=${intent.action} data=${intent.data} type=${intent.type}" }
-MainActivity.kt:172:        val appLinkAction = intent.action
-MainActivity.kt:173:        val appLinkData: Uri? = intent.data
-MainActivity.kt:177:                val mimeType = intent.type ?: contentResolver.getType(appLinkData ?: android.net.Uri.EMPTY)
-MainActivity.kt:178:                val isConvoyFile = mimeType == "application/x-convoy-ride" ||
-MainActivity.kt:179:                    appLinkData?.path?.endsWith(".convoy") == true
-MainActivity.kt:192:                        intent,
-MainActivity.kt:199:                        for (record in msg.records) {
-MainActivity.kt:200:                            record.toUri()?.let { handleMeshtasticUri(it) }
-MainActivity.kt:207:                Logger.d { "USB device attached" }
-MainActivity.kt:214:                val text = intent.getStringExtra(Intent.EXTRA_TEXT)
-MainActivity.kt:215:                if (text != null) {
-MainActivity.kt:216:                    createShareIntent(text).send()
-MainActivity.kt:228:            val importDir = java.io.File(GtPathsAndroid.files(this), "convoy_import").also { it.mkdirs() }
-MainActivity.kt:229:            val fileName  = "ride_${System.currentTimeMillis()}.convoy"
-MainActivity.kt:230:            val destFile  = java.io.File(importDir, fileName)
-MainActivity.kt:231:            contentResolver.openInputStream(uri)?.use { input ->
-MainActivity.kt:232:                destFile.outputStream().use { output -> input.copyTo(output) }
-MainActivity.kt:235:            val json = org.json.JSONObject(destFile.readText())
-MainActivity.kt:236:            val docType = json.optString("convoyDocType", "unknown")
-MainActivity.kt:237:            gtLogger("ConvoyImport").i { "Convoy file received — type=$docType file=$fileName" }
-MainActivity.kt:239:            gtLogger("ConvoyImport").e { "Failed to copy convoy file: ${e.message}" }
-MainActivity.kt:243:    private fun isTrackFile(uri: Uri?, mimeType: String?): Boolean {
-MainActivity.kt:245:        val path = uri.path?.lowercase() ?: ""
-MainActivity.kt:246:        if (path.endsWith(".kml") || path.endsWith(".gpx")) return true
-MainActivity.kt:251:            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-MainActivity.kt:252:                val nameIdx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-MainActivity.kt:253:                if (cursor.moveToFirst() && nameIdx >= 0) {
-MainActivity.kt:254:                    val name = cursor.getString(nameIdx)?.lowercase() ?: ""
-MainActivity.kt:255:                    if (name.endsWith(".kml") || name.endsWith(".gpx")) return true
-MainActivity.kt:265:        lifecycleScope.launch {
-MainActivity.kt:266:            val message = com.geeksville.mesh.convoy.GpxOpen.fromUri(this@MainActivity, uri)
-MainActivity.kt:267:            gtLogger("TrackImport").i { "GPXOPEN-2026-10-09: $message" }
-MainActivity.kt:268:            android.widget.Toast.makeText(this@MainActivity, message, android.widget.Toast.LENGTH_LONG).show()
-MainActivity.kt:274:        if (uri.toString().startsWith(DEEP_LINK_BASE_URI)) {
-MainActivity.kt:275:            model.handleNavigationDeepLink(uri)
-MainActivity.kt:280:            onChannel = { model.setRequestChannelSet(it) },
-MainActivity.kt:281:            onContact = { model.setSharedContactRequested(it) },
-MainActivity.kt:282:            onInvalid = { lifecycleScope.launch { showToast(Res.string.channel_invalid) } },
-MainActivity.kt:286:    private fun createShareIntent(message: String): PendingIntent {
-MainActivity.kt:287:        val deepLink = "$DEEP_LINK_BASE_URI/share?message=$message"
-MainActivity.kt:289:            Intent(Intent.ACTION_VIEW, deepLink.toUri(), this, MainActivity::class.java).apply {
-MainActivity.kt:290:                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-MainActivity.kt:294:            TaskStackBuilder.create(this).run {
-MainActivity.kt:304:            Intent(Intent.ACTION_VIEW, deepLink.toUri(), this, MainActivity::class.java).apply {
-MainActivity.kt:305:                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-MainActivity.kt:309:            TaskStackBuilder.create(this).run {
-MainActivity.kt:317:        createSettingsIntent().send()
+MainActivity.kt:154:                    androidx.compose.runtime.CompositionLocalProvider(com.geeksville.mesh.grouptrack.LocalGtPanelChrome provides com.geeksville.mesh.grouptrack.GtPanelChromeAndroid) {
+MainActivity.kt:155:                    com.grouptrack.shared.ui.GtPhoneDisplay(com.geeksville.mesh.grouptrack.GtSettingsAndroid(this@MainActivity), safeArea = false) {
+MainActivity.kt:157:                            MainScreen(uIViewModel = model)
+MainActivity.kt:159:                            AppIntroductionScreen(onDone = { model.onAppIntroCompleted() })
+MainActivity.kt:168:        addOnNewIntentListener { intent -> handleIntent(intent) }
+MainActivity.kt:170:        handleIntent(intent)
+MainActivity.kt:174:    private fun handleIntent(intent: Intent) {
+MainActivity.kt:175:        gtLogger("TrackImport").d { "handleIntent action=${intent.action} data=${intent.data} type=${intent.type}" }
+MainActivity.kt:176:        val appLinkAction = intent.action
+MainActivity.kt:177:        val appLinkData: Uri? = intent.data
+MainActivity.kt:181:                val mimeType = intent.type ?: contentResolver.getType(appLinkData ?: android.net.Uri.EMPTY)
+MainActivity.kt:182:                val isConvoyFile = mimeType == "application/x-convoy-ride" ||
+MainActivity.kt:183:                    appLinkData?.path?.endsWith(".convoy") == true
+MainActivity.kt:196:                        intent,
+MainActivity.kt:203:                        for (record in msg.records) {
+MainActivity.kt:204:                            record.toUri()?.let { handleMeshtasticUri(it) }
+MainActivity.kt:211:                Logger.d { "USB device attached" }
+MainActivity.kt:218:                val text = intent.getStringExtra(Intent.EXTRA_TEXT)
+MainActivity.kt:219:                if (text != null) {
+MainActivity.kt:220:                    createShareIntent(text).send()
+MainActivity.kt:232:            val importDir = java.io.File(GtPathsAndroid.files(this), "convoy_import").also { it.mkdirs() }
+MainActivity.kt:233:            val fileName  = "ride_${System.currentTimeMillis()}.convoy"
+MainActivity.kt:234:            val destFile  = java.io.File(importDir, fileName)
+MainActivity.kt:235:            contentResolver.openInputStream(uri)?.use { input ->
+MainActivity.kt:236:                destFile.outputStream().use { output -> input.copyTo(output) }
+MainActivity.kt:239:            val json = org.json.JSONObject(destFile.readText())
+MainActivity.kt:240:            val docType = json.optString("convoyDocType", "unknown")
+MainActivity.kt:241:            gtLogger("ConvoyImport").i { "Convoy file received — type=$docType file=$fileName" }
+MainActivity.kt:243:            gtLogger("ConvoyImport").e { "Failed to copy convoy file: ${e.message}" }
+MainActivity.kt:247:    private fun isTrackFile(uri: Uri?, mimeType: String?): Boolean {
+MainActivity.kt:249:        val path = uri.path?.lowercase() ?: ""
+MainActivity.kt:250:        if (path.endsWith(".kml") || path.endsWith(".gpx")) return true
+MainActivity.kt:255:            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+MainActivity.kt:256:                val nameIdx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+MainActivity.kt:257:                if (cursor.moveToFirst() && nameIdx >= 0) {
+MainActivity.kt:258:                    val name = cursor.getString(nameIdx)?.lowercase() ?: ""
+MainActivity.kt:259:                    if (name.endsWith(".kml") || name.endsWith(".gpx")) return true
+MainActivity.kt:269:        lifecycleScope.launch {
+MainActivity.kt:270:            val message = com.geeksville.mesh.convoy.GpxOpen.fromUri(this@MainActivity, uri)
+MainActivity.kt:271:            gtLogger("TrackImport").i { "GPXOPEN-2026-10-09: $message" }
+MainActivity.kt:272:            android.widget.Toast.makeText(this@MainActivity, message, android.widget.Toast.LENGTH_LONG).show()
+MainActivity.kt:278:        if (uri.toString().startsWith(DEEP_LINK_BASE_URI)) {
+MainActivity.kt:279:            model.handleNavigationDeepLink(uri)
+MainActivity.kt:284:            onChannel = { model.setRequestChannelSet(it) },
+MainActivity.kt:285:            onContact = { model.setSharedContactRequested(it) },
+MainActivity.kt:286:            onInvalid = { lifecycleScope.launch { showToast(Res.string.channel_invalid) } },
+MainActivity.kt:290:    private fun createShareIntent(message: String): PendingIntent {
+MainActivity.kt:291:        val deepLink = "$DEEP_LINK_BASE_URI/share?message=$message"
+MainActivity.kt:293:            Intent(Intent.ACTION_VIEW, deepLink.toUri(), this, MainActivity::class.java).apply {
+MainActivity.kt:294:                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+MainActivity.kt:298:            TaskStackBuilder.create(this).run {
+MainActivity.kt:308:            Intent(Intent.ACTION_VIEW, deepLink.toUri(), this, MainActivity::class.java).apply {
+MainActivity.kt:309:                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+MainActivity.kt:313:            TaskStackBuilder.create(this).run {
+MainActivity.kt:321:        createSettingsIntent().send()
 widget/LocalStatsWidget.kt:4: * This program is free software: you can redistribute it and/or modify
 widget/LocalStatsWidget.kt:5: * it under the terms of the GNU General Public License as published by
 widget/LocalStatsWidget.kt:6: * the Free Software Foundation, either version 3 of the License, or
@@ -11850,82 +11849,80 @@ navigation/ConvoyNavigation.kt:44:import com.geeksville.mesh.convoy.ConvoyTrailS
 navigation/ConvoyNavigation.kt:45:import com.geeksville.mesh.convoy.ConvoyRouteCreateScreen
 navigation/ConvoyNavigation.kt:47:/** STD1D-2026-10-24: a GroupTrack screen route -- the screen is drawn inside GtTheme (one look for every screen, from the scheme). */
 navigation/ConvoyNavigation.kt:49:    noinline content: @androidx.compose.runtime.Composable androidx.compose.animation.AnimatedContentScope.(androidx.navigation.NavBackStackEntry) -> Unit
-navigation/ConvoyNavigation.kt:53:    composable<T> { entry -> val scope = this
-navigation/ConvoyNavigation.kt:54:        androidx.compose.runtime.CompositionLocalProvider(
-navigation/ConvoyNavigation.kt:55:            com.geeksville.mesh.grouptrack.LocalGtPanelChrome provides com.geeksville.mesh.grouptrack.GtPanelChromeAndroid
-navigation/ConvoyNavigation.kt:56:        ) { com.geeksville.mesh.grouptrack.GtTheme { scope.content(entry) } } }
-navigation/ConvoyNavigation.kt:66:        val navGateContext = androidx.compose.ui.platform.LocalContext.current
-navigation/ConvoyNavigation.kt:67:        com.geeksville.mesh.convoy.ConvoyAuthorityGateScreenV2(
-navigation/ConvoyNavigation.kt:72:                val dest: Any =
-navigation/ConvoyNavigation.kt:73:                    if (com.geeksville.mesh.convoy.ConvoyProfileStore.exists())
-navigation/ConvoyNavigation.kt:77:                navController?.navigate(dest) {
-navigation/ConvoyNavigation.kt:85:            onExit = { (navGateContext as? android.app.Activity)?.finish() }
-navigation/ConvoyNavigation.kt:89:        GroupTrackScreen(
-navigation/ConvoyNavigation.kt:91:            onAddRide = { _, routeId -> navController?.navigate(ConvoyRoutes.ConvoyRideCreate(routeId)) },
-navigation/ConvoyNavigation.kt:93:            onNavigateToCreateRide = { navController?.navigate(ConvoyRoutes.ConvoyRideCreate()) },   // GTRIDES-2026-10-22: Rides › Create a ride
-navigation/ConvoyNavigation.kt:94:            onNavigateToMapSources = { navController?.navigate(ConvoyRoutes.ConvoyMapSources) },   // GTMAP-2026-10-22: Map › Map sources
-navigation/ConvoyNavigation.kt:96:            onNavigateToMapViewer = { navController?.context?.let { android.widget.Toast.makeText(it, "The planning map is now part of One Map \u2014 Settings \u203a Layout \u203a One Map.", android.widget.Toast.LENGTH_LONG).show() } },
-navigation/ConvoyNavigation.kt:111:        val hasProfile = com.geeksville.mesh.convoy.ConvoyProfileStore.exists()
-navigation/ConvoyNavigation.kt:112:        com.geeksville.mesh.convoy.ConvoyRiderProfileScreen(
-navigation/ConvoyNavigation.kt:128:    gtComposable<ConvoyRoutes.ConvoyRideCreate> { entry ->
-navigation/ConvoyNavigation.kt:129:        com.geeksville.mesh.convoy.ConvoyRideCreateScreen(
-navigation/ConvoyNavigation.kt:130:            b = com.geeksville.mesh.convoy.androidRideCreateBridge(),
-navigation/ConvoyNavigation.kt:131:            initialRouteId = entry.toRoute<ConvoyRoutes.ConvoyRideCreate>().routeId,
-navigation/ConvoyNavigation.kt:138:        ConvoySettingsScreen(
-navigation/ConvoyNavigation.kt:148:        ConvoyTrailSourceScreen(
-navigation/ConvoyNavigation.kt:155:        ConvoyRouteCreateScreen(
-navigation/ConvoyNavigation.kt:162:        ConvoyMapSourceScreen(
-navigation/ConvoyNavigation.kt:169:        ConvoyEnrollmentScreen(
-navigation/ConvoyNavigation.kt:170:            initialEmail = viewModel?.pendingEnrollmentEmail?.value ?: "",
-navigation/ConvoyNavigation.kt:177:        ConvoyEmailGateScreen(
-navigation/ConvoyNavigation.kt:179:            onCreateNewUser = { email ->
-navigation/ConvoyNavigation.kt:180:                viewModel?.pendingEnrollmentEmail?.value = email
-navigation/ConvoyNavigation.kt:188:            ConvoyCreateEventScreen(
-navigation/ConvoyNavigation.kt:200:        ConvoyTransferRideScreen(
-navigation/ConvoyNavigation.kt:210:        com.geeksville.mesh.convoy.AndroidConfigReviewScreen(onClose = { navController?.popBackStack() })
-navigation/ConvoyNavigation.kt:215:        com.geeksville.mesh.convoy.ConvoyTrackExportSheet(
-navigation/ConvoyNavigation.kt:224:        ConvoyTrackImportScreen(
-navigation/ConvoyNavigation.kt:234:        val context = androidx.compose.ui.platform.LocalContext.current
-navigation/ConvoyNavigation.kt:235:        if (ConvoyConfig.V3_FEATURES_ENABLED) {
-navigation/ConvoyNavigation.kt:236:            ConvoyDevLaunchScreen(
-navigation/ConvoyNavigation.kt:238:                    val route = ConvoySessionManager.resolveLaunchRoute(context, true)
-navigation/ConvoyNavigation.kt:239:                    val dest = when (route) {
-navigation/ConvoyNavigation.kt:246:                    navController?.navigate(dest) {
-navigation/ConvoyNavigation.kt:252:            ConvoySignInScreen(
-navigation/ConvoyNavigation.kt:254:                    val route = ConvoySessionManager.resolveLaunchRoute(context, true)
-navigation/ConvoyNavigation.kt:255:                    val dest = when (route) {
-navigation/ConvoyNavigation.kt:261:                    navController?.navigate(dest) {
-navigation/ConvoyNavigation.kt:277:        ConvoyMyRidesScreen(
-navigation/ConvoyNavigation.kt:284:        ConvoyCreateRideScreen(
-navigation/ConvoyNavigation.kt:287:            onApplyMasterConfig = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
-navigation/ConvoyNavigation.kt:292:        ConvoyRideDetailScreen(
-navigation/ConvoyNavigation.kt:293:            rideId = "",
-navigation/ConvoyNavigation.kt:298:            onApplyMasterConfig = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
-navigation/ConvoyNavigation.kt:303:        ConvoyProfileScreen(
-navigation/ConvoyNavigation.kt:306:            onApplyMasterConfig = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
-navigation/ConvoyNavigation.kt:311:        ConvoyExploreScreen(onBack = { navController?.popBackStack() })
-navigation/ConvoyNavigation.kt:314:        ConvoyTermsScreen(
-navigation/ConvoyNavigation.kt:320:        ConvoyPrivacyScreen(
-navigation/ConvoyNavigation.kt:326:        ConvoySubscriptionScreen(
-navigation/ConvoyNavigation.kt:346:        val context = androidx.compose.ui.platform.LocalContext.current
-navigation/ConvoyNavigation.kt:347:        ConvoyDashboardScreen(
-navigation/ConvoyNavigation.kt:348:            isSubscribed = ConvoySessionManager.isSubscribed(context),
-navigation/ConvoyNavigation.kt:356:            onApplyMasterConfig     = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
-navigation/ConvoyNavigation.kt:360:                ConvoyNavArgs.completedRidesTab = tab
-navigation/ConvoyNavigation.kt:368:        ConvoyInviteSendScreen(
-navigation/ConvoyNavigation.kt:374:        ConvoyBroadcastScreen(
-navigation/ConvoyNavigation.kt:382:        ConvoyFieldRadioScreen(
-navigation/ConvoyNavigation.kt:383:            onNavigateToApplyMaster = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
-navigation/ConvoyNavigation.kt:384:            onNavigateToVerify      = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
-navigation/ConvoyNavigation.kt:389:        ConvoyDownloadRideConfigScreen(
-navigation/ConvoyNavigation.kt:394:        ConvoyMyOrganizersScreen(
-navigation/ConvoyNavigation.kt:399:        ConvoyCompletedRidesScreen(
-navigation/ConvoyNavigation.kt:400:            initialTab = ConvoyNavArgs.completedRidesTab,
-navigation/ConvoyNavigation.kt:401:            onNavigateToDetail = { rideId ->
-navigation/ConvoyNavigation.kt:402:                ConvoyNavArgs.completedRideId = rideId
-navigation/ConvoyNavigation.kt:409:        ConvoySearchByAreaScreen(
-navigation/ConvoyNavigation.kt:414:        ConvoyCompletedRideDetailScreen(
-navigation/ConvoyNavigation.kt:415:            rideId = ConvoyNavArgs.completedRideId,
+navigation/ConvoyNavigation.kt:54:    composable<T> { entry -> val scope = this
+navigation/ConvoyNavigation.kt:55:        com.geeksville.mesh.grouptrack.GtTheme { scope.content(entry) } }
+navigation/ConvoyNavigation.kt:65:        val navGateContext = androidx.compose.ui.platform.LocalContext.current
+navigation/ConvoyNavigation.kt:66:        com.geeksville.mesh.convoy.ConvoyAuthorityGateScreenV2(
+navigation/ConvoyNavigation.kt:71:                val dest: Any =
+navigation/ConvoyNavigation.kt:72:                    if (com.geeksville.mesh.convoy.ConvoyProfileStore.exists())
+navigation/ConvoyNavigation.kt:76:                navController?.navigate(dest) {
+navigation/ConvoyNavigation.kt:84:            onExit = { (navGateContext as? android.app.Activity)?.finish() }
+navigation/ConvoyNavigation.kt:88:        GroupTrackScreen(
+navigation/ConvoyNavigation.kt:90:            onAddRide = { _, routeId -> navController?.navigate(ConvoyRoutes.ConvoyRideCreate(routeId)) },
+navigation/ConvoyNavigation.kt:92:            onNavigateToCreateRide = { navController?.navigate(ConvoyRoutes.ConvoyRideCreate()) },   // GTRIDES-2026-10-22: Rides › Create a ride
+navigation/ConvoyNavigation.kt:93:            onNavigateToMapSources = { navController?.navigate(ConvoyRoutes.ConvoyMapSources) },   // GTMAP-2026-10-22: Map › Map sources
+navigation/ConvoyNavigation.kt:95:            onNavigateToMapViewer = { navController?.context?.let { android.widget.Toast.makeText(it, "The planning map is now part of One Map \u2014 Settings \u203a Layout \u203a One Map.", android.widget.Toast.LENGTH_LONG).show() } },
+navigation/ConvoyNavigation.kt:110:        val hasProfile = com.geeksville.mesh.convoy.ConvoyProfileStore.exists()
+navigation/ConvoyNavigation.kt:111:        com.geeksville.mesh.convoy.ConvoyRiderProfileScreen(
+navigation/ConvoyNavigation.kt:127:    gtComposable<ConvoyRoutes.ConvoyRideCreate> { entry ->
+navigation/ConvoyNavigation.kt:128:        com.geeksville.mesh.convoy.ConvoyRideCreateScreen(
+navigation/ConvoyNavigation.kt:129:            b = com.geeksville.mesh.convoy.androidRideCreateBridge(),
+navigation/ConvoyNavigation.kt:130:            initialRouteId = entry.toRoute<ConvoyRoutes.ConvoyRideCreate>().routeId,
+navigation/ConvoyNavigation.kt:137:        ConvoySettingsScreen(
+navigation/ConvoyNavigation.kt:147:        ConvoyTrailSourceScreen(
+navigation/ConvoyNavigation.kt:154:        ConvoyRouteCreateScreen(
+navigation/ConvoyNavigation.kt:161:        ConvoyMapSourceScreen(
+navigation/ConvoyNavigation.kt:168:        ConvoyEnrollmentScreen(
+navigation/ConvoyNavigation.kt:169:            initialEmail = viewModel?.pendingEnrollmentEmail?.value ?: "",
+navigation/ConvoyNavigation.kt:176:        ConvoyEmailGateScreen(
+navigation/ConvoyNavigation.kt:178:            onCreateNewUser = { email ->
+navigation/ConvoyNavigation.kt:179:                viewModel?.pendingEnrollmentEmail?.value = email
+navigation/ConvoyNavigation.kt:187:            ConvoyCreateEventScreen(
+navigation/ConvoyNavigation.kt:199:        ConvoyTransferRideScreen(
+navigation/ConvoyNavigation.kt:209:        com.geeksville.mesh.convoy.AndroidConfigReviewScreen(onClose = { navController?.popBackStack() })
+navigation/ConvoyNavigation.kt:214:        com.geeksville.mesh.convoy.ConvoyTrackExportSheet(
+navigation/ConvoyNavigation.kt:223:        ConvoyTrackImportScreen(
+navigation/ConvoyNavigation.kt:233:        val context = androidx.compose.ui.platform.LocalContext.current
+navigation/ConvoyNavigation.kt:234:        if (ConvoyConfig.V3_FEATURES_ENABLED) {
+navigation/ConvoyNavigation.kt:235:            ConvoyDevLaunchScreen(
+navigation/ConvoyNavigation.kt:237:                    val route = ConvoySessionManager.resolveLaunchRoute(context, true)
+navigation/ConvoyNavigation.kt:238:                    val dest = when (route) {
+navigation/ConvoyNavigation.kt:245:                    navController?.navigate(dest) {
+navigation/ConvoyNavigation.kt:251:            ConvoySignInScreen(
+navigation/ConvoyNavigation.kt:253:                    val route = ConvoySessionManager.resolveLaunchRoute(context, true)
+navigation/ConvoyNavigation.kt:254:                    val dest = when (route) {
+navigation/ConvoyNavigation.kt:260:                    navController?.navigate(dest) {
+navigation/ConvoyNavigation.kt:276:        ConvoyMyRidesScreen(
+navigation/ConvoyNavigation.kt:283:        ConvoyCreateRideScreen(
+navigation/ConvoyNavigation.kt:286:            onApplyMasterConfig = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
+navigation/ConvoyNavigation.kt:291:        ConvoyRideDetailScreen(
+navigation/ConvoyNavigation.kt:292:            rideId = "",
+navigation/ConvoyNavigation.kt:297:            onApplyMasterConfig = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
+navigation/ConvoyNavigation.kt:302:        ConvoyProfileScreen(
+navigation/ConvoyNavigation.kt:305:            onApplyMasterConfig = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
+navigation/ConvoyNavigation.kt:310:        ConvoyExploreScreen(onBack = { navController?.popBackStack() })
+navigation/ConvoyNavigation.kt:313:        ConvoyTermsScreen(
+navigation/ConvoyNavigation.kt:319:        ConvoyPrivacyScreen(
+navigation/ConvoyNavigation.kt:325:        ConvoySubscriptionScreen(
+navigation/ConvoyNavigation.kt:345:        val context = androidx.compose.ui.platform.LocalContext.current
+navigation/ConvoyNavigation.kt:346:        ConvoyDashboardScreen(
+navigation/ConvoyNavigation.kt:347:            isSubscribed = ConvoySessionManager.isSubscribed(context),
+navigation/ConvoyNavigation.kt:355:            onApplyMasterConfig     = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
+navigation/ConvoyNavigation.kt:359:                ConvoyNavArgs.completedRidesTab = tab
+navigation/ConvoyNavigation.kt:367:        ConvoyInviteSendScreen(
+navigation/ConvoyNavigation.kt:373:        ConvoyBroadcastScreen(
+navigation/ConvoyNavigation.kt:381:        ConvoyFieldRadioScreen(
+navigation/ConvoyNavigation.kt:382:            onNavigateToApplyMaster = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
+navigation/ConvoyNavigation.kt:383:            onNavigateToVerify      = { com.geeksville.mesh.convoy.GrpAwarenessLauncher.open() },   // V3-REFRESH (RETIRE26-2026-10-08): was the retired 2.6 apply chain; refresh to the 2.7 radio functions at V3 pick-up
+navigation/ConvoyNavigation.kt:388:        ConvoyDownloadRideConfigScreen(
+navigation/ConvoyNavigation.kt:393:        ConvoyMyOrganizersScreen(
+navigation/ConvoyNavigation.kt:398:        ConvoyCompletedRidesScreen(
+navigation/ConvoyNavigation.kt:399:            initialTab = ConvoyNavArgs.completedRidesTab,
+navigation/ConvoyNavigation.kt:400:            onNavigateToDetail = { rideId ->
+navigation/ConvoyNavigation.kt:401:                ConvoyNavArgs.completedRideId = rideId
+navigation/ConvoyNavigation.kt:408:        ConvoySearchByAreaScreen(
+navigation/ConvoyNavigation.kt:413:        ConvoyCompletedRideDetailScreen(
+navigation/ConvoyNavigation.kt:414:            rideId = ConvoyNavArgs.completedRideId,
 navigation/ConnectionsNavigation.kt:4: * This program is free software: you can redistribute it and/or modify
 navigation/ConnectionsNavigation.kt:5: * it under the terms of the GNU General Public License as published by
 navigation/ConnectionsNavigation.kt:6: * the Free Software Foundation, either version 3 of the License, or
@@ -73961,63 +73958,64 @@ SHARED:mesh/convoy/ArtifactDetailPanel.kt:564:        if (it == floor(it)) it.to
 SHARED:mesh/convoy/ArtifactDetailPanel.kt:567:        "distance_miles", "length_miles", "distance" -> num()?.let { "${oneDp(it)} mi" } ?: v
 SHARED:mesh/convoy/ArtifactDetailPanel.kt:571:        "point_count" -> num()?.let { gtGrouped(it.toInt()) } ?: v
 SHARED:mesh/convoy/ArtifactDetailPanel.kt:572:        "shared" -> if (v == "1") "Yes" else if (v == "0") "No" else v
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:574:        "recorded_at" -> v.take(10)   // YYYY-MM-DD
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:603:            "excellent" -> "Smooth \u2014 any vehicle (excellent)"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:604:            "good" -> "Good \u2014 any vehicle (good)"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:617:            "grade1" -> "Solid surface (grade1)"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:620:            "grade4" -> "Mostly soft (grade4)"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:621:            "grade5" -> "Soft \u2014 barely a track (grade5)"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:628:            "PUBLIC" -> "Public land"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:629:            "PRIVATE" -> "Private land"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:630:            "RESTRICTED" -> "Public land \u2014 closed to motor vehicles"   // PADUSLAND-2026-11-02
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:634:            "MOTORIZED" -> "Motorized"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:635:            "NON-MOTORIZED" -> "Non-motorized"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:644:private fun detailOrder(key: String): Int = listOf(
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:645:    "distance_miles", "length_miles", "distance", "duration_minutes",
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:647:    "source_format", "shared", "recorded_at"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:651: * CATCOLOR-2026-09-07. carto_code holds CATEGORY NAMES, not digit-prefixed
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:652: * source values -- it has since 08-31. The previous version of this function
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:653: * keyed off the first CHARACTER against '1'..'8', so 'OHV' fell to the else
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:654: * branch and every trail tapped reported "Unspecified" in cyan.
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:656: * ⭐ THE COLOUR COMES FROM TrailFilterState, which owns map_keys.json and is
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:657: * the same table both maps draw from. A fourth hand-kept copy of the palette is
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:658: * how the panel drifted from the map in the first place.
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:660: * ⚠ The literal fallback is for a panel somehow opened before the filter has
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:661: * loaded. It matches the SHIPPED table; a rider who has restyled a category
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:662: * sees their own colour through the branch above.
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:664:private fun cartoStyle(code: String?): Pair<Color, String> {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:665:    val key = code?.trim().orEmpty()
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:666:    if (key.isEmpty()) return Color(0xFF00FFFF) to "Unspecified"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:669:    TrailFilterState.style[key]?.let { (hex, _, _) ->
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:675:            gtHexColor(hex)?.let { return it to labelOfCategory(key) }
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:681:    val fallback = when (key) {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:683:        "track" -> 0xFF00AAFF
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:684:        "forestry/access road" -> 0xFF0077DD
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:685:        "shape only" -> 0xFF0044AA
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:686:        "rider" -> 0xFF2196F3
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:691:        "steps/bridge" -> 0xFF888888
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:694:    return Color(fallback) to labelOfCategory(key)
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:697:/** Category value -> what a rider reads. Unknown values show verbatim rather
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:698: *  than as "Unspecified": a value we did not anticipate is information. */
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:699:private fun labelOfCategory(key: String): String = when (key) {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:701:    "track" -> "Track"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:702:    "forestry/access road" -> "Forestry / Access Road"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:703:    "shape only" -> "Shape Only"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:704:    "rider" -> "Rider Trail"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:709:    "steps/bridge" -> "Steps / Bridge"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:710:    "unknown" -> "Unknown"
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:715: * IOSARTIFACT-2026-11-19: was "%,d".format(n). String.format is a JVM extension and is not in
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:716: * commonMain, so the grouping is written out -- threes, from the right, comma-separated.
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:718: * ⚠ A REAL FIDELITY DIVERGENCE, recorded rather than buried. Android's "%,d" uses the DEVICE'S LOCALE,
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:719: * so a tablet set to German renders 12.345 where this renders 12,345. point_count is the only grouped
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:720: * number in the panel (every other figure here is ungrouped and locale-independent), so the exposure is
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:721: * one field -- but it IS a divergence, and if locale-correct grouping is wanted it belongs in GtJava
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:722: * beside the other Java number rules, not in a helper here.
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:726:internal fun gtGrouped(n: Int): String {
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:728:    val s = (if (a < 0) -a else a).toString()
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:731:        if (i > 0 && (s.length - i) % 3 == 0) sb.append(',')
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:732:        sb.append(s[i])
-SHARED:mesh/convoy/ArtifactDetailPanel.kt:734:    return (if (a < 0) "-" else "") + sb.toString()
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:575:        "recorded_at" -> runCatching { com.grouptrack.shared.text.GtTime.isoToEpochMs(v)?.let { ms ->
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:576:            com.grouptrack.shared.text.GtTime.local(HomeStateImportController.localAt(ms), "yyyy-MM-dd") } }.getOrNull() ?: v.take(10)
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:605:            "excellent" -> "Smooth \u2014 any vehicle (excellent)"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:606:            "good" -> "Good \u2014 any vehicle (good)"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:619:            "grade1" -> "Solid surface (grade1)"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:622:            "grade4" -> "Mostly soft (grade4)"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:623:            "grade5" -> "Soft \u2014 barely a track (grade5)"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:630:            "PUBLIC" -> "Public land"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:631:            "PRIVATE" -> "Private land"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:632:            "RESTRICTED" -> "Public land \u2014 closed to motor vehicles"   // PADUSLAND-2026-11-02
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:636:            "MOTORIZED" -> "Motorized"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:637:            "NON-MOTORIZED" -> "Non-motorized"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:646:private fun detailOrder(key: String): Int = listOf(
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:647:    "distance_miles", "length_miles", "distance", "duration_minutes",
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:649:    "source_format", "shared", "recorded_at"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:653: * CATCOLOR-2026-09-07. carto_code holds CATEGORY NAMES, not digit-prefixed
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:654: * source values -- it has since 08-31. The previous version of this function
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:655: * keyed off the first CHARACTER against '1'..'8', so 'OHV' fell to the else
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:656: * branch and every trail tapped reported "Unspecified" in cyan.
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:658: * ⭐ THE COLOUR COMES FROM TrailFilterState, which owns map_keys.json and is
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:659: * the same table both maps draw from. A fourth hand-kept copy of the palette is
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:660: * how the panel drifted from the map in the first place.
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:662: * ⚠ The literal fallback is for a panel somehow opened before the filter has
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:663: * loaded. It matches the SHIPPED table; a rider who has restyled a category
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:664: * sees their own colour through the branch above.
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:666:private fun cartoStyle(code: String?): Pair<Color, String> {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:667:    val key = code?.trim().orEmpty()
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:668:    if (key.isEmpty()) return Color(0xFF00FFFF) to "Unspecified"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:671:    TrailFilterState.style[key]?.let { (hex, _, _) ->
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:677:            gtHexColor(hex)?.let { return it to labelOfCategory(key) }
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:683:    val fallback = when (key) {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:685:        "track" -> 0xFF00AAFF
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:686:        "forestry/access road" -> 0xFF0077DD
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:687:        "shape only" -> 0xFF0044AA
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:688:        "rider" -> 0xFF2196F3
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:693:        "steps/bridge" -> 0xFF888888
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:696:    return Color(fallback) to labelOfCategory(key)
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:699:/** Category value -> what a rider reads. Unknown values show verbatim rather
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:700: *  than as "Unspecified": a value we did not anticipate is information. */
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:701:private fun labelOfCategory(key: String): String = when (key) {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:703:    "track" -> "Track"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:704:    "forestry/access road" -> "Forestry / Access Road"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:705:    "shape only" -> "Shape Only"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:706:    "rider" -> "Rider Trail"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:711:    "steps/bridge" -> "Steps / Bridge"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:712:    "unknown" -> "Unknown"
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:717: * IOSARTIFACT-2026-11-19: was "%,d".format(n). String.format is a JVM extension and is not in
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:718: * commonMain, so the grouping is written out -- threes, from the right, comma-separated.
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:720: * ⚠ A REAL FIDELITY DIVERGENCE, recorded rather than buried. Android's "%,d" uses the DEVICE'S LOCALE,
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:721: * so a tablet set to German renders 12.345 where this renders 12,345. point_count is the only grouped
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:722: * number in the panel (every other figure here is ungrouped and locale-independent), so the exposure is
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:723: * one field -- but it IS a divergence, and if locale-correct grouping is wanted it belongs in GtJava
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:724: * beside the other Java number rules, not in a helper here.
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:728:internal fun gtGrouped(n: Int): String {
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:730:    val s = (if (a < 0) -a else a).toString()
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:733:        if (i > 0 && (s.length - i) % 3 == 0) sb.append(',')
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:734:        sb.append(s[i])
+SHARED:mesh/convoy/ArtifactDetailPanel.kt:736:    return (if (a < 0) "-" else "") + sb.toString()
 SHARED:mesh/convoy/OrgJsonNames.kt:4:package com.geeksville.mesh.convoy
 SHARED:mesh/convoy/OrgJsonNames.kt:6:import com.grouptrack.shared.json.GtOrgJson
 SHARED:mesh/convoy/OrgJsonNames.kt:7:import kotlinx.serialization.json.JsonArray
