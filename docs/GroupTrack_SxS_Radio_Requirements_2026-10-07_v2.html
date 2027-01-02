@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GroupTrack — SxS Radio Requirements (v2, 2026-10-07)</title>
+<style>
+body{font:14.5px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d2329;background:#fff;max-width:900px;margin:0 auto;padding:28px}
+h1{font-size:23px;margin:0 0 2px}h2{font-size:17px;margin:26px 0 8px;border-bottom:2px solid #2f6fb0;padding-bottom:4px;color:#1f4f80}
+.sub{color:#5b6670;margin-bottom:14px}table{border-collapse:collapse;width:100%;margin:6px 0 10px}
+th,td{border:1px solid #c9d1d9;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef3f8}
+.m{font-weight:700;color:#1f6f3a}.s{font-weight:700;color:#8a5a00}.q{font-weight:700;color:#8a2a2a}
+.box{border:1px solid #c9d1d9;background:#f6f8fa;border-radius:6px;padding:10px 14px;margin:10px 0}
+pre{font:12.5px/1.35 ui-monospace,Menlo,Consolas,monospace;background:#f6f8fa;border:1px solid #c9d1d9;padding:10px;border-radius:6px;overflow-x:auto}
+@media print{body{padding:0}h2{break-after:avoid}table{break-inside:avoid}}
+</style></head><body>
+<h1>Purpose-built SxS radio — requirements</h1>
+<div class="sub">GroupTrack · version 2 · 7 October 2026 (v2: housing IP67) · prepared for radio vendors · contact: Fred Kix (GroupTrack)</div>
+
+<div class="box"><b>Purpose.</b> GroupTrack is an Android app for side-by-side (SxS / UTV) and OHV group riding: trail maps, route planning and live group awareness over Meshtastic LoRa radios. Riders spread out over miles of trail, so range and reliability decide whether a group stays connected. We are looking for a radio <b>built for the SxS environment</b>: mounted inside the cab under the roof, with a roll-bar antenna on a very short cable, powered from the cart, and housed to survive rough trail. GroupTrack is device-agnostic — any Meshtastic-compatible radio works — and this document describes the <b>reference radio</b> we would recommend to riders.
+<br><span class="m">MUST</span> = required · <span class="s">SHOULD</span> = strongly preferred · <span class="q">QUESTION</span> = please answer in your proposal.</div>
+
+<h2>1. Reference installation</h2>
+<pre>        ┌──────── 915 MHz whip ────────┐
+        │   NMO roll-bar clamp mount   │   ← on the centre roll bar, above the radio
+        └──────────────┬───────────────┘
+                       │  ~6 in (15 cm) coax
+   roof ═══════════════╪═══════════════
+              ┌────────┴────────┐
+              │      RADIO      │   ← under the roof, clamped to the REAR of the centre roll bar
+              │ (shock-isolated │      inside the cab, out of the weather
+              │     housing)    │
+              └───┬─────────────┘
+                  │ USB (5 V)          Bluetooth ))) tablet on the dash
+                  └── 12 V aux socket by the battery (USB adapter)</pre>
+<p>No drilling of the roof or body. The radio and antenna attach to the roll cage with clamps; power comes from a 12 V accessory socket through an ordinary USB cable.</p>
+
+<h2>2. Radio</h2>
+<table><tr><th>#</th><th>Requirement</th><th></th></tr>
+<tr><td>R1</td><td>LoRa radio, US 902–928 MHz, transmit power up to <b>1 W (30 dBm)</b> conducted, adjustable down</td><td class="m">MUST</td></tr>
+<tr><td>R2</td><td><b>Meshtastic-compatible</b> firmware (current stable release), including the TAK_TRACKER device role and the MEDIUM_FAST modem preset — GroupTrack groups ride at MEDIUM_FAST for range</td><td class="m">MUST</td></tr>
+<tr><td>R3</td><td>Built on an <b>FCC-certified radio module</b>; the complete product legal to sell in the US with the specified antenna</td><td class="m">MUST</td></tr>
+<tr><td>R4</td><td>Configurable over <b>Bluetooth LE</b> and <b>USB</b> using the standard Meshtastic interfaces (GroupTrack writes ride settings at check-in and verifies them; the owner's long name is never overwritten)</td><td class="m">MUST</td></tr>
+<tr><td>R5</td><td>Low receive-side noise floor and a good front end (rural use, but near the cart's own electrical noise)</td><td class="s">SHOULD</td></tr>
+<tr><td>R6</td><td>Firmware updatable by the rider without opening the housing (USB or Bluetooth)</td><td class="s">SHOULD</td></tr></table>
+
+<h2>3. Antenna and cable</h2>
+<table><tr><th>#</th><th>Requirement</th><th></th></tr>
+<tr><td>A1</td><td>Antenna on a <b>standard SxS NMO roll-bar clamp mount</b> (fits common roll-bar tube sizes; no drilling)</td><td class="m">MUST</td></tr>
+<tr><td>A2</td><td>A <b>915 MHz</b> whip (not a GMRS 462 MHz antenna — many carts already carry one; it will not work for LoRa)</td><td class="m">MUST</td></tr>
+<tr><td>A3</td><td>Whip performance <b>not dependent on a metal ground plane</b> (many SxS roofs are plastic or canvas)</td><td class="m">MUST</td></tr>
+<tr><td>A4</td><td><b>~6 in (15 cm)</b> coax from the NMO mount to the radio, low-loss type, with a strain-relieved, locking connector at the radio</td><td class="m">MUST</td></tr>
+<tr><td>A5</td><td>Antenna gain within the legal limit for the product at 30 dBm (the app never raises transmit power; the antenna must not push the system over the limit either)</td><td class="m">MUST</td></tr>
+<tr><td>A6</td><td>Whip flexible / spring-based to survive branches and low clearances</td><td class="s">SHOULD</td></tr></table>
+
+<h2>4. Mounting and housing — built for rough trail</h2>
+<table><tr><th>#</th><th>Requirement</th><th></th></tr>
+<tr><td>H1</td><td>Mounts with a <b>roll-bar clamp</b> to the <b>rear of the centre roll bar, under the roof</b>; fits common tube diameters; no drilling</td><td class="m">MUST</td></tr>
+<tr><td>H2</td><td><b>Shock- and vibration-resistant housing</b>: the circuit board mounted on isolators (not hard-screwed to the shell), the clamp itself rubber-isolated, and an enclosure that protects the electronics from impacts and constant trail vibration</td><td class="m">MUST</td></tr>
+<tr><td>H3</td><td>Electronics protected against vibration damage: <b>conformal coating</b> (or potting) of the board, heavy parts (connectors, battery if any) secured, <b>no unsupported components</b></td><td class="m">MUST</td></tr>
+<tr><td>H4</td><td>All connectors (antenna, USB) <b>locking or strain-relieved</b> so vibration cannot work them loose</td><td class="m">MUST</td></tr>
+<tr><td>H5</td><td>Housing rated <b>IP67</b> (dust-tight, and protected against temporary immersion) — fine dust gets everywhere in an open SxS, and carts are washed down and ridden through water</td><td class="m">MUST</td></tr>
+<tr><td>H6</td><td>Operating temperature suitable for a cab interior in desert sun and winter riding (target −20 °C to +70 °C)</td><td class="m">MUST</td></tr>
+<tr><td>H7</td><td>Vibration and shock tested to a recognised vehicle standard (e.g. ISO 16750-3 or MIL-STD-810 vibration/shock methods) — please state which</td><td class="s">SHOULD</td></tr>
+<tr><td>H8</td><td>Tamper-resistant or lockable clamp</td><td class="s">SHOULD</td></tr></table>
+
+<h2>5. Power</h2>
+<table><tr><th>#</th><th>Requirement</th><th></th></tr>
+<tr><td>P1</td><td>Powered by <b>USB (USB-C preferred), 5 V</b>, from a standard 12 V accessory-socket USB adapter near the battery</td><td class="m">MUST</td></tr>
+<tr><td>P2</td><td>Tolerant of the cart's electrical environment through the adapter: brown-outs during engine start, voltage dips and noise — <b>restarts cleanly on its own</b></td><td class="m">MUST</td></tr>
+<tr><td>P3</td><td>Starts automatically when power is applied (works with an ignition-switched socket)</td><td class="m">MUST</td></tr>
+<tr><td>P4</td><td>Optional small internal backup (to finish a transmission or ride out a brief power loss), if it does not compromise H2/H3 or heat tolerance</td><td class="s">SHOULD</td></tr></table>
+
+<h2>6. GPS</h2>
+<table><tr><th>#</th><th>Requirement</th><th></th></tr>
+<tr><td>G1</td><td>Reliable position reporting with the radio mounted <b>under a roof</b> (soft or hard top)</td><td class="m">MUST</td></tr>
+<tr><td>G2</td><td>How do you meet G1? Options we see: a small <b>external GPS antenna</b> on the roll bar beside the whip (short cable), a combined LoRa + GPS antenna, or the <b>tablet's position</b> used for reporting. Please state your approach and expected fix performance under a hard top.</td><td class="q">QUESTION</td></tr></table>
+
+<h2>7. Please include in your proposal</h2>
+<ol><li>How each MUST is met, and which SHOULDs are met.</li>
+<li>Your answer to G2 (GPS under a roof).</li>
+<li>Expected range between two carts at MEDIUM_FAST and 30 dBm with the specified antenna, in open terrain and in trees — and how you derived it.</li>
+<li>Vibration/shock standard tested to (H7), confirmation of the IP67 rating (H5), operating temperature (H6).</li>
+<li>Unit price at quantities of 10, 100 and 1,000; sample availability and lead time.</li>
+<li>Warranty, and firmware support policy (keeping current with Meshtastic releases).</li></ol>
+
+<h2>8. Notes for riders (for our documentation)</h2>
+<ul><li>Use a <b>915 MHz</b> antenna — a GMRS antenna already on the cart will not work for this radio.</li>
+<li>Keep the radio under the roof and the coax short; the whip as high as the mount allows.</li>
+<li>GroupTrack never raises transmit power; range comes from the antenna placement and the radio class.</li></ul>
+</body></html>
