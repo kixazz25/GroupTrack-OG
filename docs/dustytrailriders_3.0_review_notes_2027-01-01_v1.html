@@ -1,0 +1,49 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>DustyTrailRiders 3.0 review notes 2027-01-01 v1</title>
+<style>body{font-family:-apple-system,Arial,sans-serif;max-width:1000px;margin:20px auto;line-height:1.45;font-size:14px}h2{border-bottom:1px solid #999;margin-top:28px}code{background:#f2f2f2;padding:0 3px}li{margin:3px 0}</style></head><body>
+<h1>DustyTrailRiders 3.0 &mdash; code and flow review notes (Claude's working notes)</h1>
+<p>2027-01-01 v1. Fred 11:54: &ldquo;Review app, get comfortable with the code and the flows and presentation. Make notes for yourself on insights and questions. It is much further along than you think it is.&rdquo; Read-only review of the repo on the Mac; nothing changed. Companion to the living checklist v62, 2.9 LIST part 1b.</p>
+
+<h2>1. Correction to my earlier picture</h2>
+<p>I was counting 3.0 from the April documents. That under-counts. Three layers exist, and the last two were built AFTER April, in the 2.6h&ndash;2.8 releases, as device-side work shaped to the 3.0 model:</p>
+<ol>
+<li><b>The April 3.0 layer (Phase A/B, Android only, app/&hellip;/convoy):</b> sign-in, terms, privacy, subscription value panels, dashboard, my rides, create ride, ride detail, invite send, broadcast, my organizers, completed rides + detail, search by area, explore, profile, the dev launch scenarios and the seeder, <code>ConvoyApiClient</code> (13 calls), <code>ConvoyInviteHandler</code> (deep link), <code>ConvoyEnrollmentQueue</code> (stubs). Reached only when <code>V3_FEATURES_ENABLED</code> (now in shared <code>GtConfig</code>, = false; PAYWALL_ENABLED = false; API_BASE_URL = https://grouptrack.org/convoy_api.php/).</li>
+<li><b>The 09-22 convergence (device model in the 3.0 shape):</b> <code>grouptrack_data.db</code> gained users (the rider PROFILE, is_self), organizations, org_members, rides, enrollments, ride_surveys, follows, network_configs (immutable, config_id = network name), sync_keys (server key mapping, &ldquo;a row exists only once a record has moved&rdquo;), radio_snapshots. Distributed model: on a rider's tablet other people exist only as data. Server side: the same shape mirrored on RDS (grouptrack_spatial 5 tables, grouptrack_data 12 tables, rule comments R1&ndash;R9 / S1&ndash;S5), plus an additive PHASE A alignment script for convoy_tracker (callsign on the profile, org standing config, config inheritance through the leader, enrollment carries radio/TAK/role/team, surveys keyed by TRACK with a free rider identified by email, email_verifications, contributions). Design record: GroupTrack_DataModel_Convergence_2026-09-22_v24.html.</li>
+<li><b>The shared ride model (2.8, KMP commonMain, both platforms):</b> <code>GtRides.kt</code> (1,624 lines) &mdash; routes, saveRide / updateRide / updateRideDate, ride waypoints, check-in with callsign and role, surveys at track save, ride networks (org &rarr; leader &rarr; ride inheritance), isOrganizer, expireRides, healFromFiles, deleteRide, distributed-lock (&ldquo;sending is the lock&rdquo;, ROUTELOCK), the ride PACKAGE (<code>GtRideJson</code>, .convoy). Around it: <code>GtRideInvite</code> (one invite text; attachments .convoy + route.gpx + trailhead/waypoints.gpx + .ics; 2 downloads for GroupTrack users, 3 for others), <code>GtRideIcs</code> (RFC 5545, named zone, VTIMEZONE at the ride's date, duration range), <code>GtRideCalendar</code> (offered, never automatic), <code>GtRideTime</code> / zone conversion (UTC storage), <code>GtUsers</code>, <code>GtRiderScan</code> / <code>GtRiderTrails</code> (rider trails from tracks). Session, user and event config are shared front doors (certified 11-12).</li>
+</ol>
+<p><b>Insight:</b> the ride &mdash; create, package, invite by email, calendar, check-in, survey, the org/leader/ride network chain &mdash; already works WITHOUT a server, on both platforms, in shared code. What 3.0 adds is the server as a second place the same records live (the sync_keys design) and the web views over it. So the DustyTrailRiders work is mostly (a) the move of records device&harr;server by the 2b rules, and (b) web screens &mdash; not new ride logic.</p>
+
+<h2>2. Flows as the April app presents them</h2>
+<ul>
+<li><b>Launch:</b> <code>ConvoySessionManager.resolveLaunchRoute</code> &rarr; SIGN IN &rarr; TERMS &rarr; PRIVACY &rarr; (SUBSCRIPTION if PAYWALL_ENABLED and not subscribed) &rarr; DASHBOARD. Declining terms or privacy returns to the map. With V3 on, the dev launch screen picks one of five scenarios first.</li>
+<li><b>Dashboard (the April entry point, 900 lines):</b> header, role/subscription bar, dev menu; ORGANIZER PENDING RIDES; S1 organizer notifications (accepted / maybe / declined riders per ride); S2 invites pending my reply; S3 my invite responses; S4 public rides near me (ZIP + range); bottom nav. One common ride panel (name + badges; city/trailhead + FOLLOW checkbox + organizer; date/time; organizer email; action buttons) is reused in every section &mdash; a good candidate to become the web ride card as is.</li>
+<li><b>Prototype v005</b> (docs/grouptrack_v3_proto_v005.html, 34 screens in 11 flows) refined v004: organizer terms INLINE on +RIDE; history from the MAP menu; Following as a checkbox on ride rows; an ONLINE (subscribed) vs OFFLINE (free / no internet) map menu. It has an EXPORT NOTES function made for pasting into Claude.</li>
+<li><b>Invite accept:</b> deep link grouptrack.org/invite/{token} &rarr; downloadRide &rarr; save as event config (same as email import) &rarr; enrollRider &rarr; tile download if map bounds &rarr; result. Not signed in: park the ride in convoy_import/ until sign-in. Today the working invite path is the EMAIL package from the shared <code>GtRideInvite</code>, not the link.</li>
+</ul>
+
+<h2>3. Server reality check</h2>
+<ul>
+<li>The repo's <code>docs/server/convoy_api.php</code> (355 lines; header lists 5 endpoints; the code answers 7) is the 04-12 snapshot. The three dated copies removed 12-28 (05-07, 05-07, 05-08) were also 355 lines. The app client calls 13: users/register, users/accept-terms, users/become-organizer, terms/{type}, rides (POST), rides/{id}/invite, ride/{token}, enroll, ride/survey, follows/{id} POST + DELETE, broadcast/{id}. &rArr; either the LIVE EC2 file answers more than the repo copy, or 6 calls have no server. Only the live server can say (the Walkaway doc says /terms was returning content on 04-19 &mdash; that is NOT in the repo copy, so the live file is newer).</li>
+<li>A GET of https://grouptrack.org/convoy_api.php/terms/rider from here failed with a client error 01-01 &mdash; not conclusive (routing, TLS or the fetcher).</li>
+<li>No triggers, events or procedures in any repo SQL. The 09-22 rules are table comments only.</li>
+</ul>
+
+<h2>4. Questions for Fred</h2>
+<ol>
+<li><b>Live PHP:</b> is the EC2 <code>/var/www/html/convoy_api.php</code> newer than the repo copy? Can we pull a read-only copy (scp, password redacted) before Utah? It decides what &ldquo;left to write&rdquo; really is.</li>
+<li><b>PHASE A alignment</b> (GroupTrack_AWS_Alignment_PhaseA_2026-09-22_v1.sql) &mdash; was it run on convoy_tracker, or only the spatial mirror + table rules?</li>
+<li><b>Live RDS triggers/rules:</b> your 12-29 words were &ldquo;the data model with all its triggers and rules&rdquo;. Are there triggers or events on the live RDS that are not in the repo SQL, or were the rules meant as the R/S rule set?</li>
+<li><b>Which model is the DustyTrailRiders base</b> where convoy_tracker (April: users, rides, invites, enrollments, kml_routes, waypoints, ride_surveys, email_templates, organizations&hellip;) and the 09-22 device mirror overlap &mdash; e.g. convoy_tracker.waypoints vs grouptrack_spatial.waypoints, kml_routes vs routes, ride_surveys vs track_surveys? The 09-29 rule (survey belongs to the ROUTE) and the 09-22 Phase A (survey keyed by the TRACK) disagree and need one answer.</li>
+<li><b>Sign-in on the web:</b> the app's Google sign-in (OAuth clients are Android) &mdash; the site needs a Web OAuth client; same Google Cloud project grouptrack-android?</li>
+<li><b>Free vs premium on the server:</b> 09-22 says only premium members reach the server as users, a free rider's contribution is identified by email with a one-time code. With the paywall on the SITE and ~200 free-year coupons, does that still hold?</li>
+<li><b>Invite link vs email package:</b> keep the grouptrack.org/invite/{token} deep link at all, now that the email package (with .convoy + GPX + .ics) works on both platforms without a server? Or does the site send the same package?</li>
+<li><b>Calendar as entry point:</b> the device already builds the ride's .ics; should the site's calendar publish a per-rider or per-organization subscribable feed (webcal) from the same builder, so a changed ride updates in every rider's calendar?</li>
+<li><b>Organization &rarr; leader &rarr; ride radio config:</b> network_configs and inheritance are on the device; on the site, does the organization manage its standing config (channels/keys) there, or is radio config never on the web (12-29 &ldquo;no mesh features in the web version&rdquo;)?</li>
+<li><b>Where the April screens go:</b> they stay in the app behind V3_FEATURES_ENABLED until the web app is tested (12-29: copy, not remove). Confirm none of them is reachable in the current 2.8 release.</li>
+</ol>
+
+<h2>5. What I'll want in front of me when we start</h2>
+<ul>
+<li>Convergence doc v24 (the model), GtRides.kt + GtRideInvite/Ics/Calendar (the working ride), ConvoyApiClient.kt (the 13 calls), the live PHP, the April SP01&ndash;SP29 FINAL, prototype v005, the dev seeder.</li>
+<li>Utah: read-only RDS inventory (SHOW TABLES / SHOW TRIGGERS / SHOW EVENTS / information_schema routines / row counts) for convoy_tracker, grouptrack_spatial, grouptrack_data.</li>
+</ul>
+</body></html>
